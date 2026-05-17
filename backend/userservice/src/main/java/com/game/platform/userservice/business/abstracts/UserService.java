@@ -5,6 +5,6 @@ import com.game.platform.userservice.business.dto.responses.UserProfileResponse;
 import com.game.platform.userservice.business.dto.responses.UserRegisterResponse;
 
 public interface UserService {
-    // UserProfileResponse getUserProfile(String userId);
+    UserProfileResponse getUserProfile(String userId);
     UserRegisterResponse register(UserRegisterRequest userRegisterRequest);
 }

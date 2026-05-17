@@ -18,17 +18,22 @@ public class UserServiceManager implements UserService {
         @Autowired
         private UserRepository userRepository;
 
-        // @Override
-        // public UserProfileResponse getUserProfile(String userId) {
-        //         // TODO Auto-generated method stub
-        //         throw new UnsupportedOperationException("Unimplemented method 'getUserProfile'");
-        // }
+        @Override
+        public UserProfileResponse getUserProfile(String userId) {
+                User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+                return UserProfileResponse.builder()
+                                .userId(user.getId())
+                                .email(user.getEmail())
+                                .firstName(user.getFirstName())
+                                .lastName(user.getLastName())
+                                .build();
+        }
 
         @Override
         public UserRegisterResponse register(UserRegisterRequest userRegisterRequest) {
                 boolean isEmailExist = userRepository.existsByEmail(userRegisterRequest.getEmail());
                 if (isEmailExist) {
-                        throw new IllegalArgumentException("Email already exists");
+                        throw new RuntimeException("Email already exists");
                 }
 
                 User user = User.builder()

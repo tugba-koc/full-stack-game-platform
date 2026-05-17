@@ -23,11 +23,11 @@ import lombok.AllArgsConstructor;
 public class UserController {
     private UserService userService;
 
-    // @GetMapping("/{userId}")
-    // @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
-    // public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable String userId) {
-    //     return ResponseEntity.ok(userService.getUserProfile(userId));
-    // }
+    @GetMapping("/{userId}")
+    @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
+    public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable String userId) {
+        return ResponseEntity.ok(userService.getUserProfile(userId));
+    }
 
     @PostMapping("/register")
     @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
