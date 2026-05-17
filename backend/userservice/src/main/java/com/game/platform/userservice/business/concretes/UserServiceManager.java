@@ -20,6 +20,7 @@ public class UserServiceManager implements UserService {
 
         @Override
         public UserProfileResponse getUserProfile(String userId) {
+                // TODO: create global exception handler
                 User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
                 return UserProfileResponse.builder()
                                 .userId(user.getId())
@@ -36,6 +37,7 @@ public class UserServiceManager implements UserService {
                         throw new RuntimeException("Email already exists");
                 }
 
+                // TODO: add password encoder
                 User user = User.builder()
                                 .email(userRegisterRequest.getEmail())
                                 .firstName(userRegisterRequest.getFirstName())
