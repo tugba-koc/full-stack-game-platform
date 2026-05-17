@@ -1,0 +1,50 @@
+package com.game.platform.userservice.business.concretes;
+
+import java.util.Date;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties.Apiversion.Use;
+import org.springframework.stereotype.Service;
+
+import com.game.platform.userservice.business.abstracts.UserService;
+import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
+import com.game.platform.userservice.business.dto.responses.UserProfileResponse;
+import com.game.platform.userservice.business.dto.responses.UserRegisterResponse;
+import com.game.platform.userservice.dataAccess.abstracts.UserRepository;
+import com.game.platform.userservice.entities.concretes.User;
+
+@Service
+public class UserServiceManager implements UserService {
+        @Autowired
+        private UserRepository userRepository;
+
+        // @Override
+        // public UserProfileResponse getUserProfile(String userId) {
+        //         // TODO Auto-generated method stub
+        //         throw new UnsupportedOperationException("Unimplemented method 'getUserProfile'");
+        // }
+
+        @Override
+        public UserRegisterResponse register(UserRegisterRequest userRegisterRequest) {
+                boolean isEmailExist = userRepository.existsByEmail(userRegisterRequest.getEmail());
+                if (isEmailExist) {
+                        throw new IllegalArgumentException("Email already exists");
+                }
+
+                User user = User.builder()
+                                .email(userRegisterRequest.getEmail())
+                                .firstName(userRegisterRequest.getFirstName())
+                                .lastName(userRegisterRequest.getLastName())
+                                .password(userRegisterRequest.getPassword())
+                                .build();
+
+                userRepository.save(user);
+
+                return UserRegisterResponse.builder()
+                                .status("OK")
+                                .requestId(userRegisterRequest.getRequestId())
+                                .build();
+        }
+
+                
+}

@@ -9,30 +9,29 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.game.platform.userservice.business.abstracts.UserService;
+import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
+import com.game.platform.userservice.business.dto.responses.UserProfileResponse;
+import com.game.platform.userservice.business.dto.responses.UserRegisterResponse;
+
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/v1/users")
 @AllArgsConstructor
 public class UserController {
     private UserService userService;
 
-    @GetMapping("/{userId}")
-    @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
-    public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable String userId) {
-        return ResponseEntity.ok(userService.getUserProfile(userId));
-    }
+    // @GetMapping("/{userId}")
+    // @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
+    // public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable String userId) {
+    //     return ResponseEntity.ok(userService.getUserProfile(userId));
+    // }
 
     @PostMapping("/register")
     @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody UserRegisterRequest request) {
+    public ResponseEntity<UserRegisterResponse> register(@Valid @RequestBody UserRegisterRequest request) {
         return ResponseEntity.ok(userService.register(request));
-    }
-
-    @GetMapping("/{userId}/validate")
-    @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
-    public ResponseEntity<Boolean> validateUser(@PathVariable String userId) {
-        return ResponseEntity.ok(userService.existByUserId(userId));
     }
 }

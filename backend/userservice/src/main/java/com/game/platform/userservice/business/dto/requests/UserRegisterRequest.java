@@ -37,5 +37,10 @@ public class UserRegisterRequest {
         @NotNull(message = "Last name must not be null")
         @NotEmpty(message = "Last name must not be empty")
         private String lastName;
+
+        @NotBlank(message = "RequestId is required")
+        @NotNull(message = "RequestId must not be null")
+        @NotEmpty(message = "RequestId must not be empty")
+        private String requestId;
 }
 
