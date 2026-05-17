@@ -51,5 +51,10 @@ public class UserServiceManager implements UserService {
                                 .build();
         }
 
+        @Override
+        public boolean existsByUserId(String userId) {
+                return userRepository.existsById(userId);
+        }
+
                 
 }

@@ -7,4 +7,5 @@ import com.game.platform.userservice.business.dto.responses.UserRegisterResponse
 public interface UserService {
     UserProfileResponse getUserProfile(String userId);
     UserRegisterResponse register(UserRegisterRequest userRegisterRequest);
+    boolean existsByUserId(String userId);
 }

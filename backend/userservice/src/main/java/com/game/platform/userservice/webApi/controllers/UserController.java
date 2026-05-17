@@ -16,6 +16,8 @@ import com.game.platform.userservice.business.dto.responses.UserRegisterResponse
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -28,6 +30,12 @@ public class UserController {
     public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable String userId) {
         return ResponseEntity.ok(userService.getUserProfile(userId));
     }
+
+    @GetMapping("/{userId}/validate")
+    public boolean validateUser(@PathVariable String userId) {
+        return userService.existsByUserId(userId);
+    }
+    
 
     @PostMapping("/register")
     @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})

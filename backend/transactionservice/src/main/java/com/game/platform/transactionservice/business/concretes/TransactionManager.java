@@ -1,0 +1,56 @@
+package com.game.platform.transactionservice.business.concretes;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.game.platform.transactionservice.business.abstracts.TransactionService;
+import com.game.platform.transactionservice.dataAccess.abstracts.TransactionRepository;
+import com.game.platform.transactionservice.dto.requests.PostTransactionRequest;
+import com.game.platform.transactionservice.dto.responses.PostTransactionResponse;
+import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionItemResponse;
+import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionResponse;
+import com.game.platform.transactionservice.entities.concretes.Transaction;
+
+@Service("transactionsManager")
+public class TransactionManager implements TransactionService {
+
+        @Autowired
+        private TransactionRepository transactionRepository;
+
+        @Override
+        public TransactionResponse getTransaction() {
+                TransactionItemResponse item = TransactionItemResponse.builder()
+                .description("Test Transaction")
+                .amount(100.0)
+                .date("2024-06-01")
+                .id("123e4567-e89b-12d3-a456-426614174000")
+                .build();
+
+                return TransactionResponse.builder()
+                .transaction(List.of(item))
+                .userId("123e4567-e89b-12d3-a456-426614174000")
+                .build();
+        }
+
+        @Override
+        public PostTransactionResponse postTransaction(PostTransactionRequest postTransactionRequest) {
+                boolean isUserExist = true;
+                Transaction transaction = Transaction.builder()
+                        .description(postTransactionRequest.getDescription())
+                        .amount(postTransactionRequest.getAmount())
+                        .date(postTransactionRequest.getDate())
+                        .id("123e4567-e89b-12d3-a456-426614174000")
+                        .build();
+
+                transactionRepository.save(transaction);
+                return PostTransactionResponse.builder()
+                        .id(transaction.getId())
+                        .description(transaction.getDescription())
+                        .amount(transaction.getAmount())
+                        .date(transaction.getDate())
+                        .build();
+        }
+        
+}
