@@ -44,10 +44,10 @@ public class UserController {
         return ResponseEntity.ok(userService.register(request));
     }
 
-    @PostMapping("/login")
-    @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
-    public ResponseEntity<UserLoginResponse> login(@Valid @RequestBody UserLoginRequest request) {
-        return ResponseEntity.ok(userService.login(request));
-    }
+    // @PostMapping("/login")
+    // @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
+    // public ResponseEntity<UserLoginResponse> login(@Valid @RequestBody UserLoginRequest request) {
+    //     return ResponseEntity.ok(userService.login(request));
+    // }
     
 }
