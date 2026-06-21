@@ -14,4 +14,9 @@ import lombok.NoArgsConstructor;
 public class UserRegisterResponse {
     private String status;
     private String requestId;
+    private String userId;
+    private String email;
+    private String firstName;
+    private String lastName;
+
 }

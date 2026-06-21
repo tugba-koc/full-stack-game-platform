@@ -7,7 +7,7 @@ spring:
         - id: USER-SERVICE
           uri: lb://user-service
           predicates:
-            - Path=/api/users/**
+            - Path=/api/auth/user/**
         - id: TRANSACTION-SERVICE
           uri: lb://transaction-service
           predicates:
