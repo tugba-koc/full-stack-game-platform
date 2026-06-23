@@ -16,8 +16,12 @@ public class GatewayConfig {
         @Bean
         public RouteLocator routeLocator(RouteLocatorBuilder builder) {
                 return builder.routes()
-                                .route("auth-user-service", r -> r
-                                                .path("/api/auth/user/login", "/api/auth/user/register")
+                                .route("auth-user-login", r -> r
+                                                .path("/api/auth/user/login")
+                                                .uri("lb://user-service"))
+
+                                .route("auth-user-register", r -> r
+                                                .path("/api/auth/user/register")
                                                 .uri("lb://user-service"))
 
                                 .route("auth-user-validate", r -> r

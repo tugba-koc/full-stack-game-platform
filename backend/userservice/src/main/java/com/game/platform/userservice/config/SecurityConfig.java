@@ -64,6 +64,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/auth/user/login").permitAll()
                                                 .requestMatchers("/api/auth/user/register").permitAll()
                                                 .requestMatchers("/api/auth/user/validate").authenticated()
+                                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
+                                                .permitAll()
                                                 .anyRequest().authenticated())
                                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

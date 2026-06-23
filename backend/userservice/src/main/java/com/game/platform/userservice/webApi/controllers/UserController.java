@@ -1,5 +1,11 @@
 package com.game.platform.userservice.webApi.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,29 +27,49 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/auth/user")
 @AllArgsConstructor
 @Slf4j
+@Tag(name = "Authentication", description = "User login, registration and token validation")
 public class UserController {
+    
     private final UserService userService;
-    // @GetMapping("/{userId}") // TODO: move it to profile service
-    // @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin",
-    // "Access-Control-Allow-Credentials"})
-    // public ResponseEntity<UserProfileResponse> getUserProfile(@PathVariable
-    // String userId) {
-    // return ResponseEntity.ok(userService.getUserProfile(userId));
-    // }
 
     @PostMapping("/login")
+    @Operation(summary = "User login", description = "Authenticate user with email and password")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Login successful, token returned"),
+            @ApiResponse(responseCode = "401", description = "Invalid credentials"),
+            @ApiResponse(responseCode = "400", description = "Invalid request"),
+            @ApiResponse(responseCode = "500", description = "Server error")
+    })
     public ResponseEntity<UserLoginResponse> login(@RequestBody UserLoginRequest authRequest) {
+        log.info("✅ Login attempt for user: {}", authRequest.getEmail());
         return ResponseEntity.ok(userService.login(authRequest));
     }
 
     @PostMapping("/register")
+    @Operation(summary = "User registration", description = "Register a new user account")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Registration successful, token returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid request or user already exists"),
+            @ApiResponse(responseCode = "500", description = "Server error")
+    })
     public ResponseEntity<UserRegisterResponse> register(@RequestBody UserRegisterRequest registerRequest) {
+        log.info("✅ Registering new user: {}", registerRequest.getEmail());
         return ResponseEntity.ok(userService.register(registerRequest));
     }
 
     @PostMapping("/validate")
+    @Operation(
+            summary = "Validate JWT token",
+            description = "Validate JWT token and return token information",
+            security = @SecurityRequirement(name = "Bearer Authentication")
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Token validation result"),
+            @ApiResponse(responseCode = "401", description = "Token is invalid or expired"),
+            @ApiResponse(responseCode = "400", description = "Token parameter missing")
+    })
     public TokenValidationResponse validateToken(@RequestParam String token) {
+        log.info("✅ Validating token");
         return userService.validateToken(token);
     }
-
 }

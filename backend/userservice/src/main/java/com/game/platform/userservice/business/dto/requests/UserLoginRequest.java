@@ -1,5 +1,6 @@
 package com.game.platform.userservice.business.dto.requests;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,8 +10,27 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "User login request")
 public class UserLoginRequest {
-        private String email;
-        private String password;
-        private String requestId;
+    
+    @Schema(
+            description = "User email address",
+            example = "user@example.com",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
+    private String email;
+    
+    @Schema(
+            description = "User password",
+            example = "password123",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
+    private String password;
+    
+    @Schema(
+            description = "Unique request identifier for tracking",
+            example = "req-12345-67890",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
+    private String requestId;
 }

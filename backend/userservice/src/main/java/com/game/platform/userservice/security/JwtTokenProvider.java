@@ -1,0 +1,102 @@
+package com.game.platform.userservice.security;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Component;
+
+import com.game.platform.userservice.entities.enums.UserRole;
+
+import javax.crypto.SecretKey;
+import java.util.Date;
+
+@Component
+@Slf4j
+public class JwtTokenProvider {
+
+        @Value("${app.jwtSecret}")
+        private String jwtSecret;
+
+        @Value("${app.jwtExpirationInMs}")
+        private int jwtExpirationInMs;
+
+        private SecretKey getSigningKey() {
+                return Keys.hmacShaKeyFor(jwtSecret.getBytes());
+        }
+
+        public String generateToken(Authentication authentication) {
+                String email = authentication.getName();
+                String role = authentication.getAuthorities().stream()
+                                .map(auth -> auth.getAuthority())
+                                .findFirst()
+                                .orElse("USER");
+
+                return Jwts.builder()
+                                .subject(email)
+                                .claim("authorities", authentication.getAuthorities())
+                                .claim("role", role)
+                                .issuedAt(new Date())
+                                .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
+                                .signWith(getSigningKey())
+                                .compact();
+        }
+
+        public String generateTokenFromEmail(String email) {
+                return Jwts.builder()
+                                .subject(email)
+                                .issuedAt(new Date())
+                                .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
+                                .signWith(getSigningKey())
+                                .compact();
+        }
+
+        public String getEmailFromToken(String token) {
+                Claims claims = Jwts.parser()
+                                .verifyWith(getSigningKey())
+                                .build()
+                                .parseSignedClaims(token)
+                                .getPayload();
+
+                return claims.getSubject();
+        }
+
+        public boolean validateToken(String token) {
+                try {
+                        Jwts.parser()
+                                        .verifyWith(getSigningKey())
+                                        .build()
+                                        .parseSignedClaims(token);
+                        return true;
+                } catch (Exception e) {
+                        log.error("Invalid JWT token: {}", e.getMessage());
+                        return false;
+                }
+        }
+
+        public long getExpirationTime() {
+                return jwtExpirationInMs;
+        }
+
+        public String getRoleFromToken(String token) {
+                Claims claims = Jwts.parser()
+                                .verifyWith(getSigningKey())
+                                .build()
+                                .parseSignedClaims(token)
+                                .getPayload();
+
+                String role = claims.get("role", String.class);
+                return UserRole.valueOf(role).toString();
+        }
+
+        public String getTokenFromRequest(HttpServletRequest request) {
+                String authHeader = request.getHeader("Authorization");
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                        return authHeader.substring(7);
+                }
+                return null;
+        }
+}

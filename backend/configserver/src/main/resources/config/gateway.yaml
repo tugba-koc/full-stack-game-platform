@@ -4,15 +4,38 @@ spring:
   cloud:
     gateway:
       routes:
-        - id: USER-SERVICE
+        - id: auth-user-login
           uri: lb://user-service
           predicates:
-            - Path=/api/auth/user/**
-        - id: TRANSACTION-SERVICE
-          uri: lb://transaction-service
+            - Path=/api/auth/user/login
+        - id: auth-user-register
+          uri: lb://user-service
           predicates:
-            - Path=/api/transactions/**
+            - Path=/api/auth/user/register
+        - id: auth-user-validate
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/user/validate
+          filters:
+            - name: JwtAuthenticationFilter
 eureka:
   client:
     serviceUrl:
       defaultZone: http://localhost:8761/eureka/
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  swagger-ui:
+    urls:
+      - name: "User Service"
+        url: "http://localhost:8081/v3/api-docs"
+      - name: "Config Server"
+        url: "http://localhost:8888/v3/api-docs"
+      - name: "Eureka"
+        url: "http://localhost:8761/v3/api-docs"
+      - name: "Api Gateway"
+        url: "http://localhost:8080/v3/api-docs"
