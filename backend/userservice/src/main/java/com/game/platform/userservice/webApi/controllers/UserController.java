@@ -2,11 +2,13 @@ package com.game.platform.userservice.webApi.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,7 +43,7 @@ public class UserController {
             @ApiResponse(responseCode = "500", description = "Server error")
     })
     public ResponseEntity<UserLoginResponse> login(@RequestBody UserLoginRequest authRequest) {
-        log.info("✅ Login attempt for user: {}", authRequest.getEmail());
+        log.info("Login attempt for user: {}", authRequest.getEmail());
         return ResponseEntity.ok(userService.login(authRequest));
     }
 
@@ -52,8 +54,8 @@ public class UserController {
             @ApiResponse(responseCode = "400", description = "Invalid request or user already exists"),
             @ApiResponse(responseCode = "500", description = "Server error")
     })
-    public ResponseEntity<UserRegisterResponse> register(@RequestBody UserRegisterRequest registerRequest) {
-        log.info("✅ Registering new user: {}", registerRequest.getEmail());
+    public ResponseEntity<UserRegisterResponse> register(@Valid @RequestBody UserRegisterRequest registerRequest) {
+        log.info("Registering new user: {}", registerRequest.getEmail());
         return ResponseEntity.ok(userService.register(registerRequest));
     }
 

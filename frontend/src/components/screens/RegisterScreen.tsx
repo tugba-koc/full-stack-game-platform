@@ -1,0 +1,161 @@
+import React, { useState } from 'react';
+import InputField from '../Form/InputField';
+import { Text, View } from 'react-native';
+import PrimaryButton from '../Buttons/PrimaryButton';
+import { isValidEmail, isValidPassword, isValidUsername } from '@/helper';
+import register from '@/services/register';
+import { useRouter } from 'expo-router';
+import { UI_PAGES } from './constants';
+
+const RegisterScreen = () => {
+  const router = useRouter();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [errorMail, setErrorMail] = useState('');
+  const [errorPassword, setErrorPassword] = useState('');
+  const [errorFirstName, setErrorFirstName] = useState('');
+  const [errorLastName, setErrorLastName] = useState('');
+  const [errorRegister, setErrorRegister] = useState('');
+
+  const callRegisterApi = () => {
+    register({ email, password, firstName, lastName })
+      .then((response) => {
+        router.navigate(UI_PAGES.WELCOME);
+      })
+      .catch((error) => {
+        console.error('Error registering user:', error);
+        setErrorRegister('Registration failed. Please try again.');
+      });
+  };
+
+  return (
+    <View className='px-4 gap-4'>
+      <Text className='text-2xl font-bold text-center text-slate-900'>
+        Register
+      </Text>
+      <View className=''>
+        <InputField
+          icon='mail'
+          label='Email'
+          placeholder='Enter your email'
+          value={email}
+          onChangeText={(onChangeText) => {
+            setEmail(onChangeText);
+          }}
+          secureTextEntry={false}
+          errorMessage={errorMail}
+          onBlurText={() =>
+            setErrorMail(
+              email === ''
+                ? 'Email is required'
+                : isValidEmail(email)
+                  ? ''
+                  : 'Invalid email format',
+            )
+          }
+        />
+        {!isValidEmail(email) && email !== '' && (
+          <Text className='text-sm text-slate-500 mt-0'>
+            Email must be in a valid format (e.g., example@example.com)
+          </Text>
+        )}
+      </View>
+      <View className=''>
+        <InputField
+          icon='text'
+          label='First Name'
+          placeholder='Enter your first name'
+          value={firstName}
+          onChangeText={setFirstName}
+          secureTextEntry={false}
+          errorMessage={errorFirstName}
+          onBlurText={() =>
+            setErrorFirstName(
+              firstName === ''
+                ? 'First name is required'
+                : isValidUsername(firstName)
+                  ? ''
+                  : 'Invalid first name format',
+            )
+          }
+        />
+        {!isValidUsername(firstName) && firstName !== '' && (
+          <Text className='text-sm text-slate-500'>
+            Username must be between 3 and 20 characters long and can only
+            contain letters, numbers, and underscores.
+          </Text>
+        )}
+      </View>
+      <View className=''>
+        <InputField
+          label='Last Name'
+          icon='text'
+          placeholder='Enter your last name'
+          value={lastName}
+          onChangeText={setLastName}
+          secureTextEntry={false}
+          errorMessage={errorLastName}
+          onBlurText={() =>
+            setErrorLastName(
+              lastName === ''
+                ? 'Last name is required'
+                : isValidUsername(lastName)
+                  ? ''
+                  : 'Invalid last name format',
+            )
+          }
+        />
+        {!isValidUsername(lastName) && lastName && (
+          <Text className='text-sm text-slate-500'>
+            Username must be between 3 and 20 characters long and can only
+            contain letters, numbers, and underscores.
+          </Text>
+        )}
+      </View>
+      <View className=''>
+        <InputField
+          icon='lock-closed'
+          label='Password'
+          placeholder='Enter your password'
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={true}
+          errorMessage={errorPassword}
+          onBlurText={() =>
+            setErrorPassword(
+              password === ''
+                ? 'Password is required'
+                : isValidPassword(password)
+                  ? ''
+                  : 'Invalid password format',
+            )
+          }
+        />
+        {!isValidPassword(password) && password && (
+          <Text className='text-sm text-slate-500'>
+            Password must be at least 8 characters long and contain at least one
+            letter and one number.
+          </Text>
+        )}
+      </View>
+      {errorRegister !== '' && (
+        <Text className='text-sm text-red-500'>{errorRegister}</Text>
+      )}
+      <PrimaryButton
+        disabled={
+          email === '' || password === '' || firstName === '' || lastName === ''
+        }
+        title='Signup'
+        onPress={callRegisterApi}
+      />
+      <Text className='text-base font-semibold text-rose-600'>
+        Already have an account? <Text className='text-rose-600'>Login</Text>
+      </Text>
+    </View>
+  );
+};
+
+export default RegisterScreen;

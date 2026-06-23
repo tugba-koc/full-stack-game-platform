@@ -4,6 +4,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 public class SecurityConfig {
@@ -15,6 +20,7 @@ public class SecurityConfig {
                                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
                                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                                 .logout(ServerHttpSecurity.LogoutSpec::disable)
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // ✅ CORS
                                 .authorizeExchange(exchange -> exchange
                                                 .pathMatchers(
                                                                 "/swagger-ui.html",
@@ -24,5 +30,23 @@ public class SecurityConfig {
                                                 .anyExchange()
                                                 .permitAll())
                                 .build();
+        }
+
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration config = new CorsConfiguration();
+                config.setAllowCredentials(true);
+                config.setAllowedOriginPatterns(List.of(
+                                "http://10.213.116.43:8082",
+                                "http://10.213.*:*",
+                                "http://localhost:*"));
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+                config.setAllowedHeaders(List.of("*"));
+                config.setExposedHeaders(List.of("Authorization", "Content-Type"));
+                config.setMaxAge(3600L);
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", config);
+                return source;
         }
 }

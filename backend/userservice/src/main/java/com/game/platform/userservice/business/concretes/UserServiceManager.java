@@ -60,6 +60,10 @@ public class UserServiceManager implements UserService {
                 return UserRegisterResponse.builder()
                                 .status("OK")
                                 .requestId(userRegisterRequest.getRequestId())
+                                .email(user.getEmail())
+                                .userId(user.getId())
+                                .firstName(user.getFirstName())
+                                .lastName(user.getLastName())
                                 .build();
         }
 

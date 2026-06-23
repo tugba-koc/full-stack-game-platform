@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Gaming Platform",
+    "slug": "gaming-platform",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/splash-image.jpg",
+    "scheme": "gamingplatform",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "icon": "./assets/images/splash-image.jpg"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#3B2667",
+        "foregroundImage": "./assets/images/splash-image.jpg"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/splash-image.jpg",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "linear-gradient(135deg, #9d4edd, #3a86ff);",
+          "resizeMode": "contain",
+          "image": "./assets/images/splash-image.jpg",
+          "dark": {
+            "image": "./assets/images/splash-image.jpg",
+            "backgroundColor": "linear-gradient(135deg, #9d4edd, #3a86ff);"
+          },
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
