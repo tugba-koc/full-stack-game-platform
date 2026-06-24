@@ -5,6 +5,7 @@ import PrimaryButton from '../Buttons/PrimaryButton';
 import { useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import login from '@/services/login';
+import { setItemToSecureStore } from '@/helper';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
@@ -24,7 +25,9 @@ const LoginScreen = () => {
 
   const callLoginApi = async () => {
     try {
-      await login({ email, password });
+      const response = await login({ email, password });
+      const token = response.token;
+      await setItemToSecureStore('token', token);
       router.navigate(UI_PAGES.HOME);
     } catch (error) {
       console.error('Error logging in:', error);

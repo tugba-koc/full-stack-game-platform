@@ -1,7 +1,9 @@
 package com.game.platform.userservice.security;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -77,10 +79,17 @@ public class JwtTokenProvider {
                                         .build()
                                         .parseSignedClaims(token);
                         return true;
+                } catch (ExpiredJwtException e) {
+                        log.warn("JWT expired");
+                } catch (SecurityException e) {
+                        log.warn("JWT signature invalid");
+                } catch (MalformedJwtException e) {
+                        log.warn("JWT malformed");
                 } catch (Exception e) {
-                        log.error("Invalid JWT token: {}", e.getMessage());
-                        return false;
+                        log.warn("JWT validation failed: {}", e.getMessage());
                 }
+
+                return false;
         }
 
         public long getExpirationTime() {

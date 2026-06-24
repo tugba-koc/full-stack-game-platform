@@ -1,3 +1,5 @@
+import * as SecureStore from 'expo-secure-store';
+
 const isValidEmail = (email: string) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
@@ -13,4 +15,12 @@ const isValidPassword = (password: string) => {
   return passwordRegex.test(password);
 };
 
-export { isValidEmail, isValidUsername, isValidPassword };
+const setItemToSecureStore = async (key: string, value: string) => {
+  try {
+    await SecureStore.setItemAsync(key, value);
+  } catch (error) {
+    console.error(`Error storing ${key}:`, error);
+  }
+};
+
+export { isValidEmail, isValidUsername, isValidPassword, setItemToSecureStore };

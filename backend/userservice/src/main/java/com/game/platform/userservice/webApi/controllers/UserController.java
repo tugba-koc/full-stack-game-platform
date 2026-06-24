@@ -42,14 +42,8 @@ public class UserController {
     @Operation(summary = "User login", description = "Authenticate user with email and password")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Login successful, token returned"),
-            @ApiResponse(responseCode = "401", description = "Invalid credentials"),
-            @ApiResponse(responseCode = "400", description = "Invalid request"),
-            @ApiResponse(responseCode = "500", description = "Server error")
     })
     public ResponseEntity<UserLoginResponse> login(@RequestBody UserLoginRequest authRequest) {
-        log.info("Login attempt for user: {}", authRequest.getEmail());
-        log.info("Login attempt for user: {}", authRequest.getRequestId());
-        log.info("Login attempt for user: {}", authRequest.getPassword());
         return ResponseEntity.ok(userService.login(authRequest));
     }
 
@@ -57,8 +51,6 @@ public class UserController {
     @Operation(summary = "User registration", description = "Register a new user account")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Registration successful, token returned"),
-            @ApiResponse(responseCode = "400", description = "Invalid request or user already exists"),
-            @ApiResponse(responseCode = "500", description = "Server error")
     })
     public ResponseEntity<UserRegisterResponse> register(@Valid @RequestBody UserRegisterRequest registerRequest) {
         log.info("Registering new user: {}", registerRequest.getEmail());
@@ -74,7 +66,6 @@ public class UserController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Token validation result"),
             @ApiResponse(responseCode = "401", description = "Token is invalid or expired"),
-            @ApiResponse(responseCode = "400", description = "Token parameter missing")
     })
     public TokenValidationResponse validateToken(@RequestParam String token) {
         log.info("✅ Validating token");
@@ -91,7 +82,7 @@ public class UserController {
 
     @PostMapping("/logout")
     @Operation(summary = "Logout action", description = "logout")
-    public ResponseEntity<UserLogoutResponse> logout(@Valid @RequestBody String requestId) {
+    public ResponseEntity<UserLogoutResponse> logout(@Valid @RequestBody String requestId, @RequestHeader String token) {
         return ResponseEntity.ok(userService.logout(requestId));
     }
 }

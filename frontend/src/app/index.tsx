@@ -28,6 +28,7 @@ export default function HomeScreen() {
   }
 
   if (token) {
+    console.log('Token exists:', token);
     return (
       <View className='flex-1 justify-center bg-white px-6'>
         <TouchableOpacity onPress={callLogoutApi}>

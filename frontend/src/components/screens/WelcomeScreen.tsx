@@ -24,7 +24,7 @@ const WelcomeScreen = () => {
   return (
     <View className='px-4 gap-4 flex-1 justify-center items-center'>
       <Text className='text-2xl font-bold text-center text-slate-900'>
-        Welcome to the Game Platform {firstName}!
+        Welcome to the Gaming Platform {firstName}!
       </Text>
       <PrimaryButton
         disabled={false}

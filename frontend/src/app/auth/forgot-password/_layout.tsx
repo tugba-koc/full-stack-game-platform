@@ -14,7 +14,7 @@ const ForgotPasswordLayout = () => {
           resizeMode='contain'
         />
         <Text className='text-2xl font-bold text-center text-red-400'>
-          Game Platform
+          Gaming Platform
         </Text>
       </View>
       <SafeAreaView className='justify-center bg-white'>

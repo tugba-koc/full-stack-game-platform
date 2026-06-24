@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import InputField from '../Form/InputField';
 import { Text, TouchableOpacity, View } from 'react-native';
 import PrimaryButton from '../Buttons/PrimaryButton';
-import { isValidEmail, isValidPassword, isValidUsername } from '@/helper';
+import { isValidEmail, isValidPassword, isValidUsername, setItemToSecureStore } from '@/helper';
 import register from '@/services/register';
 import { useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import login from '@/services/login';
-
-import * as SecureStore from 'expo-secure-store';
 
 const RegisterScreen = () => {
   const router = useRouter();
@@ -32,8 +30,8 @@ const RegisterScreen = () => {
         const { token, firstName: responseFirstName } = response || {};
 
         if (token) {
-          await SecureStore.setItemAsync('token', token);
-          await SecureStore.setItemAsync('firstName', responseFirstName);
+          await setItemToSecureStore('token', token);
+          await setItemToSecureStore('firstName', responseFirstName);
         }
         router.navigate(UI_PAGES.WELCOME);
       } catch (error) {
