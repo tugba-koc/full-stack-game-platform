@@ -11,15 +11,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.game.platform.userservice.business.abstracts.UserService;
+import com.game.platform.userservice.business.dto.requests.UserForgetPasswordRequest;
 import com.game.platform.userservice.business.dto.requests.UserLoginRequest;
 import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
 import com.game.platform.userservice.business.dto.responses.TokenValidationResponse;
+import com.game.platform.userservice.business.dto.responses.UserForgetPasswordResponse;
 import com.game.platform.userservice.business.dto.responses.UserLoginResponse;
+import com.game.platform.userservice.business.dto.responses.UserLogoutResponse;
 import com.game.platform.userservice.business.dto.responses.UserRegisterResponse;
 
 import lombok.AllArgsConstructor;
@@ -44,6 +48,8 @@ public class UserController {
     })
     public ResponseEntity<UserLoginResponse> login(@RequestBody UserLoginRequest authRequest) {
         log.info("Login attempt for user: {}", authRequest.getEmail());
+        log.info("Login attempt for user: {}", authRequest.getRequestId());
+        log.info("Login attempt for user: {}", authRequest.getPassword());
         return ResponseEntity.ok(userService.login(authRequest));
     }
 
@@ -73,5 +79,19 @@ public class UserController {
     public TokenValidationResponse validateToken(@RequestParam String token) {
         log.info("✅ Validating token");
         return userService.validateToken(token);
+    }
+
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Forget password", description = "forget password")
+    @ApiResponses(value = {
+    })
+    public ResponseEntity<UserForgetPasswordResponse> forgetPassword(@Valid @RequestBody UserForgetPasswordRequest forgetPasswordRequest) {
+        return ResponseEntity.ok(userService.forgetPassword(forgetPasswordRequest));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Logout action", description = "logout")
+    public ResponseEntity<UserLogoutResponse> logout(@Valid @RequestBody String requestId) {
+        return ResponseEntity.ok(userService.logout(requestId));
     }
 }

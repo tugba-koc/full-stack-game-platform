@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import InputField from '../Form/InputField';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import PrimaryButton from '../Buttons/PrimaryButton';
 import { isValidEmail, isValidPassword, isValidUsername } from '@/helper';
 import register from '@/services/register';
 import { useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
+import login from '@/services/login';
+
+import * as SecureStore from 'expo-secure-store';
 
 const RegisterScreen = () => {
   const router = useRouter();
@@ -20,15 +23,33 @@ const RegisterScreen = () => {
   const [errorLastName, setErrorLastName] = useState('');
   const [errorRegister, setErrorRegister] = useState('');
 
-  const callRegisterApi = () => {
-    register({ email, password, firstName, lastName })
-      .then((response) => {
+  const callRegisterApi = async () => {
+    try {
+      await register({ email, password, firstName, lastName });
+      try {
+        const response = await login({ email, password });
+
+        const { token, firstName: responseFirstName } = response || {};
+
+        if (token) {
+          await SecureStore.setItemAsync('token', token);
+          await SecureStore.setItemAsync('firstName', responseFirstName);
+        }
         router.navigate(UI_PAGES.WELCOME);
-      })
-      .catch((error) => {
-        console.error('Error registering user:', error);
-        setErrorRegister('Registration failed. Please try again.');
-      });
+      } catch (error) {
+        console.error('Error logging in user after registration:', error);
+        setErrorRegister(
+          'Login failed after registration. Please try logging in.',
+        );
+      }
+    } catch (error) {
+      console.error('Error registering user:', error);
+      setErrorRegister('Registration failed. Please try again.');
+    }
+  };
+
+  const redirectToLogin = () => {
+    router.navigate(UI_PAGES.LOGIN);
   };
 
   return (
@@ -36,7 +57,7 @@ const RegisterScreen = () => {
       <Text className='text-2xl font-bold text-center text-slate-900'>
         Register
       </Text>
-      <View className=''>
+      <View>
         <InputField
           icon='mail'
           label='Email'
@@ -151,9 +172,11 @@ const RegisterScreen = () => {
         title='Signup'
         onPress={callRegisterApi}
       />
-      <Text className='text-base font-semibold text-rose-600'>
-        Already have an account? <Text className='text-rose-600'>Login</Text>
-      </Text>
+      <TouchableOpacity onPress={redirectToLogin}>
+        <Text className='text-base font-semibold text-rose-600 text-center'>
+          Already have an account? <Text className='text-rose-600'>Login</Text>
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 };

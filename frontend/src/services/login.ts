@@ -10,7 +10,7 @@ const login = async ({
 }) => {
   const requestId = Math.floor(Math.random() * 1000000);
 
-  const apiUrl = 'http://10.213.116.43:8080' + ENPOINTS.LOGIN;
+  const apiUrl = 'http://192.168.1.150:8080' + ENPOINTS.LOGIN;
 
   try {
     const response = await axios.post(apiUrl, {

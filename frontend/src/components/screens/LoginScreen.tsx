@@ -36,40 +36,45 @@ const LoginScreen = () => {
 
   return (
     <View className='px-4 gap-4'>
-      <InputField
-        icon='mail'
-        placeholder='Enter your email'
-        value={email}
-        onChangeText={setEmail}
-        secureTextEntry={false}
-      />
-      <InputField
-        icon='lock-closed'
-        placeholder='Enter your password'
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={true}
-      />
-      <TouchableOpacity onPress={redirectToForgotPassword}>
-        <Text className='text-base font-medium text-slate-500 text-right'>
-          Forgot Password?
-        </Text>
-      </TouchableOpacity>
-      {errorLogin !== '' && (
-        <Text className='text-base font-medium text-red-500 text-center'>
-          {errorLogin}
-        </Text>
-      )}
-      <PrimaryButton
-        disabled={email === '' || password === ''}
-        title='Login'
-        onPress={callLoginApi}
-      />
-      <TouchableOpacity onPress={redirectToSignup}>
-        <Text className='text-base font-semibold text-rose-600 text-right'>
-          Don't have an account? Sign up
-        </Text>
-      </TouchableOpacity>
+      <Text className='text-2xl font-bold text-center text-slate-900'>
+        Login
+      </Text>
+      <View className='px-4 gap-4'>
+        <InputField
+          icon='mail'
+          placeholder='Enter your email'
+          value={email}
+          onChangeText={setEmail}
+          secureTextEntry={false}
+        />
+        <InputField
+          icon='lock-closed'
+          placeholder='Enter your password'
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={true}
+        />
+        <TouchableOpacity onPress={redirectToForgotPassword}>
+          <Text className='text-base font-medium text-slate-500 text-right'>
+            Forgot Password?
+          </Text>
+        </TouchableOpacity>
+        {errorLogin !== '' && (
+          <Text className='text-base font-medium text-red-500 text-center'>
+            {errorLogin}
+          </Text>
+        )}
+        <PrimaryButton
+          disabled={email === '' || password === ''}
+          title='Login'
+          onPress={callLoginApi}
+        />
+        <TouchableOpacity onPress={redirectToSignup}>
+          <Text className='text-base font-semibold text-rose-600 text-right'>
+            Don't have an account? Sign up
+          </Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };

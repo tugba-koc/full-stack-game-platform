@@ -7,12 +7,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import com.game.platform.userservice.entities.enums.UserRole;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.List;
 
 @Component
 @Slf4j
@@ -30,14 +32,18 @@ public class JwtTokenProvider {
 
         public String generateToken(Authentication authentication) {
                 String email = authentication.getName();
-                String role = authentication.getAuthorities().stream()
-                                .map(auth -> auth.getAuthority())
+
+                List<String> authorities = authentication.getAuthorities().stream()
+                                .map(GrantedAuthority::getAuthority)
+                                .toList();
+
+                String role = authorities.stream()
                                 .findFirst()
-                                .orElse("USER");
+                                .orElse("ROLE_USER");
 
                 return Jwts.builder()
                                 .subject(email)
-                                .claim("authorities", authentication.getAuthorities())
+                                .claim("authorities", authorities)
                                 .claim("role", role)
                                 .issuedAt(new Date())
                                 .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))

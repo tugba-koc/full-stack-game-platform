@@ -24,8 +24,17 @@ public class GatewayConfig {
                                                 .path("/api/auth/user/register")
                                                 .uri("lb://user-service"))
 
+                                .route("auth-user-forgot-password", r -> r
+                                                .path("/api/auth/user/forgot-password")
+                                                .uri("lb://user-service"))
+
                                 .route("auth-user-validate", r -> r
                                                 .path("/api/auth/user/validate")
+                                                .filters(f -> f.filter(jwtAuthenticationFilter.apply(new Object())))
+                                                .uri("lb://user-service"))
+
+                                .route("auth-user-logout", r -> r
+                                                .path("/api/auth/user/logout")
                                                 .filters(f -> f.filter(jwtAuthenticationFilter.apply(new Object())))
                                                 .uri("lb://user-service"))
 

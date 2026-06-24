@@ -12,12 +12,23 @@ spring:
           uri: lb://user-service
           predicates:
             - Path=/api/auth/user/register
+        - id: auth-user-forgot-password
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/user/forgot-password
         - id: auth-user-validate
           uri: lb://user-service
           predicates:
             - Path=/api/auth/user/validate
           filters:
             - name: JwtAuthenticationFilter
+        - id: auth-user-logout
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/user/logout
+          filters:
+            - name: JwtAuthenticationFilter
+        
 eureka:
   client:
     serviceUrl:

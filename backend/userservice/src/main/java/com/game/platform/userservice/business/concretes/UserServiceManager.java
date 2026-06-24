@@ -3,14 +3,18 @@ package com.game.platform.userservice.business.concretes;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.game.platform.userservice.business.abstracts.UserService;
+import com.game.platform.userservice.business.dto.requests.UserForgetPasswordRequest;
 import com.game.platform.userservice.business.dto.requests.UserLoginRequest;
 import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
 import com.game.platform.userservice.business.dto.responses.TokenValidationResponse;
+import com.game.platform.userservice.business.dto.responses.UserForgetPasswordResponse;
 import com.game.platform.userservice.business.dto.responses.UserLoginResponse;
+import com.game.platform.userservice.business.dto.responses.UserLogoutResponse;
 import com.game.platform.userservice.business.dto.responses.UserProfileResponse;
 import com.game.platform.userservice.business.dto.responses.UserRegisterResponse;
 import com.game.platform.userservice.dataAccess.abstracts.UserRepository;
@@ -31,14 +35,15 @@ public class UserServiceManager implements UserService {
 
         // @Override
         // public UserProfileResponse getUserProfile(String userId) {
-        //         // TODO: create global exception handler
-        //         User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
-        //         return UserProfileResponse.builder()
-        //                         .userId(user.getId())
-        //                         .email(user.getEmail())
-        //                         .firstName(user.getFirstName())
-        //                         .lastName(user.getLastName())
-        //                         .build();
+        // // TODO: create global exception handler
+        // User user = userRepository.findById(userId).orElseThrow(() -> new
+        // RuntimeException("User not found"));
+        // return UserProfileResponse.builder()
+        // .userId(user.getId())
+        // .email(user.getEmail())
+        // .firstName(user.getFirstName())
+        // .lastName(user.getLastName())
+        // .build();
         // }
 
         @Override
@@ -81,17 +86,23 @@ public class UserServiceManager implements UserService {
                                                         authRequest.getPassword()));
 
                         String token = jwtTokenProvider.generateToken(authentication);
-                        User user = userRepository.findByEmail(authRequest.getEmail()).orElseThrow();
+                        try {
+                                User user = userRepository.findByEmail(authRequest.getEmail()).orElseThrow();
 
-                        return UserLoginResponse.builder()
-                                        .status("SUCCESS")
-                                        .requestId(authRequest.getRequestId())
-                                        .token(token)
-                                        .userId(user.getId())
-                                        .email(user.getEmail())
-                                        .firstName(user.getFirstName())
-                                        .lastName(user.getLastName())
-                                        .build();
+                                return UserLoginResponse.builder()
+                                                .status("SUCCESS")
+                                                .requestId(authRequest.getRequestId())
+                                                .token(token)
+                                                .userId(user.getId())
+                                                .email(user.getEmail())
+                                                .firstName(user.getFirstName())
+                                                .lastName(user.getLastName())
+                                                .build();
+                        } catch (Exception e) {
+                                log.error("Login failed: {}", e.getMessage());
+                                throw new RuntimeException("There is no user with this email");
+                        }
+
                 } catch (Exception e) {
                         log.error("Login failed: {}", e.getMessage());
                         throw new RuntimeException("Invalid credentials");
@@ -119,6 +130,38 @@ public class UserServiceManager implements UserService {
                                 .valid(false)
                                 .build();
 
+        }
+
+        @Override
+        public UserForgetPasswordResponse forgetPassword(UserForgetPasswordRequest forgetPasswordRequest) {
+                if (!forgetPasswordRequest.getPassword().equals(forgetPasswordRequest.getConfirmPassword())) {
+                        log.error("ForgetPassword failed: Passwords do not match.");
+                        throw new IllegalArgumentException("Passwords do not match");
+                }
+
+                User user = userRepository.findByEmail(forgetPasswordRequest.getEmail())
+                                .orElseThrow(() -> {
+                                        log.error("ForgetPassword failed: No user found with email {}",
+                                                        forgetPasswordRequest.getEmail());
+                                        return new RuntimeException("There is no user with this email");
+                                });
+
+                user.setPassword(passwordEncoder.encode(forgetPasswordRequest.getPassword()));
+                userRepository.save(user);
+
+                return UserForgetPasswordResponse.builder()
+                                .email(user.getEmail())
+                                .status("SUCCESS")
+                                .build();
+        }
+
+        @Override
+        public UserLogoutResponse logout(String requestId) {
+                SecurityContextHolder.clearContext();
+                return UserLogoutResponse.builder()
+                        .status("SUCCESS")
+                        .requestId(requestId)
+                        .build();
         }
 
 }

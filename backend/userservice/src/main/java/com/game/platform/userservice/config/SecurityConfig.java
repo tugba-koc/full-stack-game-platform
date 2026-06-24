@@ -63,11 +63,15 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/api/auth/user/login").permitAll()
                                                 .requestMatchers("/api/auth/user/register").permitAll()
+                                                .requestMatchers("/api/auth/user/forgot-password").permitAll()
                                                 .requestMatchers("/api/auth/user/validate").authenticated()
-                                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
+                                                .requestMatchers("/api/auth/user/logout").authenticated()
+                                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
+                                                                "/v3/api-docs/**")
                                                 .permitAll()
                                                 .anyRequest().authenticated())
-                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                                .logout(logout -> logout.logoutUrl("/api/auth/user/logout"));
 
                 return http.build();
         }
