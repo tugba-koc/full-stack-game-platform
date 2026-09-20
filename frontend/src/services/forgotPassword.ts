@@ -1,5 +1,6 @@
 import axios from 'axios';
 import ENPOINTS from './constants';
+import { v4 as uuidv4 } from 'uuid';
 
 const forgotPassword = async ({
   email,
@@ -10,9 +11,9 @@ const forgotPassword = async ({
   password: string;
   confirmPassword: string;
 }) => {
-  const requestId = Math.floor(Math.random() * 1000000);
+  const requestId = uuidv4();
 
-  const apiUrl = 'http://192.168.1.150:8080' + ENPOINTS.FORGOT_PASSWORD;
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.FORGOT_PASSWORD;
 
   try {
     const response = await axios.post(apiUrl, {

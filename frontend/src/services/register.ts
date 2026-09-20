@@ -1,5 +1,6 @@
 import axios from 'axios';
 import ENPOINTS from './constants';
+import { v4 as uuidv4 } from 'uuid';
 
 const register = async ({
   email,
@@ -12,9 +13,9 @@ const register = async ({
   firstName: string;
   lastName: string;
 }) => {
-  const requestId = Math.floor(Math.random() * 1000000);
+  const requestId = uuidv4();
 
-  const apiUrl = 'http://192.168.1.150:8080' + ENPOINTS.REGISTER;
+   const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.REGISTER;
 
   try {
     const response = await axios.post(apiUrl, {

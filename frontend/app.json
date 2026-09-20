@@ -26,12 +26,12 @@
       "expo-router",
       [
         "expo-splash-screen",
-        // {
-        //   "backgroundColor": "linear-gradient(135deg, #9d4edd, #3a86ff);",
-        //   "resizeMode": "contain",
-        //   "image": "./assets/images/splash-image.jpg",
-        //   "imageWidth": 200
-        // }
+        {
+          "backgroundColor": "linear-gradient(135deg, #9d4edd, #3a86ff);",
+          "resizeMode": "contain",
+          "image": "./assets/images/splash-image.jpg",
+          "imageWidth": 200
+        }
       ],
       "expo-secure-store"
     ],

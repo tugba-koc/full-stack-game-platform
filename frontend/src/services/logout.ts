@@ -1,12 +1,13 @@
 import axios from 'axios';
 import ENPOINTS from './constants';
+import { v4 as uuidv4 } from 'uuid';
 
 const logout = async () => {
-  const apiUrl = 'http://192.168.1.150:8080' + ENPOINTS.LOGOUT;
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.LOGOUT;
 
   try {
     const response = await axios.post(apiUrl, {
-        requestId: Math.floor(Math.random() * 1000000),
+      requestId: uuidv4(),
     });
     return response.data;
   } catch (error) {
