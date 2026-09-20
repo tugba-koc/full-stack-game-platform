@@ -37,8 +37,8 @@ public class SecurityConfig {
                 CorsConfiguration config = new CorsConfiguration();
                 config.setAllowCredentials(true);
                 config.setAllowedOriginPatterns(List.of(
-                                "http:///192.168.1.150:8082",
-                                "http://192.168.*:*",
+                                "http://172.27.12.29:8083",
+                                "http://172.27.*:*",
                                 "http://localhost:*"));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
                 config.setAllowedHeaders(List.of("*"));
