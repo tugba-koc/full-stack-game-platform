@@ -65,7 +65,6 @@ public class UserController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Token validation result"),
-            @ApiResponse(responseCode = "401", description = "Token is invalid or expired"),
     })
     public TokenValidationResponse validateToken(@RequestParam String token) {
         log.info("✅ Validating token");

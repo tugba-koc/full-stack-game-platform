@@ -57,7 +57,7 @@ public class UserServiceManager implements UserService {
                                 .email(userRegisterRequest.getEmail())
                                 .firstName(userRegisterRequest.getFirstName())
                                 .lastName(userRegisterRequest.getLastName())
-                                .password(passwordEncoder.encode(userRegisterRequest.getPassword()))
+                                .password(passwordEncoder.encode(userRegisterRequest.getPassword())) // TODO: add unique value
                                 .build();
 
                 userRepository.save(user);
