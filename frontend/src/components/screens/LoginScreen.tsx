@@ -38,7 +38,7 @@ const LoginScreen = () => {
   };
 
   return (
-    <View className='px-4 gap-4'>
+    <View className='gap-4'>
       <Text className='text-2xl font-bold text-center text-slate-900'>
         Login
       </Text>
@@ -73,7 +73,7 @@ const LoginScreen = () => {
           onPress={callLoginApi}
         />
         <TouchableOpacity onPress={redirectToSignup}>
-          <Text className='text-base font-semibold text-rose-600 text-right'>
+          <Text className='text-base font-semibold text-rose-600 text-center'>
             Don't have an account? Sign up
           </Text>
         </TouchableOpacity>

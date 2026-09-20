@@ -1,13 +1,19 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { UI_PAGES } from '../screens/constants';
+import PrimaryButton from '../Buttons/PrimaryButton';
 
 const EntryModule = () => {
   const [token, setToken] = useState('');
   const [firstName, setFirstName] = useState('Player');
+
+  const router = useRouter();
+
+  const navigateToLogin = () => router.navigate(UI_PAGES.LOGIN);
+  const navigateToRegister = () => router.navigate(UI_PAGES.REGISTER);
 
   useEffect(() => {
     const loadSession = async () => {
@@ -56,19 +62,17 @@ const EntryModule = () => {
             </TouchableOpacity>
           ) : (
             <>
-              <Link asChild href={UI_PAGES.LOGIN}>
-                <TouchableOpacity className='rounded-full bg-[#ff8e63] px-5 py-3'>
-                  <Text className='text-sm font-bold text-[#2f221b]'>
-                    Login
-                  </Text>
-                </TouchableOpacity>
-              </Link>
+              <PrimaryButton
+                className='rounded-full bg-[#d94fff]'
+                title='Login'
+                onPress={navigateToLogin}
+              />
 
-              <Link asChild href={UI_PAGES.REGISTER}>
-                <TouchableOpacity className='rounded-full border border-white/25 px-5 py-3'>
-                  <Text className='text-sm font-bold text-white'>Register</Text>
-                </TouchableOpacity>
-              </Link>
+              <PrimaryButton
+                className='rounded-full border border-white/25 bg-transparent'
+                title='Register'
+                onPress={navigateToRegister}
+              />
             </>
           )}
         </View>

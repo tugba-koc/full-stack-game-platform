@@ -29,7 +29,7 @@ const InputField = ({
     <View className='gap-1'>
       {label && <Text className=''>{label}</Text>}
       <View
-        className={`flex-row px-4 items-center justify-center border border-gray-300 rounded-full ${errorMessage ? 'border-rose-600' : ''}`}
+        className={`bg-white flex-row px-4 items-center justify-center border border-gray-300 rounded-full ${errorMessage ? 'border-rose-600' : ''}`}
       >
         {icon && (
           <Ionicons

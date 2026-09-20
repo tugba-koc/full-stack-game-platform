@@ -7,10 +7,10 @@ type PrimaryButtonProps = {
   disabled?: boolean;
 };
 
-const PrimaryButton = ({ title, onPress, disabled }: PrimaryButtonProps) => {
+const PrimaryButton = ({ title, onPress, disabled, className }: PrimaryButtonProps & { className?: string }) => {
   return (
     <TouchableOpacity
-      className={`w-full py-4 rounded-full items-center justify-center ${disabled ? 'bg-gray-300' : 'bg-red-500'}`}
+      className={`py-2 px-4 rounded-full items-center justify-center ${disabled ? 'bg-gray-300' : 'bg-red-500'} ${className ?? ''}`}
       onPress={onPress}
       disabled={disabled}
     >

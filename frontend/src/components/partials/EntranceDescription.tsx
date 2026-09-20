@@ -1,12 +1,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import Logo from './Logo';
 
 const EntranceDescription = () => {
   return (
     <View className='px-6 pt-4'>
-      <Text className='text-sm font-semibold uppercase tracking-[2px] text-[#9a5b38]'>
-        Game Platform
-      </Text>
+      <Logo />
       <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
         Discover your next{`\n`}favorite battleground.
       </Text>
