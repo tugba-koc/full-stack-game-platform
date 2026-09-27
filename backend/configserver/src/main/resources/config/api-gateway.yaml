@@ -9,7 +9,7 @@ spring:
           '[/**]':
             allowedOrigins: 
               - "http://localhost:8083"
-              - "http://172.27.18.33:8083"
+              - "http://172.27.10.230:8083"
             allowedMethods:
               - GET
               - POST

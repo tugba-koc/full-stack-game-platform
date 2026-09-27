@@ -20,7 +20,7 @@ const usePostTransaction = () => {
       }
 
       return await postTransaction({
-        userId,
+        userId, // TODO: remove it
         description: `Game selection: ${selectedNumber}`,
         amount: selectedNumber,
         date: new Date().toISOString(),
