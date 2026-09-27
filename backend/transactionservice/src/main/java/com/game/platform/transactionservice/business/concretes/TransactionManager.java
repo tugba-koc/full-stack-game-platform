@@ -42,20 +42,12 @@ public class TransactionManager implements TransactionService {
         }
 
         @Override
-        public PostTransactionResponse postTransaction(PostTransactionRequest postTransactionRequest) {
+        public PostTransactionResponse postTransaction(
+                        PostTransactionRequest postTransactionRequest,
+                        String authorizationHeader) {
 
                 log.info("Received post transaction request: {}", postTransactionRequest);
-                
-                String gameId = postTransactionRequest.getGameId();
-
-                boolean isUserExist = userValidationService.isUserExist(gameId);
-
-                log.info("User validation result for userId {}: {}", userId, isUserExist);
-
-                if (!isUserExist) {
-                        log.error("User with id " + userId + " not found.");
-                        throw new RuntimeException("User with id " + userId + " not found.");
-                }
+                String userId = userValidationService.getUserIdFromToken(authorizationHeader);
 
                 Transaction transaction = Transaction.builder()
                                 .description(postTransactionRequest.getDescription())

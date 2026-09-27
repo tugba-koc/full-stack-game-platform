@@ -16,6 +16,8 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.http.HttpHeaders;
 
 @RestController
 @RequestMapping("/api/v1/transaction")
@@ -32,9 +34,10 @@ public class TransactionController {
 
     @PostMapping
     public ResponseEntity<PostTransactionResponse> postTransaction(
-            @Valid @RequestBody PostTransactionRequest postTransactionRequest) {
+            @Valid @RequestBody PostTransactionRequest postTransactionRequest,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
         log.info("Received post transaction request: {}", postTransactionRequest);
-        return ResponseEntity.ok(transactionService.postTransaction(postTransactionRequest));
+        return ResponseEntity.ok(transactionService.postTransaction(postTransactionRequest, authorizationHeader));
     }
 
 }

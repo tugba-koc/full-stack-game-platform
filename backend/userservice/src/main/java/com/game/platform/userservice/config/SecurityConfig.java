@@ -14,7 +14,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.http.HttpMethod;
 
 import com.game.platform.userservice.dataAccess.abstracts.UserRepository;
 import com.game.platform.userservice.security.JwtAuthenticationFilter;
@@ -67,7 +66,6 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/auth/user/forgot-password").permitAll()
                                                 .requestMatchers("/api/auth/user/validate").authenticated()
                                                 .requestMatchers("/api/auth/user/logout").authenticated()
-                                                .requestMatchers(HttpMethod.GET, "/api/v1/users/*/validate").permitAll()
                                                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                                                                 "/v3/api-docs/**")
                                                 .permitAll()

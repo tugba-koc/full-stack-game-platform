@@ -21,4 +21,7 @@ public class TokenValidationResponse {
 
         @Schema(description = "Token validity status", example = "true")
         private boolean valid;
+
+        @Schema(description = "ID of token owner")
+        private String userId;
 }

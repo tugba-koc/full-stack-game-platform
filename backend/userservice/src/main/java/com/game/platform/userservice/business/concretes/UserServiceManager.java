@@ -57,7 +57,8 @@ public class UserServiceManager implements UserService {
                                 .email(userRegisterRequest.getEmail())
                                 .firstName(userRegisterRequest.getFirstName())
                                 .lastName(userRegisterRequest.getLastName())
-                                .password(passwordEncoder.encode(userRegisterRequest.getPassword())) // TODO: add unique value
+                                .password(passwordEncoder.encode(userRegisterRequest.getPassword())) // TODO: add unique
+                                                                                                     // value
                                 .build();
 
                 userRepository.save(user);
@@ -118,11 +119,15 @@ public class UserServiceManager implements UserService {
                 if (valid) {
                         String email = jwtTokenProvider.getEmailFromToken(token);
                         String role = jwtTokenProvider.getRoleFromToken(token);
+                        String userId = userRepository.findByEmail(email)
+                                        .map(User::getId)
+                                        .orElse(null);
 
                         return TokenValidationResponse.builder()
                                         .valid(true)
                                         .email(email)
                                         .role(role)
+                                        .userId(userId)
                                         .build();
                 }
 
@@ -159,9 +164,9 @@ public class UserServiceManager implements UserService {
         public UserLogoutResponse logout(String requestId) {
                 SecurityContextHolder.clearContext();
                 return UserLogoutResponse.builder()
-                        .status("SUCCESS")
-                        .requestId(requestId)
-                        .build();
+                                .status("SUCCESS")
+                                .requestId(requestId)
+                                .build();
         }
 
 }
