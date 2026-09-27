@@ -3,9 +3,7 @@ import '../global.css';
 
 export default function RootLayout() {
   return (
-    <Stack
-      initialRouteName='index'
-    >
+    <Stack initialRouteName='index'>
       <Stack.Screen
         name='auth/login'
         options={{
@@ -35,6 +33,15 @@ export default function RootLayout() {
         options={{
           headerShown: false,
         }}
+      />
+      <Stack.Screen
+        name='games'
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name='games/[id]/index'
       />
     </Stack>
   );

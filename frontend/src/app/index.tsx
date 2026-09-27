@@ -10,28 +10,16 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AnimatedBackground, EntranceDescription, EntryModule, HeroSlide } from '@/components/partials';
-import { heroSlides, quickPicks } from '@/components/constants';
-
-const spotlightCards = [
-  {
-    id: 'battle-pass',
-    eyebrow: 'Season event',
-    title: 'Battle Pass 07',
-    description:
-      'Finish missions and unlock 42 cosmetic rewards before the season ends.',
-  },
-  {
-    id: 'streamers',
-    eyebrow: 'Live now',
-    title: 'Creator Showdown',
-    description:
-      'Watch top streamers face off and grab bonus loot from the live event page.',
-  },
-];
+import {
+  AnimatedBackground,
+  EntranceDescription,
+  EntryModule,
+  HeroSlide,
+  SpotlightCards,
+} from '@/components/partials';
+import { heroSlides, quickPicks, spotlightCards } from '@/components/constants';
 
 export default function HomeScreen() {
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <AnimatedBackground />
@@ -44,24 +32,7 @@ export default function HomeScreen() {
         <HeroSlide heroSlides={heroSlides} />
         <EntryModule />
         <TableCategorization data={quickPicks} />
-
-        <View className='mt-8 px-6'>
-          <Text className='text-2xl font-black text-[#1f1b17]'>Spotlight</Text>
-
-          {spotlightCards.map((card) => (
-            <View key={card.id} className='mt-4 rounded-[24px] bg-white p-5'>
-              <Text className='text-xs font-bold uppercase tracking-[2px] text-[#9a5b38]'>
-                {card.eyebrow}
-              </Text>
-              <Text className='mt-2 text-xl font-black text-[#1f1b17]'>
-                {card.title}
-              </Text>
-              <Text className='mt-2 text-sm leading-6 text-[#5b5149]'>
-                {card.description}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <SpotlightCards data={spotlightCards} />
       </ScrollView>
     </SafeAreaView>
   );

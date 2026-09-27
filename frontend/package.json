@@ -41,7 +41,7 @@
     "typescript": "~5.9.2"
   },
   "scripts": {
-    "start": "expo start --port 8082",
+    "start": "expo start --port 8083",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",

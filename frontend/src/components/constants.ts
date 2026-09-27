@@ -49,4 +49,23 @@ const quickPicks = [
   },
 ];
 
-export { heroSlides, quickPicks };
+const spotlightCards = [
+  {
+    id: 'battle-pass',
+    eyebrow: 'Season event',
+    title: 'Battle Pass 07',
+    description:
+      'Finish missions and unlock 42 cosmetic rewards before the season ends.',
+  },
+  {
+    id: 'streamers',
+    eyebrow: 'Live now',
+    title: 'Creator Showdown',
+    description:
+      'Watch top streamers face off and grab bonus loot from the live event page.',
+  },
+];
+
+const TIME_LIMIT = 10;
+
+export { heroSlides, quickPicks, spotlightCards, TIME_LIMIT };

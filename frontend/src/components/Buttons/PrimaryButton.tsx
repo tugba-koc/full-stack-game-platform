@@ -3,7 +3,7 @@ import { Text, TouchableOpacity } from 'react-native';
 
 type PrimaryButtonProps = {
   title: string;
-  onPress: () => void;
+  onPress?: () => void;
   disabled?: boolean;
 };
 
