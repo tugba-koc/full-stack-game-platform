@@ -7,3 +7,5 @@ export { default as SpotlightCards } from './SpotlightCards';
 export { default as TableCategorization } from './TableCategorization';
 export { default as Logo } from './Logo';
 export { default as GameTimer } from './GameTimer';
+export { default as GameTimeout } from './GameTimeout';
+export { default as GameSelectionLoading } from './GameSelectionLoading';
