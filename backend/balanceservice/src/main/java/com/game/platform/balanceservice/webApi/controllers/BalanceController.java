@@ -1,31 +1,36 @@
 package com.game.platform.balanceservice.webApi.controllers;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.game.platform.balanceservice.business.abstracts.BalanceService;
+import com.game.platform.balanceservice.dto.requests.PostBalanceRequest;
+import com.game.platform.balanceservice.dto.responses.GetBalanceResponse;
+import com.game.platform.balanceservice.dto.responses.PostBalanceResponse;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-
 
 @RestController
 @RequestMapping("/api/v1/balance")
 @AllArgsConstructor
 public class BalanceController {
-    private TransactionService transactionService;
+    private final BalanceService balanceService;
 
     @GetMapping
-    @CrossOrigin(exposedHeaders = {"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"})
-    public ResponseEntity<TransactionResponse> getTransaction() {
-        return ResponseEntity.ok(transactionService.getTransaction());
+    @CrossOrigin(exposedHeaders = { "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials" })
+    public ResponseEntity<GetBalanceResponse> getBalance(@RequestParam String userId) {
+        return ResponseEntity.ok(balanceService.getBalance(userId));
     }
 
     @PostMapping("/post")
-    public ResponseEntity<PostTransactionResponse> postTransaction(@Valid @RequestBody PostTransactionRequest postTransactionRequest) {
-        return ResponseEntity.ok(transactionService.postTransaction(postTransactionRequest));
+    public ResponseEntity<PostBalanceResponse> postBalance(@Valid @RequestBody PostBalanceRequest postBalanceRequest) {
+        return ResponseEntity.ok(balanceService.postBalance(postBalanceRequest));
     }
-    
 }
