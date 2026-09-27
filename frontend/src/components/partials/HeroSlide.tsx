@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ImageBackground,
@@ -46,29 +47,31 @@ export default function HeroSlide({
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
       >
         {heroSlides.map(({ id, image, title, subtitle }) => (
-          <ImageBackground
-            key={id}
-            source={{ uri: image }}
-            imageStyle={{ borderRadius: 28 }}
-            style={{ width: sliderCardWidth, height: 420, marginRight: 16 }}
-          >
-            <View className='flex-1 justify-between rounded-[28px] bg-black/25 p-6'>
-              <View className='self-start rounded-full bg-white/85 px-4 py-2'>
-                <Text className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
-                  Featured Drop
-                </Text>
-              </View>
+          <Link key={id} href={`games/${id}`}>
+            <ImageBackground
+              key={id}
+              source={{ uri: image }}
+              imageStyle={{ borderRadius: 28 }}
+              style={{ width: sliderCardWidth, height: 420, marginRight: 16 }}
+            >
+              <View className='flex-1 justify-between rounded-[28px] bg-black/25 p-6'>
+                <View className='self-start rounded-full bg-white/85 px-4 py-2'>
+                  <Text className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
+                    Featured Drop
+                  </Text>
+                </View>
 
-              <View>
-                <Text className='text-3xl font-black leading-9 text-white'>
-                  {title}
-                </Text>
-                <Text className='mt-3 text-base leading-6 text-white/90'>
-                  {subtitle}
-                </Text>
+                <View>
+                  <Text className='text-3xl font-black leading-9 text-white'>
+                    {title}
+                  </Text>
+                  <Text className='mt-3 text-base leading-6 text-white/90'>
+                    {subtitle}
+                  </Text>
+                </View>
               </View>
-            </View>
-          </ImageBackground>
+            </ImageBackground>
+          </Link>
         ))}
       </ScrollView>
       <View className='mt-5 flex-row items-center justify-center gap-2'>
