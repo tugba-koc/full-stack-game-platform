@@ -30,5 +30,5 @@ public class Balance {
 
         @Builder.Default
         @Column(nullable = false, precision = 19, scale = 2)
-        private BigDecimal amount = BigDecimal.ZERO;
+        private BigDecimal amount = BigDecimal.valueOf(100);
 }
