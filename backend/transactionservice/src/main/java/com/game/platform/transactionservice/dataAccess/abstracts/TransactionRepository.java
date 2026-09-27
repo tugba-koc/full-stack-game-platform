@@ -7,5 +7,4 @@ import com.game.platform.transactionservice.entities.concretes.Transaction;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, String> {
-        
 }
