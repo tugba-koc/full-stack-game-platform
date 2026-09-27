@@ -19,7 +19,7 @@ const postTransaction = async ({
   date: string;
   token?: string;
 }) => {
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.TRANSACTION_POST;
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.TRANSACTION;
 
   try {
     const response = await axios.post<PostTransactionResponse>(

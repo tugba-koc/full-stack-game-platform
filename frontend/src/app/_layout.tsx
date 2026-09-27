@@ -48,7 +48,7 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
-        name='account/index.tsx'
+        name='account/index'
         options={{
           headerShown: false,
         }}

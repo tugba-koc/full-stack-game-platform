@@ -45,18 +45,25 @@ const EntranceDescription = () => {
       <View className='mb-4 flex-row items-center justify-between'>
         <Logo />
         {isUserLoggedIn === true ? (
-          <PrimaryButton
-            title='Logout'
-            className='px-3 py-2'
-            onPress={callLogoutApi}
-          />
-        ) : isUserLoggedIn === false ? (
+          <View className='flex-row space-x-2'>
+            <PrimaryButton
+              title='MY ACCOUNT'
+              className='px-3 py-2 bg-black'
+              onPress={() => router.navigate(UI_PAGES.ACCOUNT as Href)}
+            />
+            <PrimaryButton
+              title='LOGOUT'
+              className='px-3 py-2'
+              onPress={callLogoutApi}
+            />
+          </View>
+        ) : (
           <PrimaryButton
             title='LOGIN'
             className='px-3 py-2'
             onPress={() => router.navigate(UI_PAGES.LOGIN as Href)}
           />
-        ) : null}
+        )}
       </View>
       <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
         Discover your next{`\n`}favorite battleground.
