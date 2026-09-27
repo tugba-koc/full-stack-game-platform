@@ -3,13 +3,13 @@ import { Link } from 'expo-router';
 import { Image, Text, View } from 'react-native';
 import Logo from './Logo';
 
-const Brand = () => {
+const Brand = ({ color }: { color?: string }) => {
   return (
     <Link href='/'>
       <View className='items-center flex-row gap-2'>
         <Logo />
         <Text
-          className='text-3xl font-black text-center text-red-600'
+          className={`text-3xl font-black text-center ${color ?? 'text-red-600'}`}
           style={{
             textShadowColor: 'white',
             textShadowOffset: { width: 20, height: 0 },

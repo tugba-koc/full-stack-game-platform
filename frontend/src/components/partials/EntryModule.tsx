@@ -30,16 +30,6 @@ const EntryModule = () => {
     loadSession();
   }, []);
 
-  const callLogoutApi = async () => {
-    try {
-      await SecureStore.deleteItemAsync('token');
-      await SecureStore.deleteItemAsync('firstName');
-      setToken('');
-      setFirstName('Player');
-    } catch (error) {
-      console.error('Error logging out:', error);
-    }
-  };
   return (
     <View className='mt-8 px-6'>
       <View className='rounded-[28px] bg-[#1f1b17] p-6'>
@@ -53,14 +43,7 @@ const EntryModule = () => {
         </Text>
 
         <View className='mt-5 flex-row gap-3'>
-          {token ? (
-            <TouchableOpacity
-              className='rounded-full bg-[#ff8e63] px-5 py-3'
-              onPress={callLogoutApi}
-            >
-              <Text className='text-sm font-bold text-[#2f221b]'>Logout</Text>
-            </TouchableOpacity>
-          ) : (
+          {token ? null : (
             <>
               <PrimaryButton
                 className='rounded-full bg-[#d94fff]'

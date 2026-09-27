@@ -18,7 +18,6 @@ import {
   SpotlightCards,
 } from '@/components/partials';
 import { heroSlides, quickPicks, spotlightCards } from '@/components/constants';
-
 export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>

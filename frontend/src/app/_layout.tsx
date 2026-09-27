@@ -43,6 +43,18 @@ export default function RootLayout() {
       <Stack.Screen
         name='games/[id]/index'
       />
+      <Stack.Screen
+        name='error'
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name='account/index.tsx'
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }

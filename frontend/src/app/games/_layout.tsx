@@ -1,19 +1,21 @@
 import { AnimatedBackground } from '@/components/partials';
-import { Slot } from 'expo-router';
-import { StyleSheet, ScrollView } from 'react-native';
+import { Stack } from 'expo-router';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const GamesLayout = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AnimatedBackground />
-      <ScrollView
-        className='flex-1'
-        contentContainerStyle={{ paddingBottom: 40 }}
-        showsVerticalScrollIndicator={false}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
       >
-        <Slot />
-      </ScrollView>
+        <Stack.Screen name='[id]' />
+      </Stack>
     </SafeAreaView>
   );
 };

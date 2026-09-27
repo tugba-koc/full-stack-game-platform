@@ -4,4 +4,5 @@ export const UI_PAGES = {
   FORGOT_PASSWORD: '/auth/forgot-password',
   HOME: '/',
   WELCOME: '/auth/welcome',
+  ACCOUNT: '/account',
 } as const;

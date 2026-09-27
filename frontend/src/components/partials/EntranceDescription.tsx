@@ -1,21 +1,62 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import Logo from './Logo';
 import PrimaryButton from '../Buttons/PrimaryButton';
 import { UI_PAGES } from '../screens/constants';
 
 const EntranceDescription = () => {
+  const [isUserLoggedIn, setIsUserLoggedIn] = useState<boolean | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadSession = async () => {
+      try {
+        const token = await SecureStore.getItemAsync('token');
+        if (isActive) setIsUserLoggedIn(Boolean(token));
+      } catch (error) {
+        console.error('Error reading session:', error);
+        if (isActive) setIsUserLoggedIn(false);
+      }
+    };
+
+    void loadSession();
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const callLogoutApi = async () => {
+    try {
+      await SecureStore.deleteItemAsync('token');
+      await SecureStore.deleteItemAsync('userId');
+      await SecureStore.deleteItemAsync('firstName');
+      setIsUserLoggedIn(false);
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
+  };
+
   return (
     <View className='px-6 pt-4'>
       <View className='mb-4 flex-row items-center justify-between'>
         <Logo />
-        <PrimaryButton
-          title='Login'
-          className='px-3 py-2'
-          onPress={() => router.navigate(UI_PAGES.LOGIN)}
-        />
+        {isUserLoggedIn === true ? (
+          <PrimaryButton
+            title='Logout'
+            className='px-3 py-2'
+            onPress={callLogoutApi}
+          />
+        ) : isUserLoggedIn === false ? (
+          <PrimaryButton
+            title='LOGIN'
+            className='px-3 py-2'
+            onPress={() => router.navigate(UI_PAGES.LOGIN as Href)}
+          />
+        ) : null}
       </View>
       <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
         Discover your next{`\n`}favorite battleground.
