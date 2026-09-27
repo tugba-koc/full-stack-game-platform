@@ -46,9 +46,9 @@ public class TransactionManager implements TransactionService {
 
                 log.info("Received post transaction request: {}", postTransactionRequest);
                 
-                String userId = postTransactionRequest.getUserId();
+                String gameId = postTransactionRequest.getGameId();
 
-                boolean isUserExist = userValidationService.isUserExist(userId);
+                boolean isUserExist = userValidationService.isUserExist(gameId);
 
                 log.info("User validation result for userId {}: {}", userId, isUserExist);
 

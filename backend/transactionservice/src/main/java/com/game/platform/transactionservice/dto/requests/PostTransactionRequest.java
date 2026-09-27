@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class PostTransactionRequest {
-        private String userId;
+        private String gameId;
         private String description;
         private Double amount;
         private String date;

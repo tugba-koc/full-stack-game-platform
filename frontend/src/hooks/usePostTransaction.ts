@@ -7,20 +7,14 @@ const usePostTransaction = () => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const postGameTransaction = async (selectedNumber: number) => {
+  const postGameTransaction = async (selectedNumber: number, id: string) => {
     setIsLoading(true);
 
     try {
-      const userId = await SecureStore.getItemAsync('userId');
       const token = await SecureStore.getItemAsync('token');
 
-      if (!userId) {
-        router.replace('/error' as Href);
-        return;
-      }
-
       return await postTransaction({
-        userId, // TODO: remove it
+        gameId: id,
         description: `Game selection: ${selectedNumber}`,
         amount: selectedNumber,
         date: new Date().toISOString(),

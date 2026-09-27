@@ -9,13 +9,13 @@ export type PostTransactionResponse = {
 };
 
 const postTransaction = async ({
-  userId,
+  gameId,
   description,
   amount,
   date,
   token,
 }: {
-  userId: string;
+  gameId: string;
   description: string;
   amount: number;
   date: string;
@@ -26,7 +26,7 @@ const postTransaction = async ({
   try {
     const response = await axios.post<PostTransactionResponse>(
       apiUrl,
-      { userId, description, amount, date },
+      { gameId, description, amount, date },
       token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
     );
     return response.data;

@@ -49,7 +49,7 @@ const Games = () => {
     setSelectedIndex(index);
 
     try {
-      const response = await postGameTransaction(options[index]);
+      const response = await postGameTransaction({options[index], id});
 
       if (response) {
         router.push({
