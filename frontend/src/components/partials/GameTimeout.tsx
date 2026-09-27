@@ -1,0 +1,63 @@
+import PrimaryButton from '@/components/Buttons/PrimaryButton';
+import React from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+type GameTimeoutProps = {
+  onRetry: () => void;
+};
+
+const GameTimeout = ({ onRetry }: GameTimeoutProps) => {
+  const { height: screenHeight } = useWindowDimensions();
+
+  return (
+    <View style={[styles.screen, { minHeight: screenHeight }]}>
+      <Text style={styles.eyebrow}>ROUND OVER</Text>
+      <Text style={styles.title}>Time&apos;s up</Text>
+      <Text style={styles.message}>
+        You didn&apos;t choose a number in time.
+      </Text>
+      <View style={styles.retryButton}>
+        <PrimaryButton title='Try again' onPress={onRetry} />
+      </View>
+    </View>
+  );
+};
+
+export default GameTimeout;
+
+const styles = StyleSheet.create({
+  screen: {
+    alignItems: 'center',
+    backgroundColor: '#08090b',
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    width: '100%',
+  },
+  eyebrow: {
+    color: '#f4a261',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 2,
+    marginBottom: 12,
+  },
+  title: {
+    color: '#fffaf0',
+    fontSize: 34,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  message: {
+    color: '#b8c0c5',
+    fontSize: 16,
+    lineHeight: 24,
+    marginTop: 10,
+    marginBottom: 28,
+    maxWidth: 280,
+    textAlign: 'center',
+  },
+  retryButton: {
+    maxWidth: 260,
+    width: '100%',
+  },
+});

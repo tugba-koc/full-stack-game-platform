@@ -1,6 +1,10 @@
 import PrimaryButton from '@/components/Buttons/PrimaryButton';
 import { TIME_LIMIT } from '@/components/constants';
-import { GameTimer } from '@/components/partials';
+import {
+  GameSelectionLoading,
+  GameTimeout,
+  GameTimer,
+} from '@/components/partials';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -15,9 +19,10 @@ const createGameOptions = () => {
 };
 
 const Games = () => {
-  const [options] = useState(createGameOptions);
+  const [options, setOptions] = useState(createGameOptions);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (timeLeft === 0) return;
@@ -27,7 +32,32 @@ const Games = () => {
       1000,
     );
     return () => clearTimeout(timeout);
-  }, [timeLeft]);
+  }, [selectedIndex, timeLeft]);
+
+  const handleTryAgain = () => {
+    setOptions(createGameOptions());
+    setSelectedIndex(null);
+    setTimeLeft(TIME_LIMIT);
+    setIsLoading(false);
+  };
+
+  const handleSelect = (index: number) => {
+    setSelectedIndex(index);
+    setIsLoading(true);
+  };
+
+  if (timeLeft === 0 && selectedIndex === null) {
+    return <GameTimeout onRetry={handleTryAgain} />;
+  }
+
+  if (selectedIndex !== null) {
+    return (
+      <GameSelectionLoading
+        number={options[selectedIndex]}
+        isLoading={isLoading}
+      />
+    );
+  }
 
   return (
     <View style={styles.gameContent}>
@@ -46,7 +76,7 @@ const Games = () => {
             <PrimaryButton
               className='h-24 w-24'
               title={String(number)}
-              onPress={() => setSelectedIndex(index)}
+              onPress={() => handleSelect(index)}
             />
           </View>
         </View>
