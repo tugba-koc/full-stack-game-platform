@@ -1,6 +1,7 @@
 package com.game.platform.transactionservice.webApi.controllers;
 
 import org.springframework.http.ResponseEntity;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RestController
 @RequestMapping("/api/v1/transaction")
 @AllArgsConstructor
+@Slf4j
 public class TransactionController {
     private TransactionService transactionService;
 
@@ -28,9 +30,10 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.getTransaction());
     }
 
-    @PostMapping("/post")
+    @PostMapping
     public ResponseEntity<PostTransactionResponse> postTransaction(
             @Valid @RequestBody PostTransactionRequest postTransactionRequest) {
+        log.info("Received post transaction request: {}", postTransactionRequest);
         return ResponseEntity.ok(transactionService.postTransaction(postTransactionRequest));
     }
 

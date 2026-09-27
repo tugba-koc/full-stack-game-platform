@@ -104,7 +104,8 @@ public class JwtTokenProvider {
                                 .getPayload();
 
                 String role = claims.get("role", String.class);
-                return UserRole.valueOf(role).toString();
+                String enumRole = role.startsWith("ROLE_") ? role.substring(5) : role;
+                return UserRole.valueOf(enumRole).toString();
         }
 
         public String getTokenFromRequest(HttpServletRequest request) {
