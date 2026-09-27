@@ -14,7 +14,7 @@ const GamesLayout = () => {
           contentStyle: { backgroundColor: 'transparent' },
         }}
       >
-        <Stack.Screen name='[id]' />
+        <Stack.Screen name='lotto-royale' />
       </Stack>
     </SafeAreaView>
   );

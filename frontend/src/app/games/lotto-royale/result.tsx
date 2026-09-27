@@ -5,14 +5,15 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const GameResult = () => {
   const router = useRouter();
-  const { transactionId, description, amount, date } =
+  const { transactionId, selectedNumber, date, gameWinning } =
     useLocalSearchParams<{
       transactionId?: string;
-      description?: string;
-      amount?: string;
+      selectedNumber?: string;
       date?: string;
+      gameWinning?: string;
     }>();
-  const numericAmount = Number(amount);
+  const numericGameWinning = Number(gameWinning);
+  const hasWon = Number.isFinite(numericGameWinning) && numericGameWinning > 0;
 
   return (
     <ScrollView
@@ -21,21 +22,28 @@ const GameResult = () => {
     >
       <Text style={styles.eyebrow}>GAME PLATFORM</Text>
       <View style={styles.result}>
-        <Text style={styles.title}>Transaction recorded</Text>
-        <Text style={styles.amount}>
-          {Number.isFinite(numericAmount) ? numericAmount : '--'}
+        <Text style={styles.title}>
+          {hasWon ? '🎉 You won!' : 'Better luck next time'}
+        </Text>
+        <Text style={[styles.amount, hasWon && styles.amountWon]}>
+          {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}$
         </Text>
         <Text style={styles.description}>
-          {description ?? 'Your game selection was recorded.'}
+          {hasWon
+            ? 'Congratulations, your prize has been added to your balance.'
+            : "You didn't win this time. Try again!"}
         </Text>
-        {date ? (
-          <Text style={styles.date}>{new Date(date).toLocaleString()}</Text>
-        ) : null}
-        {transactionId ? (
-          <Text style={styles.transactionId}>ID: {transactionId}</Text>
+        {selectedNumber ? (
+          <Text style={styles.selectedNumber}>
+            Your pick:{' '}
+            <Text style={styles.selectedNumberValue}>{selectedNumber}</Text>
+          </Text>
         ) : null}
       </View>
-      <PrimaryButton title='Return to home' onPress={() => router.replace('/')} />
+      <PrimaryButton
+        title='Return to home'
+        onPress={() => router.replace('/')}
+      />
     </ScrollView>
   );
 };
@@ -69,13 +77,26 @@ const styles = StyleSheet.create({
   },
   amount: {
     color: '#d7263d',
-    fontSize: 64,
+    fontSize: 72,
     fontWeight: '800',
+  },
+  amountWon: {
+    color: '#16a34a',
   },
   description: {
     color: '#44403c',
     fontSize: 16,
     textAlign: 'center',
+  },
+  selectedNumber: {
+    color: '#292524',
+    fontSize: 18,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  selectedNumberValue: {
+    color: '#d7263d',
+    fontWeight: '800',
   },
   date: {
     color: '#78716c',

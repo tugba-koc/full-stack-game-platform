@@ -47,7 +47,7 @@ export default function HeroSlide({
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
       >
         {heroSlides.map(({ id, image, title, subtitle }) => (
-          <Link key={id} href={`games/${id}`}>
+          <Link key={id} href='/games/lotto-royale'>
             <ImageBackground
               key={id}
               source={{ uri: image }}

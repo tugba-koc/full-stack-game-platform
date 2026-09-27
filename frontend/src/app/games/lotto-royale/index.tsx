@@ -6,10 +6,12 @@ import {
   GameTimer,
 } from '@/components/partials';
 import usePostTransaction from '@/hooks/usePostTransaction';
-import { Href, useLocalSearchParams, useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import styles from './styles';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+
+const GAME_ID = 'lotto-royale';
 
 const createGameOptions = () => {
   const options = new Set<number>();
@@ -23,7 +25,6 @@ const createGameOptions = () => {
 
 const Games = () => {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
   const [options, setOptions] = useState(createGameOptions);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
@@ -49,20 +50,21 @@ const Games = () => {
     setSelectedIndex(index);
 
     try {
-      const response = await postGameTransaction(options[index], id);
+      const response = await postGameTransaction(options[index], GAME_ID);
 
       if (response) {
         router.push({
-          pathname: '/games/[id]/result',
+          pathname: '/games/lotto-royale/result',
           params: {
-            id,
             transactionId: response.id,
-            selectedNumber: String(response.selectedNumber),
+            selectedNumber: String(options[index]),
             date: response.date,
+            gameWinning: Number(response.gameWinning),
           },
         } as unknown as Href);
       }
     } catch (error) {
+      router.push('/');
       console.error('Failed to post transaction:', error);
     }
   };

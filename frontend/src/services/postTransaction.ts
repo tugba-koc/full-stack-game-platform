@@ -3,8 +3,9 @@ import ENPOINTS from './constants';
 
 export type PostTransactionResponse = {
   id: string;
-  selectedNumber: number;
+  gameId: string;
   date: string;
+  gameWinning: number;
 };
 
 const postTransaction = async ({
