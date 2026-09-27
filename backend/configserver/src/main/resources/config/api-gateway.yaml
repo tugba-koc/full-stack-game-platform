@@ -27,7 +27,7 @@ spring:
         - id: TRANSACTION-SERVICE
           uri: lb://transaction-service
           predicates:
-            - Path=/api/transactions/**
+            - Path=/api/v1/transaction/**
 eureka:
   client:
     serviceUrl:

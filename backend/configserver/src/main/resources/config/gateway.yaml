@@ -28,6 +28,19 @@ spring:
             - Path=/api/auth/user/logout
           filters:
             - name: JwtAuthenticationFilter
+
+        - id: get-balance
+          uri: lb://balance-service
+          predicates:
+            - Path=/api/balance
+          filters:
+            - name: JwtAuthenticationFilter
+        - id: transaction
+          uri: lb://transaction-service
+          predicates:
+            - Path=/api/v1/transaction
+          filters:
+            - name: JwtAuthenticationFilter
         
 eureka:
   client:
