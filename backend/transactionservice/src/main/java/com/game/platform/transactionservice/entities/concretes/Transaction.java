@@ -1,6 +1,5 @@
 package com.game.platform.transactionservice.entities.concretes;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -12,7 +11,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Table(name="Transactions")
+@Table(name = "Transactions")
 @Entity
 @Data
 @NoArgsConstructor
@@ -21,15 +20,18 @@ import lombok.NoArgsConstructor;
 public class Transaction {
         @Id
         @GeneratedValue(strategy = GenerationType.UUID)
-        @Column(name="id")
+        @Column(name = "id")
         private String id;
 
-        @Column(name="selected_number", nullable = false)
-        private Double selectedNumber;
+        @Column(name = "game_id", nullable = false)
+        private String gameId;
 
-        @Column(name="date", nullable = false)
+        @Column(name = "game_winning", nullable = false)
+        private Double gameWinning;
+
+        @Column(name = "date", nullable = false)
         private String date;
 
-        @Column(name="user_id", nullable = false)
+        @Column(name = "user_id", nullable = false)
         private String userId;
 }

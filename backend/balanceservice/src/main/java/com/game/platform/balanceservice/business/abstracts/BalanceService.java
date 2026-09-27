@@ -7,5 +7,5 @@ import com.game.platform.balanceservice.dto.responses.PostBalanceResponse;
 public interface BalanceService {
         GetBalanceResponse getBalance(String userId);
 
-        PostBalanceResponse postBalance(PostBalanceRequest postBalanceRequest);
+        PostBalanceResponse postBalance(String userId, PostBalanceRequest postBalanceRequest);
 }

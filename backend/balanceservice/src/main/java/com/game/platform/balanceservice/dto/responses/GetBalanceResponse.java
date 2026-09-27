@@ -13,5 +13,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class GetBalanceResponse {
         private String userId;
-        private BigDecimal amount;
+        private BigDecimal balance;
+        private String id;
 }

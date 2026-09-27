@@ -24,31 +24,30 @@ public class BalanceManager implements BalanceService {
         @Transactional(readOnly = true)
         public GetBalanceResponse getBalance(String userId) {
                 BigDecimal amount = balanceRepository.findByUserId(userId)
-                                .map(Balance::getAmount)
+                                .map(Balance::getBalance)
                                 .orElse(BigDecimal.ZERO);
 
                 return GetBalanceResponse.builder()
                                 .userId(userId)
-                                .amount(amount)
+                                .balance(amount)
                                 .build();
         }
 
         @Override
         @Transactional
-        public PostBalanceResponse postBalance(PostBalanceRequest request) {
-                Balance balance = balanceRepository.findByUserId(request.getUserId())
+        public PostBalanceResponse postBalance(String userId, PostBalanceRequest request) {
+                Balance balance = balanceRepository.findByUserId(userId)
                                 .orElseGet(() -> Balance.builder()
-                                                .userId(request.getUserId())
-                                                .amount(BigDecimal.ZERO)
+                                                .userId(userId)
+                                                .balance(BigDecimal.ZERO)
                                                 .build());
 
-                balance.setAmount(balance.getAmount().add(request.getAmount()));
+                balance.setBalance(balance.getBalance().add(request.getAmount()));
                 Balance savedBalance = balanceRepository.save(balance);
 
                 return PostBalanceResponse.builder()
-                                .id(savedBalance.getId())
                                 .userId(savedBalance.getUserId())
-                                .amount(savedBalance.getAmount())
+                                .amount(savedBalance.getBalance())
                                 .build();
         }
 }
