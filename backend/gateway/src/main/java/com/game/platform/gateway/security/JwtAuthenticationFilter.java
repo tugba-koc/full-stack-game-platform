@@ -1,6 +1,7 @@
 package com.game.platform.gateway.security;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
@@ -15,9 +16,9 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<Object
 
     private final WebClient webClient;
 
-    public JwtAuthenticationFilter(WebClient webClient) {
+    public JwtAuthenticationFilter(WebClient.Builder webClientBuilder) {
         super(Object.class);
-        this.webClient = webClient;
+        this.webClient = webClientBuilder.build();
     }
 
     @Override
@@ -26,6 +27,7 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<Object
             String token = extractToken(exchange);
 
             if (token == null) {
+                log.warn("Rejecting request without a bearer token");
                 return onError(exchange);
             }
 
@@ -34,10 +36,14 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<Object
                         if (isValid) {
                             return chain.filter(exchange);
                         } else {
+                            log.warn("User service returned valid=false for bearer token");
                             return onError(exchange);
                         }
                     })
-                    .onErrorResume(e -> onError(exchange));
+                    .onErrorResume(e -> {
+                        log.error("Token validation failed", e);
+                        return onError(exchange);
+                    });
         };
     }
 
@@ -51,19 +57,22 @@ public class JwtAuthenticationFilter extends AbstractGatewayFilterFactory<Object
 
     private Mono<Boolean> validateToken(String token) {
         return webClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .scheme("http")
-                        .host("user-service")
-                        .path("/api/auth/user/validate")
-                        .build())
+                .uri("http://user-service/api/auth/user/validate?token={token}", token)
                 .header("Authorization", "Bearer " + token)
                 .retrieve()
-                .bodyToMono(Boolean.class)
-                .onErrorReturn(false);
+                .bodyToMono(TokenValidationResponse.class)
+                .map(response -> {
+                    boolean valid = Boolean.TRUE.equals(response.valid());
+                    log.info("User service token validation response: valid={}", valid);
+                    return valid;
+                });
     }
 
     private Mono<Void> onError(ServerWebExchange exchange) {
+        exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
         return exchange.getResponse().setComplete();
     }
 
+    private record TokenValidationResponse(Boolean valid) {
+    }
 }
