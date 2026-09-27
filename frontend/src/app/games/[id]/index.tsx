@@ -49,7 +49,7 @@ const Games = () => {
     setSelectedIndex(index);
 
     try {
-      const response = await postGameTransaction({options[index], id});
+      const response = await postGameTransaction(options[index], id);
 
       if (response) {
         router.push({
@@ -57,8 +57,7 @@ const Games = () => {
           params: {
             id,
             transactionId: response.id,
-            description: response.description,
-            amount: String(response.amount),
+            selectedNumber: String(response.selectedNumber),
             date: response.date,
           },
         } as unknown as Href);

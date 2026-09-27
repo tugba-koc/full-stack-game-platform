@@ -24,11 +24,8 @@ public class Transaction {
         @Column(name="id")
         private String id;
 
-        @Column(name="description", nullable = false)
-        private String description;
-
-        @Column(name="amount", nullable = false)
-        private Double amount;
+        @Column(name="selected_number", nullable = false)
+        private Double selectedNumber;
 
         @Column(name="date", nullable = false)
         private String date;

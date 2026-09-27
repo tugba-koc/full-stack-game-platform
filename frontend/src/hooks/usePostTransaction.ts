@@ -1,13 +1,11 @@
-import postTransaction from '@/services/postTransaction';
+import postTransaction, { PostTransactionResponse } from '@/services/postTransaction';
 import * as SecureStore from 'expo-secure-store';
-import { Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 const usePostTransaction = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
-  const postGameTransaction = async (selectedNumber: number, id: string) => {
+  const postGameTransaction = async (selectedNumber: number, id: string): Promise<PostTransactionResponse> => {
     setIsLoading(true);
 
     try {
@@ -15,8 +13,7 @@ const usePostTransaction = () => {
 
       return await postTransaction({
         gameId: id,
-        description: `Game selection: ${selectedNumber}`,
-        amount: selectedNumber,
+        selectedNumber,
         date: new Date().toISOString(),
         token: token ?? undefined,
       });

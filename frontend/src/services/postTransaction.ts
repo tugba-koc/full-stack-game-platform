@@ -3,21 +3,18 @@ import ENPOINTS from './constants';
 
 export type PostTransactionResponse = {
   id: string;
-  description: string;
-  amount: number;
+  selectedNumber: number;
   date: string;
 };
 
 const postTransaction = async ({
   gameId,
-  description,
-  amount,
+  selectedNumber,
   date,
   token,
 }: {
   gameId: string;
-  description: string;
-  amount: number;
+  selectedNumber: number;
   date: string;
   token?: string;
 }) => {
@@ -26,7 +23,7 @@ const postTransaction = async ({
   try {
     const response = await axios.post<PostTransactionResponse>(
       apiUrl,
-      { gameId, description, amount, date },
+      { gameId, selectedNumber, date },
       token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
     );
     return response.data;

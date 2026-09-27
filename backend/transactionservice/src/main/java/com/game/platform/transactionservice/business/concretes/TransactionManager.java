@@ -50,19 +50,20 @@ public class TransactionManager implements TransactionService {
                 String userId = userValidationService.getUserIdFromToken(authorizationHeader);
 
                 Transaction transaction = Transaction.builder()
-                                .description(postTransactionRequest.getDescription())
-                                .amount(postTransactionRequest.getAmount())
+                                .selectedNumber(postTransactionRequest.getSelectedNumber())
                                 .date(postTransactionRequest.getDate())
                                 .userId(userId)
                                 .build();
 
                 transactionRepository.save(transaction);
 
+                double winning = Math.random() * 10;
+
                 return PostTransactionResponse.builder()
                                 .id(transaction.getId())
-                                .description(transaction.getDescription())
-                                .amount(transaction.getAmount())
+                                .selectedNumber(transaction.getSelectedNumber())
                                 .date(transaction.getDate())
+                                .balance(winning)
                                 .build();
         }
 

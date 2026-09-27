@@ -11,8 +11,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class PostTransactionResponse {
         private String id;
-        private String userId;
-        private String description;
-        private Double amount;
+        private Double selectedNumber;
         private String date;
 }
