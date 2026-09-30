@@ -100,9 +100,9 @@ public class UserServiceManager implements UserService {
                                                         authRequest.getEmail(),
                                                         authRequest.getPassword()));
 
-                        String token = jwtTokenProvider.generateToken(authentication);
                         try {
                                 User user = userRepository.findByEmail(authRequest.getEmail()).orElseThrow();
+                                String token = jwtTokenProvider.generateToken(authentication, user.getId());
 
                                 return UserLoginResponse.builder()
                                                 .status("SUCCESS")

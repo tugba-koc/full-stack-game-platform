@@ -46,6 +46,11 @@ public class GatewayConfig {
                                                 .filters(f -> f.filter(jwtAuthenticationFilter.apply(new Object())))
                                                 .uri("lb://user-service"))
 
+                                .route("community-service", r -> r
+                                                .path("/api/community/**")
+                                                .filters(f -> f.filter(jwtAuthenticationFilter.apply(new Object())))
+                                                .uri("lb://community-service"))
+
                                 .route("transaction-service", r -> r
                                                 .path("/api/v1/transaction/**")
                                                 .filters(f -> f.filter(jwtAuthenticationFilter.apply(new Object())))

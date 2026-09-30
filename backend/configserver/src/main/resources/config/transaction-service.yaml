@@ -1,5 +1,7 @@
 server:
   port: 8084
+app:
+  jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/game_platform_transaction_db

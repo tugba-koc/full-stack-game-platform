@@ -32,7 +32,7 @@ public class JwtTokenProvider {
                 return Keys.hmacShaKeyFor(jwtSecret.getBytes());
         }
 
-        public String generateToken(Authentication authentication) {
+        public String generateToken(Authentication authentication, String userId) {
                 String email = authentication.getName();
 
                 List<String> authorities = authentication.getAuthorities().stream()
@@ -45,6 +45,7 @@ public class JwtTokenProvider {
 
                 return Jwts.builder()
                                 .subject(email)
+                                .claim("userId", userId)
                                 .claim("authorities", authorities)
                                 .claim("role", role)
                                 .issuedAt(new Date())
@@ -69,7 +70,7 @@ public class JwtTokenProvider {
                                 .parseSignedClaims(token)
                                 .getPayload();
 
-                return claims.getSubject();
+                return claims.get("userId", String.class);
         }
 
         public String getUserIdFromToken(String token) {
