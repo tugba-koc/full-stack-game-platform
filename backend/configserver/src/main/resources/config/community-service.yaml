@@ -1,5 +1,5 @@
 server:
-  port: 8084
+  port: 8083
 
 spring:
   mail:
@@ -16,6 +16,19 @@ spring:
 
 app:
   jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/game_platform_community_db
+    username: postgres
+    password: postgresql
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
 eureka:
   client:

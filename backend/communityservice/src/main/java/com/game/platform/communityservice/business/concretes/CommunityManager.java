@@ -1,9 +1,14 @@
-package com.game.platform.communityservice.business;
+package com.game.platform.communityservice.business.concretes;
+
+import java.util.List;
 
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
+
+import com.game.platform.communityservice.business.abstracts.CommunityService;
+import com.game.platform.communityservice.dataAccess.abstracts.CommunityRepository;
 
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CommunityManager implements CommunityService {
         private final JavaMailSender mailSender;
+        private final CommunityRepository communityRepository;
 
         public void sendFriendInvitation(String inviterEmail, String recipientEmail) {
                 try {
@@ -36,5 +42,15 @@ public class CommunityManager implements CommunityService {
                 } catch (Exception exception) {
                         throw new IllegalStateException("Friend invitation email could not be sent", exception);
                 }
+        }
+
+        @Override
+        public List<String> getMembers(String email) {
+                return communityRepository.findAllByUserId(email)
+                        .stream()
+                        .filter(community -> community.getMembers() != null)
+                        .flatMap(community -> community.getMembers().stream())
+                        .distinct()
+                        .toList();
         }
 }
