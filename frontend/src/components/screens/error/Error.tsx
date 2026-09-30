@@ -11,7 +11,7 @@ const ErrorScreen = React.memo(function ErrorScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Brand color="text-gray-500" /> 
+      <Brand color='text-gray-500' />
       <View style={styles.content}>
         <Text style={styles.title}>Sign-in required</Text>
         <Text style={styles.message}>
