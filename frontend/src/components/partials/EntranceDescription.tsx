@@ -45,7 +45,7 @@ const EntranceDescription = () => {
 
   const { balance, isLoading } = useGetBalance();
 
-  const showBalance = isLoading ? '...' : balance?.toString() + ' $';
+  const showBalance = isLoading ? '...' : balance ? balance + ' $' : '--';
 
   return (
     <View className='px-6 pt-4'>
