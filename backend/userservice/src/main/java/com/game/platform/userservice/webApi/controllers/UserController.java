@@ -1,5 +1,6 @@
 package com.game.platform.userservice.webApi.controllers;
 
+import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -98,6 +99,16 @@ public class UserController {
         }
         log.info("Request is coming to user-info");
         return ResponseEntity.ok(userService.getCurrentUser(token));
+    }
+
+    @PostMapping("/profiles")
+    @Operation(summary = "Get profiles for a list of email addresses", security = @SecurityRequirement(name = "Bearer Authentication"))
+    public List<UserProfileResponse> getProfiles(@RequestBody List<String> emails) {
+        if (emails == null || emails.size() > 100
+                || emails.stream().anyMatch(email -> email == null || email.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide between 1 and 100 email addresses");
+        }
+        return userService.getProfilesByEmails(emails);
     }
 
     @PostMapping("/invitations")

@@ -1,5 +1,7 @@
 package com.game.platform.userservice.business.concretes;
 
+import java.util.List;
+import java.util.Locale;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -58,6 +60,27 @@ public class UserServiceManager implements UserService {
                                 .firstName(user.getFirstName())
                                 .lastName(user.getLastName())
                                 .build();
+        }
+
+        @Override
+        public List<UserProfileResponse> getProfilesByEmails(List<String> emails) {
+                List<String> normalizedEmails = emails.stream()
+                                .map(String::trim)
+                                .map(email -> email.toLowerCase(Locale.ROOT))
+                                .distinct()
+                                .toList();
+                if (normalizedEmails.isEmpty()) {
+                        return List.of();
+                }
+                return userRepository.findAllByNormalizedEmails(normalizedEmails)
+                                .stream()
+                                .map(user -> UserProfileResponse.builder()
+                                                .userId(user.getId())
+                                                .email(user.getEmail())
+                                                .firstName(user.getFirstName())
+                                                .lastName(user.getLastName())
+                                                .build())
+                                .toList();
         }
 
         @Override

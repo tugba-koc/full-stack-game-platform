@@ -1,5 +1,7 @@
 package com.game.platform.userservice.business.abstracts;
 
+import java.util.List;
+
 import com.game.platform.userservice.business.dto.requests.UserForgetPasswordRequest;
 import com.game.platform.userservice.business.dto.requests.UserLoginRequest;
 import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
@@ -24,6 +26,8 @@ public interface UserService {
     UserLogoutResponse logout(String requestId);
 
     UserProfileResponse getCurrentUser(String token);
+
+    List<UserProfileResponse> getProfilesByEmails(List<String> emails);
 
     void sendFriendInvitation(String inviterEmail, String recipientEmail);
 }
