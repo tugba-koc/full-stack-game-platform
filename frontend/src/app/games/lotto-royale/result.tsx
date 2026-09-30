@@ -1,10 +1,13 @@
 import PrimaryButton from '@/components/Buttons/PrimaryButton';
+import SecondaryButton from '@/components/Buttons/SecondaryButton';
+import useCheckGameBalance from '@/hooks/useCheckGameBalance';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const GameResult = () => {
   const router = useRouter();
+  const { isCheckingBalance, checkGameBalance } = useCheckGameBalance();
   const { transactionId, selectedNumber, date, gameWinning } =
     useLocalSearchParams<{
       transactionId?: string;
@@ -14,6 +17,10 @@ const GameResult = () => {
     }>();
   const numericGameWinning = Number(gameWinning);
   const hasWon = Number.isFinite(numericGameWinning) && numericGameWinning > 0;
+
+  const handleTryAgain = async () => {
+    if (await checkGameBalance()) router.replace('/games/lotto-royale');
+  };
 
   return (
     <ScrollView
@@ -26,7 +33,7 @@ const GameResult = () => {
           {hasWon ? '🎉 You won!' : 'Better luck next time'}
         </Text>
         <Text style={[styles.amount, hasWon && styles.amountWon]}>
-          {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}$
+          {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}
         </Text>
         <Text style={styles.description}>
           {hasWon
@@ -41,7 +48,14 @@ const GameResult = () => {
         ) : null}
       </View>
       <PrimaryButton
-        title='Return to home'
+        title='Try Again'
+        className='w-[50%] m-auto'
+        onPress={() => void handleTryAgain()}
+        disabled={isCheckingBalance}
+      />
+      <SecondaryButton
+        className='w-[50%] m-auto'
+        title='Back to Home'
         onPress={() => router.replace('/')}
       />
     </ScrollView>
@@ -53,7 +67,6 @@ export default GameResult;
 const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
-    justifyContent: 'space-between',
     padding: 24,
     paddingBottom: 40,
   },
@@ -74,6 +87,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     textAlign: 'center',
+    paddingVertical: 36,
   },
   amount: {
     color: '#d7263d',

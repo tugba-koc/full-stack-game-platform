@@ -63,9 +63,9 @@ const Games = () => {
           },
         } as unknown as Href);
       }
-    } catch (error) {
-      router.push('/');
+    } catch (error: unknown) {
       console.error('Failed to post transaction:', error);
+      router.push('/');
     }
   };
 

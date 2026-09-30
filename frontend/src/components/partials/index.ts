@@ -10,3 +10,4 @@ export { default as GameTimer } from './GameTimer';
 export { default as GameTimeout } from './GameTimeout';
 export { default as GameSelectionLoading } from './GameSelectionLoading';
 export { default as TransactionsTable } from './TransactionsTable';
+export { default as TransactionHistoryPanel } from './TransactionHistoryPanel';

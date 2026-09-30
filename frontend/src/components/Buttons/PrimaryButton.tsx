@@ -1,11 +1,13 @@
 import React from 'react';
 import { StyleProp, Text, TouchableOpacity, ViewStyle } from 'react-native';
+import { cn } from '../../helper/cn';
 
 type PrimaryButtonProps = {
   title: string;
   onPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  className?: string;
 };
 
 const PrimaryButton = ({
@@ -14,11 +16,15 @@ const PrimaryButton = ({
   disabled,
   style,
   className,
-}: PrimaryButtonProps & { className?: string }) => {
+}: PrimaryButtonProps) => {
   return (
     <TouchableOpacity
       style={style}
-      className={`py-2 px-4 rounded-full items-center justify-center ${disabled ? 'bg-gray-300' : 'bg-red-500'} ${className ?? ''}`}
+      className={cn(
+        'py-2 px-4 rounded-full items-center justify-center',
+        disabled ? 'bg-gray-300' : 'bg-red-500',
+        className,
+      )}
       onPress={onPress}
       disabled={disabled}
     >

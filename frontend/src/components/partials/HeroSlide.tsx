@@ -1,9 +1,11 @@
-import { Link } from 'expo-router';
+import useCheckGameBalance from '@/hooks/useCheckGameBalance';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ImageBackground,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Pressable,
   ScrollView,
   Text,
   useWindowDimensions,
@@ -21,8 +23,10 @@ export default function HeroSlide({
   }>;
 }) {
   const { width } = useWindowDimensions();
+  const router = useRouter();
 
   const [activeSlide, setActiveSlide] = useState(0);
+  const { isCheckingBalance, checkGameBalance } = useCheckGameBalance();
 
   const sliderCardWidth = Math.min(width - 48, 360);
 
@@ -32,6 +36,10 @@ export default function HeroSlide({
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / (sliderCardWidth + 16));
     setActiveSlide(Math.max(0, Math.min(index, heroSlides.length - 1)));
+  };
+
+  const handleGamePress = async () => {
+    if (await checkGameBalance()) router.push('/games/lotto-royale');
   };
 
   return (
@@ -47,9 +55,14 @@ export default function HeroSlide({
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
       >
         {heroSlides.map(({ id, image, title, subtitle }) => (
-          <Link key={id} href='/games/lotto-royale'>
+          <Pressable
+            key={id}
+            accessibilityRole='button'
+            accessibilityLabel={`Play ${title}`}
+            disabled={isCheckingBalance}
+            onPress={() => void handleGamePress()}
+          >
             <ImageBackground
-              key={id}
               source={{ uri: image }}
               imageStyle={{ borderRadius: 28 }}
               style={{ width: sliderCardWidth, height: 420, marginRight: 16 }}
@@ -71,7 +84,7 @@ export default function HeroSlide({
                 </View>
               </View>
             </ImageBackground>
-          </Link>
+          </Pressable>
         ))}
       </ScrollView>
       <View className='mt-5 flex-row items-center justify-center gap-2'>

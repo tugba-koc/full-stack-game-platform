@@ -1,58 +1,61 @@
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '../global.css';
 
 export default function RootLayout() {
   return (
-    <Stack initialRouteName='index'>
-      <Stack.Screen
-        name='auth/login'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name='index'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name='auth/register'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name='auth/forgot-password'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name='auth/welcome'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name='games'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen name='games/lotto-royale/index' />
-      <Stack.Screen
-        name='error'
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name='account/index'
-        options={{
-          headerShown: false,
-        }}
-      />
-    </Stack>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Stack initialRouteName='index'>
+        <Stack.Screen
+          name='auth/login'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name='index'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name='auth/register'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name='auth/forgot-password'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name='auth/welcome'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name='games'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen name='games/lotto-royale/index' />
+        <Stack.Screen
+          name='error'
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name='account/index'
+          options={{
+            headerShown: false,
+          }}
+        />
+      </Stack>
+    </GestureHandlerRootView>
   );
 }
