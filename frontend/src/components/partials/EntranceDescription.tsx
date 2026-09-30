@@ -43,7 +43,9 @@ const EntranceDescription = () => {
     }
   };
 
-  const {balance, isLoading} = useGetBalance();
+  const { balance, isLoading } = useGetBalance();
+
+  const showBalance = isLoading ? '...' : balance?.toString() + ' $';
 
   return (
     <View className='px-6 pt-4'>
@@ -51,16 +53,11 @@ const EntranceDescription = () => {
         <Logo />
         {isUserLoggedIn === true ? (
           <View className='gap-2'>
-            <PrimaryButton
-              title={balance?.toString() + ' $' ?? '--'}
-              className='px-3 py-2'
-              onPress={() => router.navigate(UI_PAGES.ACCOUNT as Href)}
-            />
-            {/* <SecondaryButton
-              title='LOGOUT'
-              className='px-3 py-2'
-              onPress={callLogoutApi}
-            /> */}
+            <View className='px-4 py-2 bg-red-500 rounded-full'>
+              <Text className='text-lg font-bold text-white'>
+                {showBalance ?? '--'}
+              </Text>
+            </View>
           </View>
         ) : (
           <PrimaryButton

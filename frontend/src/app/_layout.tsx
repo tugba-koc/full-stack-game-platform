@@ -5,7 +5,13 @@ import '../global.css';
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack initialRouteName='index'>
+      <Stack initialRouteName='(tabs)'>
+        <Stack.Screen
+          name='(tabs)'
+          options={{
+            headerShown: false,
+          }}
+        />
         <Stack.Screen
           name='auth/login'
           options={{
