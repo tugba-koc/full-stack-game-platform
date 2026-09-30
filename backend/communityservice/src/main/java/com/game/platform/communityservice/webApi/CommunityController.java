@@ -16,6 +16,7 @@ import com.game.platform.communityservice.dto.requests.CreateCommunityRequest;
 import com.game.platform.communityservice.dto.requests.FriendInvitationRequest;
 import com.game.platform.communityservice.dto.responses.CommunityResponse;
 import com.game.platform.communityservice.dto.responses.CommunityMemberResponse;
+import com.game.platform.communityservice.dto.responses.ReceivedCommunityInvitationResponse;
 import com.game.platform.communityservice.security.JwtTokenProvider;
 
 import jakarta.validation.Valid;
@@ -43,20 +44,18 @@ public class CommunityController {
                 return ResponseEntity.status(HttpStatus.CREATED).body(community);
         }
 
-        @PostMapping("/invitations")
-        public ResponseEntity<Void> sendFriendInvitation(
-                        @Valid @RequestBody FriendInvitationRequest request,
+        @GetMapping("/mine")
+        public List<CommunityResponse> getMyCommunities(
                         @RequestHeader("Authorization") String authorizationHeader) {
                 String token = jwtTokenProvider.getTokenFromAuthorizationHeader(authorizationHeader);
                 if (token == null || !jwtTokenProvider.validateToken(token)) {
                         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
                 }
-                communityService.sendFriendInvitation(jwtTokenProvider.getEmailFromToken(token), request.email());
-                return ResponseEntity.noContent().build();
+                return communityService.getMyCommunities(jwtTokenProvider.getEmailFromToken(token));
         }
 
         @PostMapping("/{communityId}/invitations")
-        public ResponseEntity<Void> sendFriendInvitation(
+        public ResponseEntity<Void> inviteMember(
                         @PathVariable String communityId,
                         @Valid @RequestBody FriendInvitationRequest request,
                         @RequestHeader("Authorization") String authorizationHeader) {
@@ -65,10 +64,11 @@ public class CommunityController {
                         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
                 }
 
-                communityService.sendFriendInvitation(
+                communityService.inviteMember(
                                 communityId,
                                 jwtTokenProvider.getEmailFromToken(token),
-                                request.email());
+                                request.email(),
+                                authorizationHeader);
                 return ResponseEntity.noContent().build();
         }
 
@@ -105,6 +105,17 @@ public class CommunityController {
                 }
 
                 return communityService.getInvitedMembers(jwtTokenProvider.getEmailFromToken(token));
+        }
+
+        @GetMapping("/received-invitations")
+        public List<ReceivedCommunityInvitationResponse> getReceivedInvitations(
+                        @RequestHeader("Authorization") String authorizationHeader) {
+                String token = jwtTokenProvider.getTokenFromAuthorizationHeader(authorizationHeader);
+                if (token == null || !jwtTokenProvider.validateToken(token)) {
+                        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
+                }
+
+                return communityService.getReceivedInvitations(jwtTokenProvider.getEmailFromToken(token));
         }
 
 }

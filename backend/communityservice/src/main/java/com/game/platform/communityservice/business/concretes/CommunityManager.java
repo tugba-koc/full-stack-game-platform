@@ -7,28 +7,24 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpHeaders;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.util.HtmlUtils;
 
 import com.game.platform.communityservice.business.abstracts.CommunityService;
 import com.game.platform.communityservice.dataAccess.abstracts.CommunityRepository;
 import com.game.platform.communityservice.dto.responses.CommunityResponse;
 import com.game.platform.communityservice.dto.responses.CommunityMemberResponse;
+import com.game.platform.communityservice.dto.responses.ReceivedCommunityInvitationResponse;
 import com.game.platform.communityservice.entities.concretes.Community;
 
-import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class CommunityManager implements CommunityService {
-        private final JavaMailSender mailSender;
         private final CommunityRepository communityRepository;
         private final WebClient userServiceWebClient;
 
@@ -45,13 +41,18 @@ public class CommunityManager implements CommunityService {
         }
 
         @Override
-        public void sendFriendInvitation(String inviterEmail, String recipientEmail) {
-                sendInvitationEmail(inviterEmail, recipientEmail, null);
+        public List<CommunityResponse> getMyCommunities(String ownerEmail) {
+                return communityRepository.findAllByUserId(ownerEmail)
+                                .stream()
+                                .map(community -> new CommunityResponse(
+                                                community.getId(), community.getCommunityName(), ownerEmail))
+                                .toList();
         }
 
         @Override
         @Transactional
-        public void sendFriendInvitation(String communityId, String inviterEmail, String recipientEmail) {
+        public void inviteMember(String communityId, String inviterEmail, String recipientEmail,
+                        String authorizationHeader) {
                 Community community = communityRepository.findById(communityId)
                                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                                                 "Community not found"));
@@ -59,51 +60,28 @@ public class CommunityManager implements CommunityService {
                         throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                                         "Only the community owner can invite members");
                 }
-                if (inviterEmail.equalsIgnoreCase(recipientEmail)
+                List<CommunityMemberResponse> existingProfiles = getProfiles(
+                                List.of(recipientEmail.trim()), authorizationHeader);
+                if (existingProfiles.isEmpty()) {
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                        "No registered user was found for this email");
+                }
+                String invitedEmail = existingProfiles.get(0).email();
+
+                if (inviterEmail.equalsIgnoreCase(invitedEmail)
                                 || community.getAcceptedMembers().stream()
-                                                .anyMatch(email -> email.equalsIgnoreCase(recipientEmail))) {
+                                                .anyMatch(email -> email.equalsIgnoreCase(invitedEmail))) {
                         throw new ResponseStatusException(HttpStatus.CONFLICT,
                                         "The user is already a community member");
                 }
                 if (community.getInvitedMembers().stream()
-                                .anyMatch(email -> email.equalsIgnoreCase(recipientEmail))) {
+                                .anyMatch(email -> email.equalsIgnoreCase(invitedEmail))) {
                         throw new ResponseStatusException(HttpStatus.CONFLICT,
                                         "A pending invitation already exists");
                 }
 
-                community.getInvitedMembers().add(recipientEmail.trim());
+                community.getInvitedMembers().add(invitedEmail);
                 communityRepository.save(community);
-                sendInvitationEmail(inviterEmail, recipientEmail, community);
-        }
-
-        private void sendInvitationEmail(String inviterEmail, String recipientEmail, Community community) {
-                try {
-                        MimeMessage message = mailSender.createMimeMessage();
-                        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-                        String inviter = HtmlUtils.htmlEscape(inviterEmail);
-                        helper.setTo(recipientEmail);
-                        if (community == null) {
-                                helper.setSubject("Game Platform'a Davetlisin!");
-                                helper.setText("<p><strong>%s</strong> seni Game Platform'a davet etti.</p>"
-                                                .formatted(inviter), true);
-                        } else {
-                                helper.setSubject("Bir topluluğa davet edildin");
-                                helper.setText("""
-                                                <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif; color: #1f2937; text-align: center;">
-                                                    <div style="font-size: 24px; font-weight: bold; color: #d7263d; margin: 12px 0 20px;">Game Platform</div>
-                                                    <h1 style="color: #2563eb; margin-bottom: 12px;">Topluluğa katıl</h1>
-                                                    <p style="font-size: 16px; line-height: 1.6;"><strong>%s</strong> seni <strong>%s</strong> topluluğuna davet etti.</p>
-                                                    <p style="font-size: 15px; line-height: 1.6;">Uygulamadaki katılım isteğinde şu topluluk kodunu kullan: <strong>%s</strong></p>
-                                                </div>
-                                                """
-                                                .formatted(inviter, HtmlUtils.htmlEscape(community.getCommunityName()),
-                                                                HtmlUtils.htmlEscape(community.getId())),
-                                                true);
-                        }
-                        mailSender.send(message);
-                } catch (Exception exception) {
-                        throw new IllegalStateException("Invitation email could not be sent", exception);
-                }
         }
 
         @Override
@@ -124,6 +102,17 @@ public class CommunityManager implements CommunityService {
                                 .filter(community -> community.getInvitedMembers() != null)
                                 .flatMap(community -> community.getInvitedMembers().stream())
                                 .distinct()
+                                .toList();
+        }
+
+        @Override
+        public List<ReceivedCommunityInvitationResponse> getReceivedInvitations(String email) {
+                return communityRepository.findAllInvitationsForEmail(email)
+                                .stream()
+                                .map(community -> new ReceivedCommunityInvitationResponse(
+                                                community.getId(),
+                                                community.getCommunityName(),
+                                                community.getUserId()))
                                 .toList();
         }
 

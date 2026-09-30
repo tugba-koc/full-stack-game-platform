@@ -3,7 +3,9 @@ const ENPOINTS = {
   LOGIN: '/api/auth/user/login',
   FORGOT_PASSWORD: '/api/auth/user/forgot-password',
   USER_INFO: '/api/auth/user/user-info',
-  INVITATIONS: '/api/community/invitations',
+  COMMUNITIES: '/api/community',
+  MY_COMMUNITIES: '/api/community/mine',
+  RECEIVED_COMMUNITY_INVITATIONS: '/api/community/received-invitations',
   TRANSACTION: '/api/v1/transaction',
   BALANCE: '/api/v1/balance',
 };
