@@ -1,11 +1,13 @@
 package com.game.platform.userservice.business.concretes;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.game.platform.userservice.business.abstracts.UserService;
 import com.game.platform.userservice.business.dto.requests.UserForgetPasswordRequest;
@@ -33,18 +35,25 @@ public class UserServiceManager implements UserService {
         private final UserRepository userRepository;
         private final PasswordEncoder passwordEncoder;
 
-        // @Override
-        // public UserProfileResponse getUserProfile(String userId) {
-        // // TODO: create global exception handler
-        // User user = userRepository.findById(userId).orElseThrow(() -> new
-        // RuntimeException("User not found"));
-        // return UserProfileResponse.builder()
-        // .userId(user.getId())
-        // .email(user.getEmail())
-        // .firstName(user.getFirstName())
-        // .lastName(user.getLastName())
-        // .build();
-        // }
+        @Override
+        public UserProfileResponse getCurrentUser(String token) {
+                TokenValidationResponse tokenValidationResponse = validateToken(token);
+                if (!tokenValidationResponse.isValid() || tokenValidationResponse.getUserId() == null) {
+                        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token");
+                }
+                String userId = tokenValidationResponse.getUserId();
+                log.info("Fetching current user with ID: {}", userId);
+                User user = userRepository.findById(userId)
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+                log.info("User fetched successfully: {}", user.getId());
+                return UserProfileResponse.builder()
+                                .userId(user.getId())
+                                .email(user.getEmail())
+                                .firstName(user.getFirstName())
+                                .lastName(user.getLastName())
+                                .build();
+        }
 
         @Override
         public UserRegisterResponse register(UserRegisterRequest userRegisterRequest) {

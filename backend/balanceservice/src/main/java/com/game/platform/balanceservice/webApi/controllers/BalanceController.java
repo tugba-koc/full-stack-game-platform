@@ -28,7 +28,8 @@ public class BalanceController {
 
     @GetMapping
     @CrossOrigin(exposedHeaders = { "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials" })
-    public ResponseEntity<GetBalanceResponse> getBalance(@RequestParam String userId) {
+    public ResponseEntity<GetBalanceResponse> getBalance(@RequestHeader("Authorization") String authorizationHeader) {
+        String userId = userValidationService.getUserIdFromToken(authorizationHeader);
         return ResponseEntity.ok(balanceService.getBalance(userId));
     }
 

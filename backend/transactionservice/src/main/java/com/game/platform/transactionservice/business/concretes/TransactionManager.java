@@ -14,6 +14,7 @@ import com.game.platform.transactionservice.business.abstracts.UserValidationSer
 import com.game.platform.transactionservice.dataAccess.abstracts.TransactionRepository;
 import com.game.platform.transactionservice.dto.requests.PostBalanceRequest;
 import com.game.platform.transactionservice.dto.requests.PostTransactionRequest;
+import com.game.platform.transactionservice.dto.responses.GetBalanceResponse;
 import com.game.platform.transactionservice.dto.responses.PostBalanceResponse;
 import com.game.platform.transactionservice.dto.responses.PostTransactionResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionItemResponse;
@@ -37,17 +38,22 @@ public class TransactionManager implements TransactionService {
         private WebClient balanceServiceWebClient;
 
         @Override
-        public TransactionResponse getTransaction() {
-                TransactionItemResponse item = TransactionItemResponse.builder()
-                                .description("Test Transaction")
-                                .amount(100.0)
-                                .date("2024-06-01")
-                                .id("123e4567-e89b-12d3-a456-426614174000")
-                                .build();
+        public TransactionResponse getTransaction(String authorizationHeader) {
+                String userId = userValidationService.getUserIdFromToken(authorizationHeader);
+
+                List<TransactionItemResponse> items = transactionRepository.findByUserIdOrderByDateDesc(userId)
+                                .stream()
+                                .map(transaction -> TransactionItemResponse.builder()
+                                                .id(transaction.getId())
+                                                .description(transaction.getGameId())
+                                                .amount(transaction.getGameWinning())
+                                                .date(transaction.getDate())
+                                                .build())
+                                .toList();
 
                 return TransactionResponse.builder()
-                                .transaction(List.of(item))
-                                .userId("123e4567-e89b-12d3-a456-426614174000")
+                                .transaction(items)
+                                .userId(userId)
                                 .build();
         }
 
@@ -59,9 +65,37 @@ public class TransactionManager implements TransactionService {
                 log.info("Received post transaction request: {}", postTransactionRequest);
                 String userId = userValidationService.getUserIdFromToken(authorizationHeader);
 
+                BigDecimal gamePrice = "lotto-royale".equals(postTransactionRequest.getGameId())
+                                ? BigDecimal.valueOf(5)
+                                : BigDecimal.ONE;
+                log.info("Calculated game price: {}", gamePrice);
+
+                GetBalanceResponse balanceResponse = balanceServiceWebClient.get()
+                                .uri(uriBuilder -> uriBuilder
+                                                .path("/api/v1/balance")
+                                                .build())
+                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                                .retrieve()
+                                .bodyToMono(GetBalanceResponse.class)
+                                .block();
+                log.info("Retrieved user balance: {}", balanceResponse.getBalance());
+
+                if (balanceResponse == null || balanceResponse.getBalance() == null) {
+                        log.error("Could not retrieve user balance");
+                        throw new IllegalStateException("Could not retrieve user balance");
+                }
+                if (balanceResponse.getBalance().compareTo(gamePrice) < 0) {
+                        log.error("Insufficient balance: required={}, available={}", gamePrice, balanceResponse.getBalance());
+                        throw new IllegalArgumentException("Insufficient balance");
+                }
+                log.info("User has sufficient balance: {}", balanceResponse.getBalance());
+
                 double gameWinning = Math.random() < 0.2 ? 100.0 : 0.0;
-                double deduction = "lotto-royale".equals(postTransactionRequest.getGameId()) ? 5.0 : 1.0;
+                log.info("Calculated game winning: {}", gameWinning);
+                double deduction = gamePrice.doubleValue();
+                log.info("Calculated deduction: {}", deduction);
                 double balanceChange = gameWinning - deduction;
+                log.info("Calculated balance change: {}", balanceChange);
 
                 Transaction transaction = Transaction.builder()
                                 .gameId(postTransactionRequest.getGameId())

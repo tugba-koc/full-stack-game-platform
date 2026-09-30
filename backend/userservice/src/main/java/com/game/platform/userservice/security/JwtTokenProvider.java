@@ -72,6 +72,16 @@ public class JwtTokenProvider {
                 return claims.getSubject();
         }
 
+        public String getUserIdFromToken(String token) {
+                Claims claims = Jwts.parser()
+                                .verifyWith(getSigningKey())
+                                .build()
+                                .parseSignedClaims(token)
+                                .getPayload();
+
+                return claims.getSubject();
+        }
+
         public boolean validateToken(String token) {
                 try {
                         Jwts.parser()
@@ -109,9 +119,13 @@ public class JwtTokenProvider {
         }
 
         public String getTokenFromRequest(HttpServletRequest request) {
-                String authHeader = request.getHeader("Authorization");
-                if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                        return authHeader.substring(7);
+                return getTokenFromAuthorizationHeader(request.getHeader("Authorization"));
+        }
+
+        public String getTokenFromAuthorizationHeader(String authHeader) {
+                if (authHeader != null && authHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
+                        String token = authHeader.substring(7).trim();
+                        return token.isEmpty() ? null : token;
                 }
                 return null;
         }

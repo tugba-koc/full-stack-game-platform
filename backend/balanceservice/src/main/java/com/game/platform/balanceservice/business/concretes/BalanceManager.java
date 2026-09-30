@@ -25,7 +25,7 @@ public class BalanceManager implements BalanceService {
         public GetBalanceResponse getBalance(String userId) {
                 BigDecimal amount = balanceRepository.findByUserId(userId)
                                 .map(Balance::getBalance)
-                                .orElse(BigDecimal.ZERO);
+                                .orElse(BigDecimal.valueOf(100));
 
                 return GetBalanceResponse.builder()
                                 .userId(userId)
@@ -39,7 +39,7 @@ public class BalanceManager implements BalanceService {
                 Balance balance = balanceRepository.findByUserId(userId)
                                 .orElseGet(() -> Balance.builder()
                                                 .userId(userId)
-                                                .balance(BigDecimal.ZERO)
+                                                .balance(BigDecimal.valueOf(100))
                                                 .build());
 
                 balance.setBalance(balance.getBalance().add(request.getAmount()));

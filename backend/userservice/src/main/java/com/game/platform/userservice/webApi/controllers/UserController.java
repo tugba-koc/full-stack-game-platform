@@ -6,9 +6,9 @@ import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -24,10 +24,14 @@ import com.game.platform.userservice.business.dto.responses.TokenValidationRespo
 import com.game.platform.userservice.business.dto.responses.UserForgetPasswordResponse;
 import com.game.platform.userservice.business.dto.responses.UserLoginResponse;
 import com.game.platform.userservice.business.dto.responses.UserLogoutResponse;
+import com.game.platform.userservice.business.dto.responses.UserProfileResponse;
 import com.game.platform.userservice.business.dto.responses.UserRegisterResponse;
+import com.game.platform.userservice.security.JwtTokenProvider;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/auth/user")
@@ -35,8 +39,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Tag(name = "Authentication", description = "User login, registration and token validation")
 public class UserController {
-    
+
     private final UserService userService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @PostMapping("/login")
     @Operation(summary = "User login", description = "Authenticate user with email and password")
@@ -58,11 +63,7 @@ public class UserController {
     }
 
     @PostMapping("/validate")
-    @Operation(
-            summary = "Validate JWT token",
-            description = "Validate JWT token and return token information",
-            security = @SecurityRequirement(name = "Bearer Authentication")
-    )
+    @Operation(summary = "Validate JWT token", description = "Validate JWT token and return token information", security = @SecurityRequirement(name = "Bearer Authentication"))
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Token validation result"),
     })
@@ -75,13 +76,27 @@ public class UserController {
     @Operation(summary = "Forget password", description = "forget password")
     @ApiResponses(value = {
     })
-    public ResponseEntity<UserForgetPasswordResponse> forgetPassword(@Valid @RequestBody UserForgetPasswordRequest forgetPasswordRequest) {
+    public ResponseEntity<UserForgetPasswordResponse> forgetPassword(
+            @Valid @RequestBody UserForgetPasswordRequest forgetPasswordRequest) {
         return ResponseEntity.ok(userService.forgetPassword(forgetPasswordRequest));
     }
 
     @PostMapping("/logout")
     @Operation(summary = "Logout action", description = "logout")
-    public ResponseEntity<UserLogoutResponse> logout(@Valid @RequestBody String requestId, @RequestHeader String token) {
+    public ResponseEntity<UserLogoutResponse> logout(@Valid @RequestBody String requestId,
+            @RequestHeader String token) {
         return ResponseEntity.ok(userService.logout(requestId));
+    }
+
+    @GetMapping("/user-info")
+    @Operation(summary = "Get current user", description = "Retrieve information about the currently authenticated user", security = @SecurityRequirement(name = "Bearer Authentication"))
+    public ResponseEntity<UserProfileResponse> getCurrentUser(
+            @RequestHeader("Authorization") String authorizationHeader) {
+        String token = jwtTokenProvider.getTokenFromAuthorizationHeader(authorizationHeader);
+        if (token == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
+        }
+        log.info("Request is coming to user-info");
+        return ResponseEntity.ok(userService.getCurrentUser(token));
     }
 }

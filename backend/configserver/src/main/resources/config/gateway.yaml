@@ -28,6 +28,10 @@ spring:
             - Path=/api/auth/user/logout
           filters:
             - name: JwtAuthenticationFilter
+        - id: auth-user-user-info
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/user/user-info
 
         - id: get-balance
           uri: lb://balance-service
