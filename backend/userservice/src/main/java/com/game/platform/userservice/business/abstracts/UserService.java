@@ -24,4 +24,6 @@ public interface UserService {
     UserLogoutResponse logout(String requestId);
 
     UserProfileResponse getCurrentUser(String token);
+
+    void sendFriendInvitation(String inviterEmail, String recipientEmail);
 }

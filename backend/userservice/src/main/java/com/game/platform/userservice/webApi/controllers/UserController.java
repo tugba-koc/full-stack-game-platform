@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.game.platform.userservice.business.abstracts.UserService;
 import com.game.platform.userservice.business.dto.requests.UserForgetPasswordRequest;
+import com.game.platform.userservice.business.dto.requests.FriendInvitationRequest;
 import com.game.platform.userservice.business.dto.requests.UserLoginRequest;
 import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
 import com.game.platform.userservice.business.dto.responses.TokenValidationResponse;
@@ -98,5 +98,25 @@ public class UserController {
         }
         log.info("Request is coming to user-info");
         return ResponseEntity.ok(userService.getCurrentUser(token));
+    }
+
+    @PostMapping("/invitations")
+    @Operation(summary = "Send a friend invitation", description = "Send a game platform invitation email to a friend")
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<Void> sendFriendInvitation(
+            @Valid @RequestBody FriendInvitationRequest invitationRequest,
+            @RequestHeader("Authorization") String authorizationHeader) {
+        String token = jwtTokenProvider.getTokenFromAuthorizationHeader(authorizationHeader);
+        if (token == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
+        }
+
+        log.info("Preparing to send friend invitation to {}", invitationRequest.email());
+
+        String inviterEmail = jwtTokenProvider.getEmailFromToken(token);
+        log.info("Sending friend invitation from {} to {}", inviterEmail, invitationRequest.email());
+        userService.sendFriendInvitation(inviterEmail, invitationRequest.email());
+        log.info("Friend invitation sent to {}", invitationRequest.email());
+        return ResponseEntity.noContent().build();
     }
 }

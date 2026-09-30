@@ -67,6 +67,7 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/auth/user/validate").authenticated()
                                                 .requestMatchers("/api/auth/user/logout").authenticated()
                                                 .requestMatchers("/api/auth/user/user-info").authenticated()
+                                                .requestMatchers("/api/auth/user/invitations").authenticated()
                                                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                                                                 "/v3/api-docs/**")
                                                 .permitAll()

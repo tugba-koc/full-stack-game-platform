@@ -32,6 +32,10 @@ spring:
           uri: lb://user-service
           predicates:
             - Path=/api/auth/user/user-info
+        - id: community-invitations
+          uri: lb://community-service
+          predicates:
+            - Path=/api/community/invitations
 
         - id: get-balance
           uri: lb://balance-service

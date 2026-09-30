@@ -8,6 +8,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.HtmlUtils;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 
 import com.game.platform.userservice.business.abstracts.UserService;
 import com.game.platform.userservice.business.dto.requests.UserForgetPasswordRequest;
@@ -23,6 +26,7 @@ import com.game.platform.userservice.dataAccess.abstracts.UserRepository;
 import com.game.platform.userservice.entities.concretes.User;
 import com.game.platform.userservice.security.JwtTokenProvider;
 
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,6 +38,7 @@ public class UserServiceManager implements UserService {
         private final JwtTokenProvider jwtTokenProvider;
         private final UserRepository userRepository;
         private final PasswordEncoder passwordEncoder;
+        private final JavaMailSender mailSender;
 
         @Override
         public UserProfileResponse getCurrentUser(String token) {
@@ -176,6 +181,53 @@ public class UserServiceManager implements UserService {
                                 .status("SUCCESS")
                                 .requestId(requestId)
                                 .build();
+        }
+
+        @Override
+        public void sendFriendInvitation(String inviterEmail, String recipientEmail) {
+                log.info("Sending friend invitation from {} to {}", inviterEmail, recipientEmail);
+
+                try {
+                        MimeMessage message = mailSender.createMimeMessage();
+                        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+                        String inviter = HtmlUtils.htmlEscape(inviterEmail);
+
+                        helper.setTo(recipientEmail);
+                        helper.setSubject("Game Platform'a Davetlisin!");
+
+                        helper.setText("""
+                                        <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;
+                                                    color: #1f2937; text-align: center;">
+                                                                    <div style="font-size: 24px; font-weight: bold; color: #d7263d;
+                                                                                         margin: 12px 0 20px;">Game Platform</div>
+
+                                            <h1 style="color: #2563eb; margin-bottom: 12px;">Oyuna Katıl!</h1>
+
+                                            <p style="font-size: 16px; line-height: 1.6;">
+                                                <strong>%s</strong> seni Game Platform'a davet etti.
+                                            </p>
+
+                                            <p style="font-size: 15px; line-height: 1.6;">
+                                                Game Platform'da arkadaşlarınla bağlantı kurabilir,
+                                                birlikte oynayabilir ve yeni oyunlar keşfedebilirsin.
+                                            </p>
+
+                                            <a href="https://your-game-platform-url.com/register"
+                                               style="display: inline-block; margin: 16px 0; padding: 12px 24px;
+                                                      background: #2563eb; color: #ffffff; text-decoration: none;
+                                                      border-radius: 6px; font-weight: bold;">
+                                                Hesap Oluştur
+                                            </a>
+                                        </div>
+                                        """
+                                        .formatted(inviter), true);
+
+                        mailSender.send(message);
+                } catch (Exception exception) {
+                        log.error("Friend invitation email could not be sent to {}", recipientEmail, exception);
+                        throw new IllegalStateException("Friend invitation email could not be sent", exception);
+                }
         }
 
 }
