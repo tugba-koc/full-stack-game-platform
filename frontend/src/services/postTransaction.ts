@@ -2,10 +2,11 @@ import axios from 'axios';
 import ENPOINTS from './constants';
 
 export type PostTransactionResponse = {
-  id: string;
-  gameId: string;
-  date: string;
-  gameWinning: number;
+  id?: string;
+  gameId?: string;
+  date?: string;
+  gameWinning?: number;
+  success?: boolean;
 };
 
 const postTransaction = async ({
