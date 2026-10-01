@@ -30,7 +30,19 @@ public class TransactionController {
     @CrossOrigin(exposedHeaders = { "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials" })
     public ResponseEntity<TransactionResponse> getTransaction(
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
-        return ResponseEntity.ok(transactionService.getTransaction(authorizationHeader));
+        return ResponseEntity.ok(transactionService.getTransactionDesc(authorizationHeader));
+    }
+
+    @GetMapping("/asc")
+    public ResponseEntity<TransactionResponse> getTransactionAsc(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
+        return ResponseEntity.ok(transactionService.getTransactionAsc(authorizationHeader));
+    }
+
+    @GetMapping("/desc")
+    public ResponseEntity<TransactionResponse> getTransactionDesc(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
+        return ResponseEntity.ok(transactionService.getTransactionDesc(authorizationHeader));
     }
 
     @PostMapping

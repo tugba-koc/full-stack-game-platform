@@ -70,7 +70,7 @@ public class JwtTokenProvider {
                                 .parseSignedClaims(token)
                                 .getPayload();
 
-                return claims.get("userId", String.class);
+                return claims.getSubject();
         }
 
         public String getUserIdFromToken(String token) {
@@ -80,7 +80,7 @@ public class JwtTokenProvider {
                                 .parseSignedClaims(token)
                                 .getPayload();
 
-                return claims.getSubject();
+                return claims.get("userId", String.class);
         }
 
         public boolean validateToken(String token) {

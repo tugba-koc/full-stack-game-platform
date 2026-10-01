@@ -9,5 +9,7 @@ export { default as Logo } from './Logo';
 export { default as GameTimer } from './GameTimer';
 export { default as GameTimeout } from './GameTimeout';
 export { default as GameSelectionLoading } from './GameSelectionLoading';
+export { default as DateOrder } from './DateOrder';
+export { default as HistoryViewSelector } from './HistoryViewSelector';
 export { default as TransactionsTable } from './TransactionsTable';
 export { default as TransactionHistoryPanel } from './TransactionHistoryPanel';

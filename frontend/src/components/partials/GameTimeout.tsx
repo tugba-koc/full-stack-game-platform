@@ -1,25 +1,40 @@
 import PrimaryButton from '@/components/Buttons/PrimaryButton';
 import React from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type GameTimeoutProps = {
   onRetry: () => void;
 };
 
 const GameTimeout = ({ onRetry }: GameTimeoutProps) => {
-  const { height: screenHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.screen, { minHeight: screenHeight }]}>
-      <Text style={styles.eyebrow}>ROUND OVER</Text>
-      <Text style={styles.title}>Time&apos;s up</Text>
-      <Text style={styles.message}>
-        You didn&apos;t choose a number in time.
-      </Text>
-      <View style={styles.retryButton}>
-        <PrimaryButton title='Try again' onPress={onRetry} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#08090b' }}>
+      <View
+        pointerEvents='none'
+        style={[
+          StyleSheet.absoluteFillObject,
+          {
+            top: -insets.top,
+            bottom: -insets.bottom,
+            backgroundColor: '#08090b',
+          },
+        ]}
+      />
+      <View className='flex-1 justify-center items-center bg-[#08090b] p-7'>
+        <Text style={styles.eyebrow}>ROUND OVER</Text>
+        <Text style={styles.title}>Time&apos;s up</Text>
+        <Text style={styles.message}>
+          You didn&apos;t choose a number in time.
+        </Text>
+        <View style={styles.retryButton}>
+          <PrimaryButton title='Try again' onPress={onRetry} />
+        </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

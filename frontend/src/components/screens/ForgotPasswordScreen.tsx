@@ -54,7 +54,7 @@ const ForgotPasswordScreen = () => {
   }
 
   return (
-    <View className='px-4 gap-4'>
+    <View className='gap-4'>
       <Text className='text-2xl font-bold text-center text-slate-900'>
         Forgot Password
       </Text>

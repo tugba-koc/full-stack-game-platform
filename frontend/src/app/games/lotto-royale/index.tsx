@@ -11,7 +11,7 @@ import styles from './styles';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
-const GAME_ID = 'lotto-royale';
+const GAME_ID = process.env.EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID || '';
 
 const createGameOptions = () => {
   const options = new Set<number>();
@@ -65,7 +65,7 @@ const Games = () => {
       }
     } catch (error: unknown) {
       console.error('Failed to post transaction:', error);
-      router.push('/');
+      router.replace('/error' as unknown as Href);
     }
   };
 

@@ -13,19 +13,14 @@ const ErrorScreen = React.memo(function ErrorScreen() {
     <SafeAreaView style={styles.screen}>
       <Brand color='text-gray-500' />
       <View style={styles.content}>
-        <Text style={styles.title}>Sign-in required</Text>
+        <Text style={styles.title}>A problem occurred</Text>
         <Text style={styles.message}>
-          We couldn't verify your account, so this game wasn't recorded. Sign in
-          again to continue.
+          We couldn't complete your request, so this game wasn't recorded.
+          Please try again later.
         </Text>
       </View>
       <View style={styles.actions}>
         <PrimaryButton
-          title='Sign in'
-          onPress={() => router.replace('/auth/login' as Href)}
-        />
-        <PrimaryButton
-          className='bg-gray-400'
           title='Return home'
           onPress={() => router.replace('/')}
         />

@@ -5,7 +5,9 @@ import com.game.platform.transactionservice.dto.responses.PostTransactionRespons
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionResponse;
 
 public interface TransactionService {
-        TransactionResponse getTransaction(String authorizationHeader);
+        TransactionResponse getTransactionAsc(String authorizationHeader);
+
+        TransactionResponse getTransactionDesc(String authorizationHeader);
 
         PostTransactionResponse postTransaction(PostTransactionRequest postTransactionRequest,
                         String authorizationHeader);

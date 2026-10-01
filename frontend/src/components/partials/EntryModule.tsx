@@ -38,7 +38,7 @@ const EntryModule = () => {
         </Text>
         <Text className='mt-3 text-2xl font-black leading-8 text-white'>
           {token
-            ? 'Your squad, rewards, and next matches are ready.'
+            ? 'Your rewards and next matches are ready.'
             : 'Create your profile and jump into the platform in minutes.'}
         </Text>
 

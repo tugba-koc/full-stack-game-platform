@@ -1,4 +1,4 @@
-import { TransactionItem } from '@/services/getTransactions';
+import { TransactionItem, TransactionOrder } from '@/services/getTransactions';
 import { matchFont } from '@shopify/react-native-skia';
 import React from 'react';
 import { CartesianChart, Scatter } from 'victory-native';
@@ -6,8 +6,10 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 export default function TransactionsChart({
   transactions,
+  order,
 }: {
   transactions: TransactionItem[];
+  order: TransactionOrder;
 }) {
   const { width: screenWidth } = useWindowDimensions();
   const chartData = transactions
@@ -23,7 +25,9 @@ export default function TransactionsChart({
           : first.originalIndex - second.originalIndex;
       }
       if (!Number.isFinite(second.date)) return -1;
-      return second.date - first.date;
+      return order === 'desc'
+        ? second.date - first.date
+        : first.date - second.date;
     })
     .map(({ prize }, index) => ({
       play: index + 1,

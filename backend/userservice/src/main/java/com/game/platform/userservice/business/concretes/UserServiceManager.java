@@ -159,6 +159,7 @@ public class UserServiceManager implements UserService {
                         String userId = userRepository.findByEmail(email)
                                         .map(User::getId)
                                         .orElse(null);
+                        log.info("Token is valid for userId: {}", userId);
 
                         return TokenValidationResponse.builder()
                                         .valid(true)

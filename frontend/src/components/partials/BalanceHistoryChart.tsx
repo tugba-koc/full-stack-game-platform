@@ -57,9 +57,6 @@ export default function BalanceHistoryChart({
   return (
     <View className='mx-6 mt-6 rounded-lg border border-[#e8dfd2] bg-white p-5'>
       <Text className='text-lg font-bold text-[#1f1b17]'>Balance history</Text>
-      <Text className='mt-1 text-sm text-[#6c6259]'>
-        Balance after each game
-      </Text>
       {isBalanceLoading ? (
         <Text className='mt-4 text-sm text-[#6c6259]'>
           Loading balance history...

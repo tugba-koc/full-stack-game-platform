@@ -2,22 +2,6 @@ server:
   port: 8083
 
 spring:
-  mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-
-app:
-  jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
-
-spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/game_platform_community_db
     username: postgres
@@ -29,6 +13,9 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+
+app:
+  jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
 
 eureka:
   client:

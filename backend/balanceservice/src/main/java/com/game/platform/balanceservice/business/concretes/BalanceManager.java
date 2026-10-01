@@ -1,6 +1,7 @@
 package com.game.platform.balanceservice.business.concretes;
 
 import java.math.BigDecimal;
+import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,12 +21,15 @@ public class BalanceManager implements BalanceService {
 
         private final BalanceRepository balanceRepository;
 
+        @Value("${app.initialBalanceAmount}")
+        private String initialBalanceAmount;
+
         @Override
         @Transactional(readOnly = true)
         public GetBalanceResponse getBalance(String userId) {
                 BigDecimal amount = balanceRepository.findByUserId(userId)
                                 .map(Balance::getBalance)
-                                .orElse(BigDecimal.valueOf(100));
+                                .orElse(new BigDecimal(initialBalanceAmount));
 
                 return GetBalanceResponse.builder()
                                 .userId(userId)
@@ -39,7 +43,7 @@ public class BalanceManager implements BalanceService {
                 Balance balance = balanceRepository.findByUserId(userId)
                                 .orElseGet(() -> Balance.builder()
                                                 .userId(userId)
-                                                .balance(BigDecimal.valueOf(100))
+                                                .balance(new BigDecimal(initialBalanceAmount))
                                                 .build());
 
                 balance.setBalance(balance.getBalance().add(request.getAmount()));

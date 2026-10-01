@@ -49,7 +49,7 @@ const GameResult = () => {
       </View>
       <PrimaryButton
         title='Try Again'
-        className='w-[50%] m-auto'
+        className={`w-[50%] m-auto ${hasWon ? 'bg-green-500' : 'bg-red-500'}`}
         onPress={() => void handleTryAgain()}
         disabled={isCheckingBalance}
       />

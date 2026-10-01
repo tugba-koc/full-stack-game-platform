@@ -7,7 +7,8 @@ import org.springframework.stereotype.Repository;
 
 import com.game.platform.transactionservice.entities.concretes.Transaction;
 
-@Repository
 public interface TransactionRepository extends JpaRepository<Transaction, String> {
+        List<Transaction> findByUserIdOrderByDateAsc(String userId);
+
         List<Transaction> findByUserIdOrderByDateDesc(String userId);
 }

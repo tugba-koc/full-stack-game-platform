@@ -70,7 +70,7 @@ export default function HeroSlide({
               <View className='flex-1 justify-between rounded-[28px] bg-black/25 p-6'>
                 <View className='self-start rounded-full bg-white/85 px-4 py-2'>
                   <Text className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
-                    Featured Drop
+                    Highly Recommended
                   </Text>
                 </View>
 

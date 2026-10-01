@@ -2,6 +2,12 @@ server:
   port: 8084
 app:
   jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
+  lottoRoyale:
+    name: lotto-royale
+    lottoRoyaleGameId: f47ac10b-58cc-4372-a567-0e02b2c3d479
+    lottoRoyaleWinningAmount: 15
+    lottoRoyaleFee: 5
+    lottoRoyaleWinningProbability: 0.2
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/game_platform_transaction_db

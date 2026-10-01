@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.game.platform.transactionservice.business.abstracts.TransactionService;
+import com.game.platform.transactionservice.business.concretes.enums.Games;
 import com.game.platform.transactionservice.dataAccess.abstracts.TransactionRepository;
 import com.game.platform.transactionservice.dto.requests.PostBalanceRequest;
 import com.game.platform.transactionservice.dto.requests.PostTransactionRequest;
@@ -39,15 +41,41 @@ public class TransactionManager implements TransactionService {
         @Qualifier("balanceServiceWebClient")
         private WebClient balanceServiceWebClient;
 
-        @Override
-        public TransactionResponse getTransaction(String authorizationHeader) {
-                String userId = requireUserId(authorizationHeader);
+        @Value("${app.lottoRoyale.lottoRoyaleGameId}")
+        private String lottoRoyaleGameId;
 
-                List<TransactionItemResponse> items = transactionRepository.findByUserIdOrderByDateDesc(userId)
+        @Value("${app.lottoRoyale.lottoRoyaleWinningAmount}")
+        private Double lottoRoyaleWinningAmount;
+
+        @Value("${app.lottoRoyale.lottoRoyaleFee}")
+        private Double lottoRoyaleFee;
+
+        @Value("${app.lottoRoyale.lottoRoyaleWinningProbability}")
+        private Double lottoRoyaleWinningProbability;
+
+        @Override
+        public TransactionResponse getTransactionAsc(String authorizationHeader) {
+                String userId = requireUserId(authorizationHeader);
+                List<Transaction> transactions = transactionRepository.findByUserIdOrderByDateAsc(userId);
+                return buildTransactionResponse(userId, transactions);
+        }
+
+        @Override
+        public TransactionResponse getTransactionDesc(String authorizationHeader) {
+                String userId = requireUserId(authorizationHeader);
+                List<Transaction> transactions = transactionRepository.findByUserIdOrderByDateDesc(userId);
+                return buildTransactionResponse(userId, transactions);
+        }
+
+        private TransactionResponse buildTransactionResponse(String userId, List<Transaction> transactions) {
+
+                List<TransactionItemResponse> items = transactions
                                 .stream()
                                 .map(transaction -> TransactionItemResponse.builder()
                                                 .id(transaction.getId())
-                                                .description(transaction.getGameId())
+                                                .description(lottoRoyaleGameId.equals(transaction.getGameId())
+                                                                ? Games.LOTTO_ROYALE.name()
+                                                                : "UNKNOWN")
                                                 .amount(transaction.getGameWinning())
                                                 .date(transaction.getDate())
                                                 .build())
@@ -67,14 +95,19 @@ public class TransactionManager implements TransactionService {
                 log.info("Received post transaction request: {}", postTransactionRequest);
                 String userId = requireUserId(authorizationHeader);
 
-                BigDecimal gamePrice = "lotto-royale".equals(postTransactionRequest.getGameId())
-                                ? BigDecimal.valueOf(5)
+                log.info("lottoRoyaleGameId: {}", lottoRoyaleGameId);
+                log.info("Post transaction request contains game ID: {}", postTransactionRequest.getGameId());
+
+                BigDecimal gamePrice = lottoRoyaleGameId.equals(postTransactionRequest.getGameId())
+                                ? BigDecimal.valueOf(lottoRoyaleFee)
                                 : BigDecimal.ONE;
                 log.info("Calculated game price: {}", gamePrice);
 
+                String getBalanceUrl = "/api/v1/balance";
+
                 GetBalanceResponse balanceResponse = balanceServiceWebClient.get()
                                 .uri(uriBuilder -> uriBuilder
-                                                .path("/api/v1/balance")
+                                                .path(getBalanceUrl)
                                                 .build())
                                 .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
                                 .retrieve()
@@ -93,12 +126,9 @@ public class TransactionManager implements TransactionService {
                 }
                 log.info("User has sufficient balance: {}", balanceResponse.getBalance());
 
-                double gameWinning = Math.random() < 0.2 ? 100.0 : 0.0;
-                log.info("Calculated game winning: {}", gameWinning);
+                double gameWinning = Math.random() < lottoRoyaleWinningProbability ? lottoRoyaleWinningAmount : 0.0;
                 double deduction = gamePrice.doubleValue();
-                log.info("Calculated deduction: {}", deduction);
                 double balanceChange = gameWinning - deduction;
-                log.info("Calculated balance change: {}", balanceChange);
 
                 Transaction transaction = Transaction.builder()
                                 .gameId(postTransactionRequest.getGameId())
@@ -115,7 +145,7 @@ public class TransactionManager implements TransactionService {
 
                 PostBalanceResponse response = balanceServiceWebClient.post()
                                 .uri(uriBuilder -> uriBuilder
-                                                .path("/api/v1/balance/post")
+                                                .path(getBalanceUrl + "/post")
                                                 .build())
                                 .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
                                 .bodyValue(balanceRequest)

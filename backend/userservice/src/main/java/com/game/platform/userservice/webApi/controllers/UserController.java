@@ -108,6 +108,7 @@ public class UserController {
                 || emails.stream().anyMatch(email -> email == null || email.isBlank())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide between 1 and 100 email addresses");
         }
+        log.info("user-service: Fetching profiles for emails: {}", emails);
         return userService.getProfilesByEmails(emails);
     }
 

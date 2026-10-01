@@ -11,6 +11,12 @@ import com.game.platform.communityservice.entities.concretes.Community;
 public interface CommunityRepository extends JpaRepository<Community, String> {
         List<Community> findAllByUserId(String userId);
 
+        @Query("select distinct community from Community community "
+                        + "left join community.acceptedMembers acceptedEmail "
+                        + "where lower(community.userId) = lower(:email) "
+                        + "or lower(acceptedEmail) = lower(:email)")
+        List<Community> findAllByOwnerOrAcceptedMember(@Param("email") String email);
+
         @Query("select distinct community from Community community join community.invitedMembers invitedEmail "
                         + "where lower(invitedEmail) = lower(:email)")
         List<Community> findAllInvitationsForEmail(@Param("email") String email);

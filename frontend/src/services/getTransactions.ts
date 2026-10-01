@@ -8,13 +8,18 @@ export type TransactionItem = {
   date: string;
 };
 
+export type TransactionOrder = 'asc' | 'desc';
+
 export type GetTransactionsResponse = {
   transaction: TransactionItem[];
   userId: string;
 };
 
-const getTransactions = async (token?: string) => {
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.TRANSACTION;
+const getTransactions = async (
+  token?: string,
+  order: TransactionOrder = 'desc',
+) => {
+  const apiUrl = `${process.env.EXPO_PUBLIC_API_URL}${ENPOINTS.TRANSACTION}/${order}`;
 
   try {
     const response = await axios.get<GetTransactionsResponse>(

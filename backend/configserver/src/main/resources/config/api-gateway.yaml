@@ -30,6 +30,10 @@ spring:
           uri: lb://transaction-service
           predicates:
             - Path=/api/v1/transaction/**
+        - id: COMMUNITY-SERVICE
+          uri: lb://community-service
+          predicates:
+            - Path=/api/community/**
 eureka:
   client:
     serviceUrl:

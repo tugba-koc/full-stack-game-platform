@@ -2,6 +2,7 @@ server:
   port: 8085
 app:
   jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
+  initialBalanceAmount: 10
 
 spring:
   datasource:

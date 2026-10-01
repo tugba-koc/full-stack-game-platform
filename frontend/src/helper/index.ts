@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 
 const isValidEmail = (email: string) => {
@@ -23,4 +24,21 @@ const setItemToSecureStore = async (key: string, value: string) => {
   }
 };
 
-export { isValidEmail, isValidUsername, isValidPassword, setItemToSecureStore };
+const clearSession = async () => {
+  try {
+    await SecureStore.deleteItemAsync('token');
+    await SecureStore.deleteItemAsync('userId');
+    await SecureStore.deleteItemAsync('firstName');
+    router.replace('/auth/login');
+  } catch (error) {
+    console.error('Error logging out:', error);
+  }
+};
+
+export {
+  isValidEmail,
+  isValidUsername,
+  isValidPassword,
+  setItemToSecureStore,
+  clearSession,
+};

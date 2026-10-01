@@ -24,47 +24,38 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
+            HttpServletResponse response,
+            FilterChain filterChain)
             throws ServletException, IOException {
-        
+
         try {
             String token = jwtTokenProvider.getTokenFromRequest(request);
-            
+
             if (token == null) {
                 log.debug("No token found in request");
-                filterChain.doFilter(request, response);
-                return;
-            }
-            
-            if (!jwtTokenProvider.validateToken(token)) {
+            } else if (!jwtTokenProvider.validateToken(token)) {
                 log.warn("Invalid token");
-                filterChain.doFilter(request, response);
-                return;
+            } else {
+                String email = jwtTokenProvider.getEmailFromToken(token);
+                log.info("Token valid for user: {}", email);
+
+                String role = jwtTokenProvider.getRoleFromToken(token);
+
+                var authorities = Arrays.asList(
+                        new SimpleGrantedAuthority("ROLE_" + role));
+
+                UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                        email,
+                        null,
+                        authorities);
+
+                SecurityContextHolder.getContext().setAuthentication(auth);
             }
-            
-            String email = jwtTokenProvider.getEmailFromToken(token);
-            log.info("Token valid for user: {}", email);
-            
-            String role = jwtTokenProvider.getRoleFromToken(token);
-            
-            var authorities = Arrays.asList(
-                    new SimpleGrantedAuthority("ROLE_" + role)
-            );
-            
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            email,
-                            null,
-                            authorities
-                    );
-            
-            SecurityContextHolder.getContext().setAuthentication(auth);
-            
+
         } catch (Exception ex) {
             log.error("Authentication error: {}", ex.getMessage());
         }
-        
+
         filterChain.doFilter(request, response);
     }
 }

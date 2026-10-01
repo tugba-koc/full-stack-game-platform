@@ -5,7 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 export default function GameTab() {
   return (
-    <View className='px-6 pt-10'>
+    <View className='px-4 pt-10'>
       <AnimatedBackground />
       <Text className='text-3xl font-bold text-red-black'> Games </Text>
       <HeroSlide heroSlides={heroSlides} />

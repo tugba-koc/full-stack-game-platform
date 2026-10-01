@@ -5,6 +5,7 @@ const ENPOINTS = {
   USER_INFO: '/api/auth/user/user-info',
   COMMUNITIES: '/api/community',
   MY_COMMUNITIES: '/api/community/mine',
+  COMMUNITY_MEMBERS: '/api/community/members',
   RECEIVED_COMMUNITY_INVITATIONS: '/api/community/received-invitations',
   TRANSACTION: '/api/v1/transaction',
   BALANCE: '/api/v1/balance',

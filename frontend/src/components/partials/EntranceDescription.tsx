@@ -8,7 +8,7 @@ import { UI_PAGES } from '../screens/constants';
 import SecondaryButton from '../Buttons/SecondaryButton';
 import useGetUser from '@/hooks/useGetUser';
 import useGetBalance from '@/hooks/useGetBalance';
-
+import { clearSession } from '@/helper';
 const EntranceDescription = () => {
   const [isUserLoggedIn, setIsUserLoggedIn] = useState<boolean | null>(null);
   const router = useRouter();
@@ -32,32 +32,26 @@ const EntranceDescription = () => {
     };
   }, []);
 
-  const callLogoutApi = async () => {
-    try {
-      await SecureStore.deleteItemAsync('token');
-      await SecureStore.deleteItemAsync('userId');
-      await SecureStore.deleteItemAsync('firstName');
-      setIsUserLoggedIn(false);
-    } catch (error) {
-      console.error('Error logging out:', error);
-    }
-  };
-
   const { balance, isLoading } = useGetBalance();
 
-  const showBalance = isLoading ? '...' : balance ? balance + ' $' : '--';
+  const showBalance = isLoading ? '...' : balance !== null && !isNaN(balance) ? balance.toString() + ' $' : '--';
 
   return (
     <View className='px-6 pt-4'>
       <View className='mb-4 flex-row items-center justify-between'>
         <Logo />
         {isUserLoggedIn === true ? (
-          <View className='gap-2'>
-            <View className='px-4 py-2 bg-red-500 rounded-full'>
-              <Text className='text-lg font-bold text-white'>
-                {showBalance ?? '--'}
+          <View className='gap-2 flex flex-row items-end'>
+            <View className='px-4 py-2'>
+              <Text className='text-lg font-bold text-red-600'>
+                Balance: {showBalance ?? '--'}
               </Text>
             </View>
+            <SecondaryButton
+              title='LOGOUT'
+              className='px-3 py-2'
+              onPress={clearSession}
+            />
           </View>
         ) : (
           <PrimaryButton
@@ -68,11 +62,10 @@ const EntranceDescription = () => {
         )}
       </View>
       <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
-        Discover your next{`\n`}favorite battleground.
+        Let's try Lotto Royale!
       </Text>
       <Text className='mt-3 max-w-[320px] text-base leading-6 text-[#5b5149]'>
-        Featured tournaments, fresh releases, and social play all in one
-        polished home screen.
+        Experience the thrill of the game and win big!
       </Text>
     </View>
   );

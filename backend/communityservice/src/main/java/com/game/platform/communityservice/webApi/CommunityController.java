@@ -54,7 +54,7 @@ public class CommunityController {
                 return communityService.getMyCommunities(jwtTokenProvider.getEmailFromToken(token));
         }
 
-        @PostMapping("/{communityId}/invitations")
+        @PostMapping("/{communityId}/invite")
         public ResponseEntity<Void> inviteMember(
                         @PathVariable String communityId,
                         @Valid @RequestBody FriendInvitationRequest request,

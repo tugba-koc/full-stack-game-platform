@@ -1,5 +1,6 @@
 package com.game.platform.communityservice.business.concretes;
 
+import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -18,12 +19,14 @@ import com.game.platform.communityservice.dataAccess.abstracts.CommunityReposito
 import com.game.platform.communityservice.dto.responses.CommunityResponse;
 import com.game.platform.communityservice.dto.responses.CommunityMemberResponse;
 import com.game.platform.communityservice.dto.responses.ReceivedCommunityInvitationResponse;
+import com.game.platform.communityservice.dto.responses.UserProfileLookupResponse;
 import com.game.platform.communityservice.entities.concretes.Community;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CommunityManager implements CommunityService {
         private final CommunityRepository communityRepository;
         private final WebClient userServiceWebClient;
@@ -42,10 +45,10 @@ public class CommunityManager implements CommunityService {
 
         @Override
         public List<CommunityResponse> getMyCommunities(String ownerEmail) {
-                return communityRepository.findAllByUserId(ownerEmail)
+                return communityRepository.findAllByOwnerOrAcceptedMember(ownerEmail)
                                 .stream()
                                 .map(community -> new CommunityResponse(
-                                                community.getId(), community.getCommunityName(), ownerEmail))
+                                                community.getId(), community.getCommunityName(), community.getUserId()))
                                 .toList();
         }
 
@@ -60,7 +63,7 @@ public class CommunityManager implements CommunityService {
                         throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                                         "Only the community owner can invite members");
                 }
-                List<CommunityMemberResponse> existingProfiles = getProfiles(
+                List<UserProfileLookupResponse> existingProfiles = getProfiles(
                                 List.of(recipientEmail.trim()), authorizationHeader);
                 if (existingProfiles.isEmpty()) {
                         throw new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -86,13 +89,36 @@ public class CommunityManager implements CommunityService {
 
         @Override
         public List<CommunityMemberResponse> getMembers(String email, String authorizationHeader) {
-                List<String> acceptedEmails = communityRepository.findAllByUserId(email)
+                List<Community> communities = communityRepository.findAllByOwnerOrAcceptedMember(email);
+                List<String> acceptedEmails = communities
                                 .stream()
                                 .filter(community -> community.getAcceptedMembers() != null)
                                 .flatMap(community -> community.getAcceptedMembers().stream())
                                 .distinct()
                                 .toList();
-                return getProfiles(acceptedEmails, authorizationHeader);
+                Map<String, UserProfileLookupResponse> profilesByEmail = getProfiles(acceptedEmails,
+                                authorizationHeader)
+                                .stream()
+                                .collect(Collectors.toMap(
+                                                profile -> profile.email().toLowerCase(Locale.ROOT),
+                                                Function.identity(),
+                                                (first, ignored) -> first));
+
+                return communities.stream()
+                                .flatMap(community -> community.getAcceptedMembers().stream()
+                                                .map(memberEmail -> profilesByEmail.get(
+                                                                memberEmail.toLowerCase(Locale.ROOT)))
+                                                .filter(profile -> profile != null)
+                                                .map(profile -> new CommunityMemberResponse(
+                                                                community.getId(),
+                                                                community.getCommunityName(),
+                                                                profile.userId(),
+                                                                profile.email(),
+                                                                profile.firstName(),
+                                                                profile.lastName(),
+                                                                profile.email().equalsIgnoreCase(community.getUserId()),
+                                                                profile.email().equalsIgnoreCase(email))))
+                                .toList();
         }
 
         @Override
@@ -116,25 +142,31 @@ public class CommunityManager implements CommunityService {
                                 .toList();
         }
 
-        private List<CommunityMemberResponse> getProfiles(List<String> emails, String authorizationHeader) {
+        private List<UserProfileLookupResponse> getProfiles(List<String> emails, String authorizationHeader) {
                 if (emails.isEmpty()) {
                         return List.of();
                 }
 
-                List<CommunityMemberResponse> profiles = userServiceWebClient.post()
-                                .uri("/api/auth/user/profiles")
+                log.info("Fetching profiles for emails: {}", emails);
+
+                final String userProfileServiceUrl = "/api/auth/user/profiles";
+
+                List<UserProfileLookupResponse> profiles = userServiceWebClient.post()
+                                .uri(userProfileServiceUrl)
                                 .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
                                 .bodyValue(emails)
                                 .retrieve()
-                                .bodyToFlux(CommunityMemberResponse.class)
+                                .bodyToFlux(UserProfileLookupResponse.class)
                                 .collectList()
                                 .block();
+                                
+                log.info("Profiles fetched: {}", profiles);
 
                 if (profiles == null || profiles.isEmpty()) {
                         return List.of();
                 }
 
-                Map<String, CommunityMemberResponse> profilesByEmail = profiles.stream()
+                Map<String, UserProfileLookupResponse> profilesByEmail = profiles.stream()
                                 .collect(Collectors.toMap(
                                                 profile -> profile.email().toLowerCase(Locale.ROOT),
                                                 Function.identity(),

@@ -25,6 +25,6 @@ export default GamesLayout;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#f6efe5',
+    backgroundColor: '#08090b',
   },
 });

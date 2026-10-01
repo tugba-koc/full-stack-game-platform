@@ -2,7 +2,7 @@ const heroSlides = [
   {
     id: 'lotto-royale',
     title: 'Lotto Royale',
-    subtitle: 'Jackpot draw • 7-ball frenzy • instant cash prizes',
+    subtitle: '3-ball frenzy • instant cash prizes',
     image:
       'https://plus.unsplash.com/premium_photo-1718306013082-eb1c58ff973a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
   },

@@ -1,8 +1,32 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname } from 'expo-router';
 import { BOTTOM_TABS } from '@/constants/bottomTabs';
+import * as SecureStore from 'expo-secure-store';
+import { useEffect, useState } from 'react';
 
 export default function TabsLayout() {
+  const [hasToken, setHasToken] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    let isActive = true;
+
+    const checkToken = async () => {
+      try {
+        const token = await SecureStore.getItemAsync('token');
+        if (isActive) setHasToken(Boolean(token));
+      } catch (error) {
+        console.error('Error reading session:', error);
+        if (isActive) setHasToken(false);
+      }
+    };
+
+    void checkToken();
+    return () => {
+      isActive = false;
+    };
+  }, [pathname]);
+
   return (
     <Tabs
       screenOptions={{
@@ -21,6 +45,10 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: tab.title,
+            href:
+              (tab.name === 'account' || tab.name === 'community') && !hasToken
+                ? null
+                : undefined,
             tabBarIcon: ({ color, size }) => (
               <Ionicons name={tab.icon} color={color} size={size} />
             ),

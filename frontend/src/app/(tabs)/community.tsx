@@ -18,6 +18,9 @@ import getMyCommunities, {
 import getReceivedCommunityInvitations, {
   ReceivedCommunityInvitation,
 } from '@/services/getReceivedCommunityInvitations';
+import getCommunityMembers, {
+  CommunityMember,
+} from '@/services/getCommunityMembers';
 import joinCommunity from '@/services/joinCommunity';
 
 export default function CommunityTab() {
@@ -31,7 +34,9 @@ export default function CommunityTab() {
   const [email, setEmail] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [message, setMessage] = useState('');
-  const [showReceivedInvitations, setShowReceivedInvitations] = useState(false);
+  const [communityTab, setCommunityTab] = useState<
+    'create' | 'received' | 'members'
+  >('create');
   const [receivedInvitations, setReceivedInvitations] = useState<
     ReceivedCommunityInvitation[]
   >([]);
@@ -40,6 +45,9 @@ export default function CommunityTab() {
     null,
   );
   const [invitationError, setInvitationError] = useState('');
+  const [members, setMembers] = useState<CommunityMember[]>([]);
+  const [isLoadingMembers, setIsLoadingMembers] = useState(false);
+  const [membersError, setMembersError] = useState('');
 
   useEffect(() => {
     let isCurrent = true;
@@ -96,25 +104,24 @@ export default function CommunityTab() {
       const status = axios.isAxiosError(error)
         ? error.response?.status
         : undefined;
+      const errorMessage = axios.isAxiosError<{ errorMessage?: string }>(error)
+        ? error.response?.data?.errorMessage
+        : undefined;
       setMessage(
-        status === 404
-          ? 'No registered user was found for that email.'
-          : status === 409
-            ? 'That user is already a member or has a pending invitation.'
-            : 'The invitation could not be saved. Please try again.',
+        errorMessage ??
+          (status === 404
+            ? 'No registered user was found for that email.'
+            : status === 409
+              ? 'That user is already a member or has a pending invitation.'
+              : 'The invitation could not be saved. Please try again.'),
       );
     } finally {
       setIsSending(false);
     }
   };
 
-  const toggleReceivedInvitations = async () => {
-    if (showReceivedInvitations) {
-      setShowReceivedInvitations(false);
-      return;
-    }
-
-    setShowReceivedInvitations(true);
+  const openReceivedInvitations = async () => {
+    setCommunityTab('received');
     setInvitationError('');
     setIsLoadingInvitations(true);
     try {
@@ -124,6 +131,20 @@ export default function CommunityTab() {
       setInvitationError('Invitations could not be loaded. Please try again.');
     } finally {
       setIsLoadingInvitations(false);
+    }
+  };
+
+  const openMembers = async () => {
+    setCommunityTab('members');
+    setMembersError('');
+    setIsLoadingMembers(true);
+    try {
+      setMembers(await getCommunityMembers());
+    } catch (error) {
+      console.error('Community members request failed:', error);
+      setMembersError('Members could not be loaded. Please try again.');
+    } finally {
+      setIsLoadingMembers(false);
     }
   };
 
@@ -152,83 +173,127 @@ export default function CommunityTab() {
         <View className='gap-2'>
           <Text className='text-3xl font-black text-[#1f1b17]'>Community</Text>
           <Text className='text-base text-[#6c6259]'>
-            Create a community and invite registered players.
+            {communityTab === 'create'
+              ? 'Create a community and invite registered players.'
+              : communityTab === 'received'
+                ? 'Review invitations sent to you.'
+                : 'People who have joined your communities.'}
           </Text>
         </View>
-        <View className='mt-8 gap-4'>
-          <InputField
-            label='New community'
-            placeholder='Community name'
-            value={communityName}
-            onChangeText={setCommunityName}
-          />
-          <PrimaryButton
-            title={isCreatingCommunity ? 'Creating...' : 'Create community'}
-            disabled={!communityName.trim() || isCreatingCommunity}
-            onPress={handleCreateCommunity}
-          />
-        </View>
-        <View className='mt-6 gap-3'>
-          <Text className='font-bold text-[#1f1b17]'>Select a community</Text>
-          {isLoadingCommunities ? (
-            <ActivityIndicator color='#d7263d' />
-          ) : communities.length === 0 ? (
-            <Text className='text-[#6c6259]'>
-              Create a community to start inviting members.
+        <View
+          className='mt-5 flex-row border-b border-[#e8dfd2]'
+          accessibilityRole='tablist'
+        >
+          <Pressable
+            accessibilityRole='tab'
+            accessibilityState={{ selected: communityTab === 'create' }}
+            className={`flex-1 items-center border-b-2 py-3 ${communityTab === 'create' ? 'border-[#d97706]' : 'border-transparent'}`}
+            onPress={() => setCommunityTab('create')}
+          >
+            <Text
+              className={`text-base font-bold ${communityTab === 'create' ? 'text-[#1f1b17]' : 'text-[#8a8076]'}`}
+            >
+              Create
             </Text>
-          ) : (
-            communities.map((community) => (
-              <Pressable
-                key={community.id}
-                accessibilityRole='button'
-                accessibilityState={{
-                  selected: selectedCommunityId === community.id,
-                }}
-                onPress={() => setSelectedCommunityId(community.id)}
-                className={`rounded-lg border p-3 ${selectedCommunityId === community.id ? 'border-red-500 bg-red-50' : 'border-[#d8cfc3] bg-white'}`}
-              >
-                <Text className='font-semibold text-[#1f1b17]'>
-                  {community.communityName}
+          </Pressable>
+          <Pressable
+            accessibilityRole='tab'
+            accessibilityState={{ selected: communityTab === 'received' }}
+            className={`flex-1 items-center border-b-2 py-3 ${communityTab === 'received' ? 'border-[#d97706]' : 'border-transparent'}`}
+            onPress={openReceivedInvitations}
+          >
+            <Text
+              className={`text-base font-bold ${communityTab === 'received' ? 'text-[#1f1b17]' : 'text-[#8a8076]'}`}
+            >
+              Received
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole='tab'
+            accessibilityState={{ selected: communityTab === 'members' }}
+            className={`flex-1 items-center border-b-2 py-3 ${communityTab === 'members' ? 'border-[#d97706]' : 'border-transparent'}`}
+            onPress={openMembers}
+          >
+            <Text
+              className={`text-base font-bold ${communityTab === 'members' ? 'text-[#1f1b17]' : 'text-[#8a8076]'}`}
+            >
+              Members
+            </Text>
+          </Pressable>
+        </View>
+        {communityTab === 'create' ? (
+          <>
+            <View className='mt-6 gap-4'>
+              <InputField
+                label='New community'
+                placeholder='Community name'
+                value={communityName}
+                onChangeText={setCommunityName}
+              />
+              <PrimaryButton
+                title={isCreatingCommunity ? 'Creating...' : 'Create community'}
+                disabled={!communityName.trim() || isCreatingCommunity}
+                onPress={handleCreateCommunity}
+              />
+            </View>
+            <View className='mt-6 gap-3'>
+              <Text className='font-bold text-[#1f1b17]'>
+                Select a community
+              </Text>
+              {isLoadingCommunities ? (
+                <ActivityIndicator color='#d7263d' />
+              ) : communities.length === 0 ? (
+                <Text className='text-[#6c6259]'>
+                  Create a community to start inviting members.
                 </Text>
-              </Pressable>
-            ))
-          )}
-        </View>
-        <View className='mt-8 gap-4'>
-          <InputField
-            icon='mail-outline'
-            label='Registered user email'
-            placeholder='friend@example.com'
-            value={email}
-            onChangeText={setEmail}
-          />
-          <PrimaryButton
-            title={isSending ? 'Inviting...' : 'Invite to selected community'}
-            disabled={!email.trim() || !selectedCommunityId || isSending}
-            onPress={sendInvitation}
-          />
-          {isSending && <ActivityIndicator color='#d7263d' />}
-          {!!message && (
-            <Text className='text-center text-[#6c6259]'>{message}</Text>
-          )}
-        </View>
-        <View className='mt-8 gap-3'>
-          <PrimaryButton
-            title={
-              showReceivedInvitations
-                ? 'Hide invitations'
-                : 'View received invitations'
-            }
-            disabled={isLoadingInvitations}
-            onPress={toggleReceivedInvitations}
-          />
-          {isLoadingInvitations && <ActivityIndicator color='#d7263d' />}
-          {!!invitationError && (
-            <Text className='text-center text-rose-700'>{invitationError}</Text>
-          )}
-          {showReceivedInvitations &&
-            !isLoadingInvitations &&
-            !invitationError && (
+              ) : (
+                communities.map((community) => (
+                  <Pressable
+                    key={community.id}
+                    accessibilityRole='button'
+                    accessibilityState={{
+                      selected: selectedCommunityId === community.id,
+                    }}
+                    onPress={() => setSelectedCommunityId(community.id)}
+                    className={`rounded-lg border p-3 ${selectedCommunityId === community.id ? 'border-red-500 bg-red-50' : 'border-[#d8cfc3] bg-white'}`}
+                  >
+                    <Text className='font-semibold text-[#1f1b17]'>
+                      {community.communityName}
+                    </Text>
+                  </Pressable>
+                ))
+              )}
+            </View>
+            <View className='mt-8 gap-4'>
+              <InputField
+                icon='mail-outline'
+                label='Registered user email'
+                placeholder='friend@example.com'
+                value={email}
+                onChangeText={setEmail}
+              />
+              <PrimaryButton
+                title={
+                  isSending ? 'Inviting...' : 'Invite to selected community'
+                }
+                disabled={!email.trim() || !selectedCommunityId || isSending}
+                onPress={sendInvitation}
+              />
+              {isSending && <ActivityIndicator color='#d7263d' />}
+              {!!message && (
+                <Text className='text-center text-[#6c6259]'>{message}</Text>
+              )}
+            </View>
+          </>
+        ) : communityTab === 'received' ? (
+          <View className='mt-6 gap-3'>
+            {isLoadingInvitations && <ActivityIndicator color='#d7263d' />}
+            {!!invitationError && (
+              <Text className='text-center text-rose-700'>
+                {invitationError}
+              </Text>
+            )}
+            {!isLoadingInvitations && !invitationError && (
               <View className='gap-3'>
                 {receivedInvitations.length === 0 ? (
                   <Text className='text-center text-[#6c6259]'>
@@ -262,7 +327,59 @@ export default function CommunityTab() {
                 )}
               </View>
             )}
-        </View>
+          </View>
+        ) : (
+          <View className='mt-6 gap-3'>
+            {isLoadingMembers && <ActivityIndicator color='#d7263d' />}
+            {!!membersError && (
+              <Text className='text-center text-rose-700'>{membersError}</Text>
+            )}
+            {!isLoadingMembers && !membersError && (
+              <View className='gap-3'>
+                {members.length === 0 ? (
+                  <Text className='text-center text-[#6c6259]'>
+                    No accepted members yet.
+                  </Text>
+                ) : (
+                  members.map((member) => {
+                    const fullName = [member.firstName, member.lastName]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <View
+                        key={`${member.communityId}-${member.userId}`}
+                        className='gap-1 rounded-lg border border-[#d8cfc3] bg-white p-4'
+                      >
+                        <Text className='text-xs font-bold uppercase text-[#6c6259]'>
+                          {member.communityName}
+                        </Text>
+                        <View className='mt-1 flex-row items-center justify-between gap-3'>
+                          <Text className='flex-1 text-lg font-bold text-[#1f1b17]'>
+                            {fullName || member.email}
+                            {member.isCurrentUser ? ' (Me)' : ''}
+                          </Text>
+                          {member.isManager && (
+                            <View className='flex-row items-center gap-1'>
+                              <Text className='text-base text-[#d97706]'>
+                                ★
+                              </Text>
+                              <Text className='text-sm font-semibold text-[#8a5b00]'>
+                                Manager
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <Text className='text-sm text-[#6c6259]'>
+                          {member.email}
+                        </Text>
+                      </View>
+                    );
+                  })
+                )}
+              </View>
+            )}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
