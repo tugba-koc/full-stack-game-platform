@@ -114,10 +114,13 @@ export default function CommunityTab() {
     }
     setIsSending(true);
 
+    const invitedEmail = email.trim();
     try {
-      await sendFriendInvitation(selectedCommunityId, email.trim());
+      await sendFriendInvitation(selectedCommunityId, invitedEmail);
       setEmail('');
-      setMessage('In-app invitation sent.');
+      setMessage(
+        `Invitation sent to ${invitedEmail}. They can accept it in the Received tab.`,
+      );
     } catch (error) {
       console.error('Friend invitation request failed:', error);
       setMessageIsError(true);
@@ -319,12 +322,16 @@ export default function CommunityTab() {
               />
               {isSending && <ActivityIndicator color='#d7263d' />}
               {!!message && (
-                <Text
-                  accessibilityRole={messageIsError ? 'alert' : undefined}
-                  className={`text-center ${messageIsError ? 'text-rose-700' : 'text-[#6c6259]'}`}
+                <View
+                  className={`rounded-lg border px-4 py-3 ${messageIsError ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50'}`}
                 >
-                  {message}
-                </Text>
+                  <Text
+                    accessibilityRole={messageIsError ? 'alert' : undefined}
+                    className={`text-center font-semibold ${messageIsError ? 'text-rose-700' : 'text-emerald-800'}`}
+                  >
+                    {message}
+                  </Text>
+                </View>
               )}
             </View>
           </>
