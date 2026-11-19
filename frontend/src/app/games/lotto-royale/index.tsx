@@ -6,6 +6,7 @@ import {
   GameTimer,
 } from '@/components/partials';
 import usePostTransaction from '@/hooks/usePostTransaction';
+import axios from 'axios';
 import { Href, useRouter } from 'expo-router';
 import styles from './styles';
 import React, { useEffect, useState } from 'react';
@@ -65,7 +66,9 @@ const Games = () => {
       }
     } catch (error: unknown) {
       console.error('Failed to post transaction:', error);
-      router.replace('/error' as unknown as Href);
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+        router.replace('/error' as unknown as Href);
+      }
     }
   };
 

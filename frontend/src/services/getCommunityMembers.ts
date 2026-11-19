@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from './apiClient';
 import * as SecureStore from 'expo-secure-store';
 import ENPOINTS from './constants';
 

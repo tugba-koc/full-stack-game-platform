@@ -1,4 +1,5 @@
 import getBalance from '@/services/getBalance';
+import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { useState } from 'react';
 import { Alert } from 'react-native';
@@ -43,7 +44,9 @@ const useCheckGameBalance = () => {
 
       return true;
     } catch (error) {
-      Alert.alert('Unable to check balance', 'Please try again in a moment.');
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+        Alert.alert('Unable to check balance', 'Please try again in a moment.');
+      }
       console.error('Failed to check balance before starting game:', error);
       return false;
     } finally {

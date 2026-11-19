@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from './apiClient';
 import ENPOINTS from './constants';
 
 export type UserProfile = {
