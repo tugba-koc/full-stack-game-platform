@@ -48,6 +48,19 @@ export default function CommunityTab() {
   const [members, setMembers] = useState<CommunityMember[]>([]);
   const [isLoadingMembers, setIsLoadingMembers] = useState(false);
   const [membersError, setMembersError] = useState('');
+  const membersByCommunity = new Map<
+    string,
+    { name: string; members: CommunityMember[] }
+  >();
+
+  for (const member of members) {
+    let community = membersByCommunity.get(member.communityId);
+    if (!community) {
+      community = { name: member.communityName, members: [] };
+      membersByCommunity.set(member.communityId, community);
+    }
+    community.members.push(member);
+  }
 
   useEffect(() => {
     let isCurrent = true;
@@ -341,40 +354,47 @@ export default function CommunityTab() {
                     No accepted members yet.
                   </Text>
                 ) : (
-                  members.map((member) => {
-                    const fullName = [member.firstName, member.lastName]
-                      .filter(Boolean)
-                      .join(' ');
-                    return (
-                      <View
-                        key={`${member.communityId}-${member.userId}`}
-                        className='gap-1 rounded-lg border border-[#d8cfc3] bg-white p-4'
-                      >
-                        <Text className='text-xs font-bold uppercase text-[#6c6259]'>
-                          {member.communityName}
-                        </Text>
-                        <View className='mt-1 flex-row items-center justify-between gap-3'>
-                          <Text className='flex-1 text-lg font-bold text-[#1f1b17]'>
-                            {fullName || member.email}
-                            {member.isCurrentUser ? ' (Me)' : ''}
-                          </Text>
-                          {member.isManager && (
-                            <View className='flex-row items-center gap-1'>
-                              <Text className='text-base text-[#d97706]'>
-                                ★
+                  Array.from(membersByCommunity, ([communityId, community]) => (
+                    <View
+                      key={communityId}
+                      className='rounded-lg border border-[#d8cfc3] bg-white p-4'
+                    >
+                      <Text className='text-lg font-bold text-[#1f1b17]'>
+                        {community.name}
+                      </Text>
+                      {community.members.map((member) => {
+                        const fullName = [member.firstName, member.lastName]
+                          .filter(Boolean)
+                          .join(' ');
+                        return (
+                          <View
+                            key={member.userId}
+                            className='mt-3 gap-1 border-t border-[#e8dfd2] pt-3'
+                          >
+                            <View className='flex-row items-center justify-between gap-3'>
+                              <Text className='flex-1 text-base font-bold text-[#1f1b17]'>
+                                {fullName || member.email}
+                                {member.isCurrentUser ? ' (Me)' : ''}
                               </Text>
-                              <Text className='text-sm font-semibold text-[#8a5b00]'>
-                                Manager
-                              </Text>
+                              {member.isManager && (
+                                <View className='flex-row items-center gap-1'>
+                                  <Text className='text-base text-[#d97706]'>
+                                    ★
+                                  </Text>
+                                  <Text className='text-sm font-semibold text-[#8a5b00]'>
+                                    Manager
+                                  </Text>
+                                </View>
+                              )}
                             </View>
-                          )}
-                        </View>
-                        <Text className='text-sm text-[#6c6259]'>
-                          {member.email}
-                        </Text>
-                      </View>
-                    );
-                  })
+                            <Text className='text-sm text-[#6c6259]'>
+                              {member.email}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  ))
                 )}
               </View>
             )}

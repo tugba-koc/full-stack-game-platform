@@ -162,6 +162,8 @@ const AccountActivity = ({
         transactions={transactions}
         currentBalance={balance}
         isBalanceLoading={isBalanceLoading}
+        isTransactionsLoading={isLoading && !hasLoaded}
+        hasTransactionsError={Boolean(error) && !hasLoaded}
       />
     </ScrollView>
   );

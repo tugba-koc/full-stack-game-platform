@@ -1,4 +1,5 @@
 import { TransactionItem } from '@/services/getTransactions';
+import { getBalanceHistory } from '@/helper/balanceHistory';
 import { matchFont } from '@shopify/react-native-skia';
 import React from 'react';
 import { CartesianChart, Line } from 'victory-native';
@@ -8,64 +9,39 @@ export default function BalanceHistoryChart({
   transactions,
   currentBalance,
   isBalanceLoading,
+  isTransactionsLoading,
+  hasTransactionsError,
 }: {
   transactions: TransactionItem[];
   currentBalance: number | null;
   isBalanceLoading: boolean;
+  isTransactionsLoading: boolean;
+  hasTransactionsError: boolean;
 }) {
   const { width: screenWidth } = useWindowDimensions();
-  const orderedTransactions = transactions
-    .map((transaction, originalIndex) => ({
-      date: new Date(transaction.date).getTime(),
-      originalIndex,
-      prize: transaction.amount,
-      fee: transaction.description === 'lotto-royale' ? 5 : 1,
-    }))
-    .sort((first, second) => {
-      if (!Number.isFinite(first.date)) {
-        return Number.isFinite(second.date)
-          ? 1
-          : first.originalIndex - second.originalIndex;
-      }
-      if (!Number.isFinite(second.date)) return -1;
-      return first.date - second.date;
-    })
-    .map(({ prize, fee }, index) => ({
-      play: index + 1,
-      netChange: prize - fee,
-    }));
-
+  const balanceData =
+    currentBalance === null
+      ? []
+      : getBalanceHistory(transactions, currentBalance);
   const chartFont = matchFont({ fontFamily: 'sans-serif', fontSize: 10 });
-  const chartWidth = Math.max(
-    screenWidth - 88,
-    orderedTransactions.length * 40 + 48,
-  );
-  const netChangeTotal = orderedTransactions.reduce(
-    (total, game) => total + game.netChange,
-    0,
-  );
-  let runningBalance = (currentBalance ?? 0) - netChangeTotal;
-  const balanceData = orderedTransactions.map(({ play, netChange }) => {
-    runningBalance += netChange;
-    return { play, balance: runningBalance };
-  });
-
-  const minBalance = Math.min(...balanceData.map((game) => game.balance), 0);
-  const maxBalance = Math.max(...balanceData.map((game) => game.balance), 0);
+  const chartWidth = Math.max(screenWidth - 88, balanceData.length * 40 + 48);
+  const balances = balanceData.map((game) => game.balance);
+  const minBalance = balances.length ? Math.min(...balances) : 0;
+  const maxBalance = balances.length ? Math.max(...balances) : 0;
   const balancePadding = Math.max((maxBalance - minBalance) * 0.15, 1);
 
   return (
     <View className='mx-6 mt-6 rounded-lg border border-[#e8dfd2] bg-white p-5'>
       <Text className='text-lg font-bold text-[#1f1b17]'>Balance history</Text>
-      {isBalanceLoading ? (
+      {isBalanceLoading || isTransactionsLoading ? (
         <Text className='mt-4 text-sm text-[#6c6259]'>
           Loading balance history...
         </Text>
-      ) : currentBalance === null ? (
+      ) : currentBalance === null || hasTransactionsError ? (
         <Text className='mt-4 text-sm text-[#6c6259]'>
           Balance history is unavailable.
         </Text>
-      ) : balanceData.length === 0 ? (
+      ) : transactions.length === 0 ? (
         <Text className='mt-4 text-sm text-[#6c6259]'>
           No plays recorded yet.
         </Text>
@@ -81,7 +57,7 @@ export default function BalanceHistoryChart({
               xKey='play'
               yKeys={['balance']}
               domain={{
-                x: [0.5, balanceData.length + 0.5],
+                x: [-0.5, balanceData.length - 0.5],
                 y: [minBalance - balancePadding, maxBalance + balancePadding],
               }}
               axisOptions={{
