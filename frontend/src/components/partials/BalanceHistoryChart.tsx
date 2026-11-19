@@ -3,7 +3,13 @@ import { getBalanceHistory } from '@/helper/balanceHistory';
 import { matchFont } from '@shopify/react-native-skia';
 import React from 'react';
 import { CartesianChart, Line } from 'victory-native';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 export default function BalanceHistoryChart({
   transactions,
@@ -34,9 +40,12 @@ export default function BalanceHistoryChart({
     <View className='mx-6 mt-6 rounded-lg border border-[#e8dfd2] bg-white p-5'>
       <Text className='text-lg font-bold text-[#1f1b17]'>Balance history</Text>
       {isBalanceLoading || isTransactionsLoading ? (
-        <Text className='mt-4 text-sm text-[#6c6259]'>
-          Loading balance history...
-        </Text>
+        <View className='mt-4 items-center gap-2'>
+          <ActivityIndicator size='large' color='#d7263d' />
+          <Text className='text-sm text-[#6c6259]'>
+            Loading balance history...
+          </Text>
+        </View>
       ) : currentBalance === null || hasTransactionsError ? (
         <Text className='mt-4 text-sm text-[#6c6259]'>
           Balance history is unavailable.

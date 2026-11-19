@@ -1,11 +1,10 @@
 import { AnimatedBackground } from '@/components/partials';
 import { Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 const GamesLayout = () => {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.screen}>
       <AnimatedBackground />
       <Stack
         screenOptions={{
@@ -16,14 +15,14 @@ const GamesLayout = () => {
       >
         <Stack.Screen name='lotto-royale' />
       </Stack>
-    </SafeAreaView>
+    </View>
   );
 };
 
 export default GamesLayout;
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
     backgroundColor: '#08090b',
   },

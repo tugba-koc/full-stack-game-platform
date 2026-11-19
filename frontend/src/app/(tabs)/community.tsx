@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
@@ -175,6 +176,7 @@ export default function CommunityTab() {
       setReceivedInvitations((current) =>
         current.filter((item) => item.communityId !== invitation.communityId),
       );
+      await openMembers();
     } catch (error) {
       console.error('Community join request failed:', error);
       const errorMessage = axios.isAxiosError<{ errorMessage?: string }>(error)
@@ -289,13 +291,25 @@ export default function CommunityTab() {
               )}
             </View>
             <View className='mt-8 gap-4'>
-              <InputField
-                icon='mail-outline'
-                label='Registered user email'
-                placeholder='friend@example.com'
-                value={email}
-                onChangeText={setEmail}
-              />
+              <View className='gap-1'>
+                <InputField
+                  icon='mail-outline'
+                  label="Friend's email"
+                  placeholder='friend@example.com'
+                  value={email}
+                  onChangeText={setEmail}
+                />
+                <View className='flex-row items-center gap-1'>
+                  <Ionicons
+                    name='information-circle-outline'
+                    size={14}
+                    color='#6c6259'
+                  />
+                  <Text className='flex-1 text-xs text-[#6c6259]'>
+                    The invited user must be registered on the platform.
+                  </Text>
+                </View>
+              </View>
               <PrimaryButton
                 title={
                   isSending ? 'Inviting...' : 'Invite to selected community'
@@ -376,9 +390,11 @@ export default function CommunityTab() {
                       key={communityId}
                       className='rounded-lg border border-[#d8cfc3] bg-white p-4'
                     >
-                      <Text className='text-lg font-bold text-[#1f1b17]'>
-                        {community.name}
-                      </Text>
+                      <View className='border-l-4 border-[#d97706] pl-3'>
+                        <Text className='text-xl font-black text-[#1f1b17]'>
+                          {community.name}
+                        </Text>
+                      </View>
                       {community.members.map((member) => {
                         const fullName = [member.firstName, member.lastName]
                           .filter(Boolean)

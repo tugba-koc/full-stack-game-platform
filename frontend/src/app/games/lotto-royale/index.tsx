@@ -11,6 +11,7 @@ import { Href, useRouter } from 'expo-router';
 import styles from './styles';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const GAME_ID = process.env.EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID || '';
 
@@ -78,46 +79,50 @@ const Games = () => {
 
   if (selectedIndex !== null) {
     return (
-      <GameSelectionLoading
-        number={options[selectedIndex]}
-        isLoading={isLoading}
-      />
+      <SafeAreaView style={{ flex: 1 }}>
+        <GameSelectionLoading
+          number={options[selectedIndex]}
+          isLoading={isLoading}
+        />
+      </SafeAreaView>
     );
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={{ paddingBottom: 40 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.gameContent}>
-        <GameTimer timeLeft={timeLeft} />
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.gameContent}>
+          <GameTimer timeLeft={timeLeft} />
 
-        <Text style={styles.prompt}>Choose a number</Text>
-        {options.map((number, index) => (
-          <View
-            key={number}
-            style={[
-              styles.optionFrame,
-              selectedIndex === index && styles.selectedOptionFrame,
-            ]}
-          >
-            <View style={styles.ballShadow}>
-              <PrimaryButton
-                className='h-24 w-24'
-                title={String(number)}
-                onPress={() => handleSelect(index)}
-              />
+          <Text style={styles.prompt}>Choose a number</Text>
+          {options.map((number, index) => (
+            <View
+              key={number}
+              style={[
+                styles.optionFrame,
+                selectedIndex === index && styles.selectedOptionFrame,
+              ]}
+            >
+              <View style={styles.ballShadow}>
+                <PrimaryButton
+                  className='h-24 w-24'
+                  title={String(number)}
+                  onPress={() => handleSelect(index)}
+                />
+              </View>
             </View>
-          </View>
-        ))}
-        {selectedIndex !== null && (
-          <Text style={styles.selectionText}>
-            Your choice: {options[selectedIndex]}
-          </Text>
-        )}
-      </View>
-    </ScrollView>
+          ))}
+          {selectedIndex !== null && (
+            <Text style={styles.selectionText}>
+              Your choice: {options[selectedIndex]}
+            </Text>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

@@ -4,6 +4,7 @@ import useCheckGameBalance from '@/hooks/useCheckGameBalance';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const GameResult = () => {
   const router = useRouter();
@@ -23,42 +24,44 @@ const GameResult = () => {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={styles.eyebrow}>GAME PLATFORM</Text>
-      <View style={styles.result}>
-        <Text style={styles.title}>
-          {hasWon ? '🎉 You won!' : 'Better luck next time'}
-        </Text>
-        <Text style={[styles.amount, hasWon && styles.amountWon]}>
-          {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}
-        </Text>
-        <Text style={styles.description}>
-          {hasWon
-            ? 'Congratulations, your prize has been added to your balance.'
-            : "You didn't win this time. Try again!"}
-        </Text>
-        {selectedNumber ? (
-          <Text style={styles.selectedNumber}>
-            Your pick:{' '}
-            <Text style={styles.selectedNumberValue}>{selectedNumber}</Text>
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.eyebrow}>GAME PLATFORM</Text>
+        <View style={styles.result}>
+          <Text style={styles.title}>
+            {hasWon ? '🎉 You won!' : 'Better luck next time'}
           </Text>
-        ) : null}
-      </View>
-      <PrimaryButton
-        title='Try Again'
-        className={`w-[50%] m-auto ${hasWon ? 'bg-green-500' : 'bg-red-500'}`}
-        onPress={() => void handleTryAgain()}
-        disabled={isCheckingBalance}
-      />
-      <SecondaryButton
-        className='w-[50%] m-auto'
-        title='Back to Home'
-        onPress={() => router.replace('/')}
-      />
-    </ScrollView>
+          <Text style={[styles.amount, hasWon && styles.amountWon]}>
+            {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}
+          </Text>
+          <Text style={styles.description}>
+            {hasWon
+              ? 'Congratulations, your prize has been added to your balance.'
+              : "You didn't win this time. Try again!"}
+          </Text>
+          {selectedNumber ? (
+            <Text style={styles.selectedNumber}>
+              Your pick:{' '}
+              <Text style={styles.selectedNumberValue}>{selectedNumber}</Text>
+            </Text>
+          ) : null}
+        </View>
+        <PrimaryButton
+          title='Try Again'
+          className={`w-[50%] m-auto ${hasWon ? 'bg-green-500' : 'bg-red-500'}`}
+          onPress={() => void handleTryAgain()}
+          disabled={isCheckingBalance}
+        />
+        <SecondaryButton
+          className='w-[50%] m-auto'
+          title='Back to Home'
+          onPress={() => router.replace('/')}
+        />
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

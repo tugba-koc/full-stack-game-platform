@@ -5,10 +5,12 @@ import { Pressable, Text, View } from 'react-native';
 
 export default function GameTab() {
   return (
-    <View className='px-4 pt-10'>
+    <View className='flex-1'>
       <AnimatedBackground />
-      <Text className='text-3xl font-bold text-red-black'> Games </Text>
-      <HeroSlide heroSlides={heroSlides} />
+      <View className='px-4 pt-10'>
+        <Text className='text-3xl font-bold text-red-black'> Games </Text>
+        <HeroSlide heroSlides={heroSlides} />
+      </View>
     </View>
   );
 }

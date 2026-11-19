@@ -2,29 +2,15 @@ import PrimaryButton from '@/components/Buttons/PrimaryButton';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type GameTimeoutProps = {
   onRetry: () => void;
 };
 
 const GameTimeout = ({ onRetry }: GameTimeoutProps) => {
-  const insets = useSafeAreaInsets();
-
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#08090b' }}>
-      <View
-        pointerEvents='none'
-        style={[
-          StyleSheet.absoluteFillObject,
-          {
-            top: -insets.top,
-            bottom: -insets.bottom,
-            backgroundColor: '#08090b',
-          },
-        ]}
-      />
-      <View className='flex-1 justify-center items-center bg-[#08090b] p-7'>
+    <View style={{ flex: 1, backgroundColor: '#08090b' }}>
+      <SafeAreaView style={styles.screen}>
         <Text style={styles.eyebrow}>ROUND OVER</Text>
         <Text style={styles.title}>Time&apos;s up</Text>
         <Text style={styles.message}>
@@ -33,8 +19,8 @@ const GameTimeout = ({ onRetry }: GameTimeoutProps) => {
         <View style={styles.retryButton}>
           <PrimaryButton title='Try again' onPress={onRetry} />
         </View>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 };
 
@@ -44,9 +30,8 @@ const styles = StyleSheet.create({
   screen: {
     alignItems: 'center',
     backgroundColor: '#08090b',
-    flexGrow: 1,
+    flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 28,
     width: '100%',
   },
   eyebrow: {
