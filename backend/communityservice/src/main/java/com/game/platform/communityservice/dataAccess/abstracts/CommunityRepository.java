@@ -17,6 +17,13 @@ public interface CommunityRepository extends JpaRepository<Community, String> {
                         + "or lower(acceptedEmail) = lower(:email)")
         List<Community> findAllByOwnerOrAcceptedMember(@Param("email") String email);
 
+        default boolean existsSharedCommunity(String firstEmail, String secondEmail) {
+                return findAllByOwnerOrAcceptedMember(firstEmail).stream()
+                                .anyMatch(community -> community.getUserId().equalsIgnoreCase(secondEmail)
+                                                || community.getAcceptedMembers().stream()
+                                                                .anyMatch(email -> email.equalsIgnoreCase(secondEmail)));
+        }
+
         @Query("select distinct community from Community community join community.invitedMembers invitedEmail "
                         + "where lower(invitedEmail) = lower(:email)")
         List<Community> findAllInvitationsForEmail(@Param("email") String email);

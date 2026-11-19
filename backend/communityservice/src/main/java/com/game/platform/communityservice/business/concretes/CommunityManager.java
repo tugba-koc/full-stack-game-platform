@@ -82,6 +82,7 @@ public class CommunityManager implements CommunityService {
                         throw new ResponseStatusException(HttpStatus.CONFLICT,
                                         "A pending invitation already exists");
                 }
+                rejectSharedCommunity(inviterEmail, invitedEmail);
 
                 community.getInvitedMembers().add(invitedEmail);
                 communityRepository.save(community);
@@ -197,8 +198,16 @@ public class CommunityManager implements CommunityService {
                                         "This user does not have an invitation to the community");
                 }
 
+                rejectSharedCommunity(community.getUserId(), memberEmail);
                 invitedMembers.removeIf(email -> email.equalsIgnoreCase(memberEmail));
                 acceptedMembers.add(memberEmail);
                 communityRepository.save(community);
+        }
+
+        private void rejectSharedCommunity(String firstEmail, String secondEmail) {
+                if (communityRepository.existsSharedCommunity(firstEmail, secondEmail)) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                        "You already share a community with this user");
+                }
         }
 }
