@@ -66,7 +66,7 @@ public class CommunityManager implements CommunityService {
                 List<UserProfileLookupResponse> existingProfiles = getProfiles(
                                 List.of(recipientEmail.trim()), authorizationHeader);
                 if (existingProfiles.isEmpty()) {
-                        throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                                         "No registered user was found for this email");
                 }
                 String invitedEmail = existingProfiles.get(0).email();

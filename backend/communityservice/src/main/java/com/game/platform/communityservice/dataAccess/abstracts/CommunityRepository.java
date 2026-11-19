@@ -1,6 +1,8 @@
 package com.game.platform.communityservice.dataAccess.abstracts;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -11,11 +13,18 @@ import com.game.platform.communityservice.entities.concretes.Community;
 public interface CommunityRepository extends JpaRepository<Community, String> {
         List<Community> findAllByUserId(String userId);
 
-        @Query("select distinct community from Community community "
-                        + "left join community.acceptedMembers acceptedEmail "
-                        + "where lower(community.userId) = lower(:email) "
-                        + "or lower(acceptedEmail) = lower(:email)")
-        List<Community> findAllByOwnerOrAcceptedMember(@Param("email") String email);
+        List<Community> findAllByUserIdIgnoreCase(String email);
+
+        List<Community> findDistinctByAcceptedMembersIgnoreCase(String email);
+
+        default List<Community> findAllByOwnerOrAcceptedMember(String email) {
+                Map<String, Community> communities = new LinkedHashMap<>();
+                findAllByUserIdIgnoreCase(email)
+                                .forEach(community -> communities.put(community.getId(), community));
+                findDistinctByAcceptedMembersIgnoreCase(email)
+                                .forEach(community -> communities.putIfAbsent(community.getId(), community));
+                return List.copyOf(communities.values());
+        }
 
         default boolean existsSharedCommunity(String firstEmail, String secondEmail) {
                 return findAllByOwnerOrAcceptedMember(firstEmail).stream()
