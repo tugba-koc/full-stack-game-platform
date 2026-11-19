@@ -34,6 +34,7 @@ export default function CommunityTab() {
   const [email, setEmail] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageIsError, setMessageIsError] = useState(false);
   const [communityTab, setCommunityTab] = useState<
     'create' | 'received' | 'members'
   >('create');
@@ -85,6 +86,7 @@ export default function CommunityTab() {
 
   const handleCreateCommunity = async () => {
     setMessage('');
+    setMessageIsError(false);
     setIsCreatingCommunity(true);
     try {
       const community = await createCommunity(communityName.trim());
@@ -94,6 +96,7 @@ export default function CommunityTab() {
       setMessage('Community created.');
     } catch (error) {
       console.error('Community creation failed:', error);
+      setMessageIsError(true);
       setMessage('Could not create the community.');
     } finally {
       setIsCreatingCommunity(false);
@@ -102,7 +105,9 @@ export default function CommunityTab() {
 
   const sendInvitation = async () => {
     setMessage('');
+    setMessageIsError(false);
     if (!selectedCommunityId) {
+      setMessageIsError(true);
       setMessage('Create or select a community first.');
       return;
     }
@@ -114,6 +119,7 @@ export default function CommunityTab() {
       setMessage('In-app invitation sent.');
     } catch (error) {
       console.error('Friend invitation request failed:', error);
+      setMessageIsError(true);
       const status = axios.isAxiosError(error)
         ? error.response?.status
         : undefined;
@@ -171,7 +177,12 @@ export default function CommunityTab() {
       );
     } catch (error) {
       console.error('Community join request failed:', error);
-      setInvitationError('Could not join this community. Please try again.');
+      const errorMessage = axios.isAxiosError<{ errorMessage?: string }>(error)
+        ? error.response?.data?.errorMessage
+        : undefined;
+      setInvitationError(
+        errorMessage ?? 'Could not join this community. Please try again.',
+      );
     } finally {
       setJoiningCommunityId(null);
     }
@@ -294,7 +305,12 @@ export default function CommunityTab() {
               />
               {isSending && <ActivityIndicator color='#d7263d' />}
               {!!message && (
-                <Text className='text-center text-[#6c6259]'>{message}</Text>
+                <Text
+                  accessibilityRole={messageIsError ? 'alert' : undefined}
+                  className={`text-center ${messageIsError ? 'text-rose-700' : 'text-[#6c6259]'}`}
+                >
+                  {message}
+                </Text>
               )}
             </View>
           </>
@@ -306,40 +322,41 @@ export default function CommunityTab() {
                 {invitationError}
               </Text>
             )}
-            {!isLoadingInvitations && !invitationError && (
-              <View className='gap-3'>
-                {receivedInvitations.length === 0 ? (
-                  <Text className='text-center text-[#6c6259]'>
-                    No received invitations.
-                  </Text>
-                ) : (
-                  receivedInvitations.map((invitation) => (
-                    <View
-                      key={invitation.communityId}
-                      className='gap-3 rounded-lg border border-[#d8cfc3] bg-white p-4'
-                    >
-                      <View className='gap-1'>
-                        <Text className='text-lg font-bold text-[#1f1b17]'>
-                          {invitation.communityName}
-                        </Text>
-                        <Text className='text-sm text-[#6c6259]'>
-                          Invited by {invitation.ownerEmail}
-                        </Text>
+            {!isLoadingInvitations &&
+              (!invitationError || receivedInvitations.length > 0) && (
+                <View className='gap-3'>
+                  {receivedInvitations.length === 0 ? (
+                    <Text className='text-center text-[#6c6259]'>
+                      No received invitations.
+                    </Text>
+                  ) : (
+                    receivedInvitations.map((invitation) => (
+                      <View
+                        key={invitation.communityId}
+                        className='gap-3 rounded-lg border border-[#d8cfc3] bg-white p-4'
+                      >
+                        <View className='gap-1'>
+                          <Text className='text-lg font-bold text-[#1f1b17]'>
+                            {invitation.communityName}
+                          </Text>
+                          <Text className='text-sm text-[#6c6259]'>
+                            Invited by {invitation.ownerEmail}
+                          </Text>
+                        </View>
+                        <PrimaryButton
+                          title={
+                            joiningCommunityId === invitation.communityId
+                              ? 'Joining...'
+                              : 'Join community'
+                          }
+                          disabled={joiningCommunityId !== null}
+                          onPress={() => acceptInvitation(invitation)}
+                        />
                       </View>
-                      <PrimaryButton
-                        title={
-                          joiningCommunityId === invitation.communityId
-                            ? 'Joining...'
-                            : 'Join community'
-                        }
-                        disabled={joiningCommunityId !== null}
-                        onPress={() => acceptInvitation(invitation)}
-                      />
-                    </View>
-                  ))
-                )}
-              </View>
-            )}
+                    ))
+                  )}
+                </View>
+              )}
           </View>
         ) : (
           <View className='mt-6 gap-3'>
