@@ -8,9 +8,11 @@
     "scheme": "gamingplatform",
     "userInterfaceStyle": "dark",
     "ios": {
+      "bundleIdentifier": "com.tugbakoc.gamingplatform",
       "icon": "./assets/images/splash-image.jpg"
     },
     "android": {
+      "package": "com.tugbakoc.gamingplatform",
       "adaptiveIcon": {
         "backgroundColor": "#3B2667",
         "foregroundImage": "./assets/images/splash-image.jpg"
@@ -38,6 +40,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "bc9e0881-43bb-456d-8649-30d9ecf7150a"
+      }
+    },
+    "owner": "koctugx"
   }
 }

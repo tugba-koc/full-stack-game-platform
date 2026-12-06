@@ -20,25 +20,27 @@ real credentials to Git.
 Copy-Item .env.example .env
 # Edit .env and fill in the required values
 docker compose up --build -d
-docker compose logs -f frontend
 ```
 
-Open `exp://HOST_IP:8082` on the mobile device with Expo Go or the development
-build required by the project. The gateway is available at `HOST_IP:8080`.
-If necessary, allow local-network access to ports 8080 and 8082 through the
-firewall.
-
-The Expo server uses the source files copied into the image. After making
-changes, rebuild the frontend:
+Start Expo directly from the frontend directory:
 
 ```powershell
-docker compose up --build -d frontend
+Push-Location frontend
+npm ci
+npx expo start --port 8082
+Pop-Location
 ```
 
-This setup is intended for mobile development; it is not a published Android
-or iOS build and is not a production deployment. The transaction image does
-not include the Copilot CLI, so responsible-gaming notifications use the
-approved local fallback text.
+Set `EXPO_PUBLIC_API_URL` in `frontend/.env.local` to the computer's LAN
+address, for example `http://192.168.1.10:8080`. Open the displayed Expo URL
+on the mobile device with Expo Go or use the EAS development build. The phone
+and computer must be on the same network, and local-network access to port
+8080 may be required in the firewall.
+
+The local Expo server is intended for mobile development; it is not a
+published Android or iOS build and is not a production deployment. The
+transaction image does not include the Copilot CLI, so responsible-gaming
+notifications use the approved local fallback text.
 
 ```powershell
 docker compose down
@@ -133,3 +135,18 @@ backend image has been built and published successfully.
 Only changed services are recreated; data in the `postgres-data` and
 `rabbitmq-data` volumes is preserved. If the deployment job fails, inspect its
 SSH, image-pull, or Compose output in the GitHub Actions run before retrying.
+
+## Mobile EAS builds
+
+Changes under `frontend/` trigger
+`.github/workflows/expo-build.yml` after they are pushed to `main`. The
+workflow runs an EAS `preview` build for both Android and iOS. It creates an
+Android APK and an iOS internal-distribution build; it does not submit either
+build to Google Play or the Apple App Store.
+
+Create an Expo access token and add it as the repository secret
+`EXPO_TOKEN` under **Settings -> Secrets and variables -> Actions**. The EAS
+project must already be linked with `npx eas init`, and the `preview`
+environment must contain `EXPO_PUBLIC_API_URL`. Android APKs can be installed
+directly. iOS internal builds require an Apple Developer account and registered
+device UDIDs.
