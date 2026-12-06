@@ -5,10 +5,22 @@ app:
   lottoRoyale:
     name: lotto-royale
     lottoRoyaleGameId: f47ac10b-58cc-4372-a567-0e02b2c3d479
-    lottoRoyaleWinningAmount: 15
-    lottoRoyaleFee: 5
+    lottoRoyaleWinningAmount: 20
+    lottoRoyaleFee: 2
     lottoRoyaleWinningProbability: 0.2
 spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    ssl:
+      enabled: ${RABBITMQ_SSL_ENABLED:false}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   datasource:
     url: jdbc:postgresql://localhost:5432/game_platform_transaction_db
     username: postgres
@@ -22,6 +34,8 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 eureka:
+  instance:
+    prefer-ip-address: true
   client:
     serviceUrl:
       defaultZone: http://localhost:8761/eureka/

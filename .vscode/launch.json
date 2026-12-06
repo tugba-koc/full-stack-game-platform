@@ -1,5 +1,14 @@
 {
         "configurations": [
+                
+                {
+                        "type": "java",
+                        "name": "NotificationserviceApplication",
+                        "request": "launch",
+                        "mainClass": "com.game.platform.notificationservice.NotificationserviceApplication",
+                        "projectName": "notificationservice",
+                        "envFile": "${workspaceFolder}/backend/configserver/.env"
+                },
                 {
                         "type": "java",
                         "name": "Spring Boot-CommunityserviceApplication<communityservice>",
@@ -76,6 +85,16 @@
                         "cwd": "${workspaceFolder}",
                         "mainClass": "com.game.platform.userservice.UserserviceApplication",
                         "projectName": "userservice",
+                        "args": "",
+                        "envFile": "${workspaceFolder}/backend/configserver/.env"
+                },
+                {
+                        "type": "java",
+                        "name": "Spring Boot-NotificationserviceApplication<notificationservice>",
+                        "request": "launch",
+                        "cwd": "${workspaceFolder}",
+                        "mainClass": "com.game.platform.notificationservice.NotificationserviceApplication",
+                        "projectName": "notificationservice",
                         "args": "",
                         "envFile": "${workspaceFolder}/backend/configserver/.env"
                 }

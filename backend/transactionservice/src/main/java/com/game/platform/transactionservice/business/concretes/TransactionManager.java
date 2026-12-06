@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -20,10 +21,13 @@ import com.game.platform.transactionservice.dto.requests.PostTransactionRequest;
 import com.game.platform.transactionservice.dto.responses.GetBalanceResponse;
 import com.game.platform.transactionservice.dto.responses.PostBalanceResponse;
 import com.game.platform.transactionservice.dto.responses.PostTransactionResponse;
+import com.game.platform.transactionservice.dto.responses.UserProfileResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionItemResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionResponse;
 import com.game.platform.transactionservice.entities.concretes.Transaction;
 import com.game.platform.transactionservice.security.JwtTokenProvider;
+import com.game.platform.transactionservice.notification.WinEvent;
+import com.game.platform.transactionservice.notification.WinEventRepository;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -38,8 +42,15 @@ public class TransactionManager implements TransactionService {
         private JwtTokenProvider jwtTokenProvider;
 
         @Autowired
+        private WinEventRepository winEventRepository;
+
+        @Autowired
         @Qualifier("balanceServiceWebClient")
         private WebClient balanceServiceWebClient;
+
+        @Autowired
+        @Qualifier("userServiceWebClient")
+        private WebClient userServiceWebClient;
 
         @Value("${app.lottoRoyale.lottoRoyaleGameId}")
         private String lottoRoyaleGameId;
@@ -88,12 +99,18 @@ public class TransactionManager implements TransactionService {
         }
 
         @Override
+        @Transactional
         public PostTransactionResponse postTransaction(
                         PostTransactionRequest postTransactionRequest,
                         String authorizationHeader) {
 
                 log.info("Received post transaction request: {}", postTransactionRequest);
                 String userId = requireUserId(authorizationHeader);
+                String winnerEmail = jwtTokenProvider.getEmailFromAuthorizationHeader(authorizationHeader);
+                if (winnerEmail == null || winnerEmail.isBlank() || winnerEmail.contains("\n")
+                                || winnerEmail.contains("\r")) {
+                        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing user email");
+                }
 
                 log.info("lottoRoyaleGameId: {}", lottoRoyaleGameId);
                 log.info("Post transaction request contains game ID: {}", postTransactionRequest.getGameId());
@@ -129,6 +146,20 @@ public class TransactionManager implements TransactionService {
                 double gameWinning = Math.random() < lottoRoyaleWinningProbability ? lottoRoyaleWinningAmount : 0.0;
                 double deduction = gamePrice.doubleValue();
                 double balanceChange = gameWinning - deduction;
+                String winnerName = null;
+                if (gameWinning > 0) {
+                        UserProfileResponse profile = userServiceWebClient.get()
+                                        .uri("/api/auth/user/user-info")
+                                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                                        .retrieve()
+                                        .bodyToMono(UserProfileResponse.class)
+                                        .block();
+                        if (profile == null || profile.firstName() == null || profile.firstName().isBlank()
+                                        || profile.lastName() == null || profile.lastName().isBlank()) {
+                                throw new IllegalStateException("Could not retrieve winner's name");
+                        }
+                        winnerName = profile.firstName().trim() + " " + profile.lastName().trim();
+                }
 
                 Transaction transaction = Transaction.builder()
                                 .gameId(postTransactionRequest.getGameId())
@@ -152,6 +183,12 @@ public class TransactionManager implements TransactionService {
                                 .retrieve()
                                 .bodyToMono(PostBalanceResponse.class)
                                 .block();
+
+                if (gameWinning > 0) {
+                        String gameName = lottoRoyaleGameId.equals(postTransactionRequest.getGameId())
+                                        ? "Lotto Royale" : "game " + postTransactionRequest.getGameId();
+                        winEventRepository.save(new WinEvent(transaction.getId(), winnerEmail, winnerName, gameName));
+                }
 
                 return PostTransactionResponse.builder()
                                 .id(transaction.getId())

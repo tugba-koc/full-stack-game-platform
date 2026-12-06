@@ -36,6 +36,16 @@ public class JwtTokenProvider {
                 }
         }
 
+        public String getEmailFromAuthorizationHeader(String authorizationHeader) {
+                String token = authorizationHeader.substring(7).trim();
+                return Jwts.parser()
+                                .verifyWith(getSigningKey())
+                                .build()
+                                .parseSignedClaims(token)
+                                .getPayload()
+                                .getSubject();
+        }
+
         private SecretKey getSigningKey() {
                 return Keys.hmacShaKeyFor(jwtSecret.getBytes());
         }
