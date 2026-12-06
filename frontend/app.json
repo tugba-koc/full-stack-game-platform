@@ -9,7 +9,10 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.tugbakoc.gamingplatform",
-      "icon": "./assets/images/splash-image.jpg"
+      "icon": "./assets/images/splash-image.jpg",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.tugbakoc.gamingplatform",
@@ -29,7 +32,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "linear-gradient(135deg, #9d4edd, #3a86ff);",
+          "backgroundColor": "#5B3AA4",
           "resizeMode": "contain",
           "image": "./assets/images/splash-image.jpg",
           "imageWidth": 200
