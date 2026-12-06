@@ -59,13 +59,16 @@ The mobile app is published separately via EAS; this section covers the
 backend services only, intended for a small always-on VM such as an Oracle
 Cloud Always Free instance.
 
-### 1. Images are built and published automatically
+### 1. Images are built, published, and deployed automatically
 
 `.github/workflows/docker-publish.yml` builds every backend service on each
 push to `main` and publishes it to the GitHub Container Registry as
 `ghcr.io/tugba-koc/full-stack-game-platform-<service>:latest` (and a
-`:<commit-sha>` tag for rollback). No manual build step is required; the VM
-only ever pulls images, it never builds from source.
+`:<commit-sha>` tag for rollback). After all images are published
+successfully, the workflow uploads `compose.prod.yaml` and
+`docker/init-databases.sql` to the VM, pulls the new images, and recreates the
+stack. No manual `docker compose pull` or `docker compose up` step is required.
+The VM only ever pulls images; it never builds from source.
 
 The repository is private, so the published GHCR packages are private too.
 Authenticate once on the VM before the first pull:
@@ -93,7 +96,23 @@ Copy three files to the VM, keeping the same relative layout:
 - `.env` (create from `.env.example`; `HOST_IP` is not used in production and
   can be left unset)
 
-### 3. Start the stack
+The deployment workflow does not upload `.env`; it remains only on the VM.
+This keeps production secrets out of GitHub Actions and the repository.
+
+Add these repository secrets under **Settings -> Secrets and variables ->
+Actions** so the workflow can connect to the VM:
+
+- `DEPLOY_HOST`: the VM public IP or hostname
+- `DEPLOY_USER`: the SSH user, usually `ubuntu`
+- `DEPLOY_SSH_KEY`: a private SSH key dedicated to GitHub Actions
+- `DEPLOY_KNOWN_HOSTS`: the VM SSH host key, generated with
+  `ssh-keyscan -H <vm-public-ip>`
+
+The matching public key must be present in the VM user's
+`~/.ssh/authorized_keys`. The VM must already be logged in to GHCR with a
+token that has `read:packages`.
+
+### 3. Start the stack for the first time
 
 ```bash
 docker compose -f compose.prod.yaml pull
@@ -107,12 +126,10 @@ The gateway listens on port 8080. Point the mobile app's
 
 ### 4. Deploy an update
 
-After a push to `main` finishes publishing new images:
-
-```bash
-docker compose -f compose.prod.yaml pull
-docker compose -f compose.prod.yaml up -d
-```
+Push changes to `main`, or select **Actions -> Build and publish backend
+images -> Run workflow** in GitHub. The deployment job runs only after every
+backend image has been built and published successfully.
 
 Only changed services are recreated; data in the `postgres-data` and
-`rabbitmq-data` volumes is preserved.
+`rabbitmq-data` volumes is preserved. If the deployment job fails, inspect its
+SSH, image-pull, or Compose output in the GitHub Actions run before retrying.
