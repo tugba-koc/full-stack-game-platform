@@ -1,0 +1,9 @@
+.git
+.vscode
+**/target
+**/node_modules
+**/.expo
+**/.env
+**/.env.*
+**/dist
+**/build

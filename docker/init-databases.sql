@@ -1,0 +1,5 @@
+CREATE DATABASE game_platform_user_db;
+CREATE DATABASE game_platform_balance_db;
+CREATE DATABASE game_platform_community_db;
+CREATE DATABASE game_platform_transaction_db;
+CREATE DATABASE game_platform_notification_db;

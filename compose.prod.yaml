@@ -1,0 +1,126 @@
+x-backend-environment: &backend-environment
+  SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in .env}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+  SPRING_DATASOURCE_USERNAME: postgres
+  SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST in .env}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:?Set MAIL_USERNAME in .env}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:?Set MAIL_PASSWORD in .env}
+
+x-backend-dependencies: &backend-dependencies
+  config-server:
+    condition: service_healthy
+  eureka:
+    condition: service_healthy
+  postgres:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  config-server:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-configserver:latest
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8888/api-gateway/default"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  eureka:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-eureka:latest
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8761/"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  user-service:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-userservice:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_user_db
+    depends_on: *backend-dependencies
+
+  balance-service:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-balanceservice:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_balance_db
+    depends_on: *backend-dependencies
+
+  community-service:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-communityservice:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_community_db
+    depends_on: *backend-dependencies
+
+  transaction-service:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-transactionservice:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_transaction_db
+    depends_on: *backend-dependencies
+
+  notification-service:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-notificationservice:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_notification_db
+    depends_on: *backend-dependencies
+
+  gateway:
+    image: ghcr.io/tugba-koc/full-stack-game-platform-gateway:latest
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+    depends_on: *backend-dependencies
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
