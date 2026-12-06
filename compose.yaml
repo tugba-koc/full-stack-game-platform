@@ -128,6 +128,7 @@ services:
         SERVICE: notificationservice
     environment:
       <<: *backend-environment
+      CONFIG_SERVER_HOST: config-server
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_notification_db
     depends_on: *backend-dependencies
 

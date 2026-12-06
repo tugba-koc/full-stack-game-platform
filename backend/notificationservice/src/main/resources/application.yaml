@@ -2,4 +2,4 @@ spring:
   application:
     name: notification-service
   config:
-    import: configserver:http://localhost:8888
+    import: configserver:http://${CONFIG_SERVER_HOST:localhost}:8888
