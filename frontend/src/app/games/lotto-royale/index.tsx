@@ -62,6 +62,9 @@ const Games = () => {
             selectedNumber: String(options[index]),
             date: response.date,
             gameWinning: Number(response.gameWinning),
+            responsibleGaming: response.responsibleGaming
+              ? JSON.stringify(response.responsibleGaming)
+              : undefined,
           },
         } as unknown as Href);
       }

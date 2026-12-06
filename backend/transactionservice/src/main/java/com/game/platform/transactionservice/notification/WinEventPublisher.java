@@ -24,7 +24,7 @@ public class WinEventPublisher {
 
         @Bean
         Queue winQueue() {
-                return QueueBuilder.durable("game.wins").deadLetterExchange("")
+                return QueueBuilder.durable("game.wins").ttl(6 * 60 * 60 * 1000).deadLetterExchange("")
                                 .deadLetterRoutingKey("game.wins.dead").build();
         }
 
@@ -33,7 +33,7 @@ public class WinEventPublisher {
                 return QueueBuilder.durable("game.wins.dead").build();
         }
 
-        @Scheduled(fixedDelayString = "${app.notifications.publish-delay-ms:5000}")
+        @Scheduled(fixedDelayString = "${app.notifications.publish-delay-ms:10000}")
         public void publishPending() {
                 for (WinEvent event : repository.findAll()) {
                         CorrelationData correlation = new CorrelationData(event.getId());

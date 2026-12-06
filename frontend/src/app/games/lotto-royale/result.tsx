@@ -1,30 +1,94 @@
 import PrimaryButton from '@/components/Buttons/PrimaryButton';
 import SecondaryButton from '@/components/Buttons/SecondaryButton';
+import { parseResponsibleGamingNotice, PopupCopy } from '@/helper/responsibleGaming';
 import useCheckGameBalance from '@/hooks/useCheckGameBalance';
+import { getResponsibleGamingNotice } from '@/services/postTransaction';
+import * as SecureStore from 'expo-secure-store';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useMemo, useRef, useState } from 'react';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const GameResult = () => {
   const router = useRouter();
   const { isCheckingBalance, checkGameBalance } = useCheckGameBalance();
-  const { transactionId, selectedNumber, date, gameWinning } =
+  const { transactionId, selectedNumber, gameWinning, responsibleGaming } =
     useLocalSearchParams<{
       transactionId?: string;
       selectedNumber?: string;
       date?: string;
       gameWinning?: string;
+      responsibleGaming?: string;
     }>();
+  const fallbackNotice = useMemo(() => parseResponsibleGamingNotice(responsibleGaming), [responsibleGaming]);
+  const [notice, setNotice] = useState<PopupCopy | null>(null);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [isPreparingNotice, setIsPreparingNotice] = useState(false);
+  const preparingNotice = useRef(false);
   const numericGameWinning = Number(gameWinning);
   const hasWon = Number.isFinite(numericGameWinning) && numericGameWinning > 0;
 
   const handleTryAgain = async () => {
+    if (preparingNotice.current) return;
+    if (responsibleGaming && !fallbackNotice) {
+      Alert.alert('Notice unavailable', 'The notice could not be displayed. Please return to the home screen.');
+      return;
+    }
+    if (fallbackNotice && !noticeDismissed) {
+      preparingNotice.current = true;
+      setIsPreparingNotice(true);
+      try {
+        const token = await SecureStore.getItemAsync('token');
+        if (!transactionId || !token) {
+          throw new Error('Transaction ID or authentication token is missing');
+        }
+        const response = await getResponsibleGamingNotice(transactionId, token);
+        const generated = parseResponsibleGamingNotice(JSON.stringify(response));
+        if (!generated) {
+          throw new Error('Invalid responsible-gaming notice response');
+        }
+        setNotice(generated);
+      } catch (error) {
+        console.error('Failed to prepare responsible-gaming notice:', error);
+        setNotice(fallbackNotice);
+      } finally {
+        preparingNotice.current = false;
+        setIsPreparingNotice(false);
+      }
+      return;
+    }
     if (await checkGameBalance()) router.replace('/games/lotto-royale');
   };
 
+  const dismissNotice = () => {
+    setNotice(null);
+    setNoticeDismissed(true);
+  };
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
+      <Modal
+        transparent
+        statusBarTranslucent
+        visible={notice !== null}
+        animationType='fade'
+        onRequestClose={dismissNotice}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.noticeCard} accessibilityViewIsModal>
+            <Text style={styles.noticeTitle} accessibilityRole='header'>
+              {notice?.title}
+            </Text>
+            <Text style={styles.noticeBody}>{notice?.body}</Text>
+            <Pressable
+              accessibilityRole='button'
+              onPress={dismissNotice}
+              style={styles.dismissButton}
+            >
+              <Text style={styles.dismissText}>Dismiss</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -50,18 +114,19 @@ const GameResult = () => {
           ) : null}
         </View>
         <PrimaryButton
-          title='Try Again'
+          title={isPreparingNotice ? 'Preparing notice...' : 'Try Again'}
           className={`w-[50%] m-auto ${hasWon ? 'bg-green-500' : 'bg-red-500'}`}
           onPress={() => void handleTryAgain()}
-          disabled={isCheckingBalance}
+          disabled={isCheckingBalance || isPreparingNotice}
         />
         <SecondaryButton
           className='w-[50%] m-auto'
           title='Back to Home'
           onPress={() => router.replace('/')}
+          disabled={isPreparingNotice}
         />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -123,5 +188,42 @@ const styles = StyleSheet.create({
     color: '#78716c',
     fontSize: 12,
     textAlign: 'center',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  noticeCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 24,
+    maxWidth: 440,
+    width: '100%',
+    gap: 16,
+  },
+  noticeTitle: {
+    color: '#292524',
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  noticeBody: {
+    color: '#44403c',
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  dismissButton: {
+    alignSelf: 'flex-end',
+    backgroundColor: '#292524',
+    borderRadius: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  dismissText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

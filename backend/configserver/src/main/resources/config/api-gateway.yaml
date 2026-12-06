@@ -1,7 +1,7 @@
 server:
   port: 8080
 app:
-  jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
+  jwtSecret: ${JWT_SECRET}
 spring:
   cloud:
     gateway:
@@ -11,7 +11,7 @@ spring:
           '[/**]':
             allowedOrigins: 
               - "http://localhost:8082"
-              - "http://192.168.1.150:8082"
+              - "http://10.57.10.43:8082"
             allowedMethods:
               - GET
               - POST

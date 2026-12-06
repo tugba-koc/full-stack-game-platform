@@ -1,12 +1,40 @@
 import axios from './apiClient';
 import ENPOINTS from './constants';
 
+export type ResponsibleGamingNotice = {
+  riskLevel: 'NOTICE';
+  reasonCodes: ['THREE_CONSECUTIVE_LOSSES'];
+  enforcedAction: 'SHOW_WARNING';
+  allowedActions: ['DISMISS'] | ['DISMISS', 'BACK_TO_HOME'];
+  locale: 'en';
+  popup: {
+    title: string;
+    body: string;
+    supportSuggestions: ['DISMISS'] | ['DISMISS', 'BACK_TO_HOME'];
+  };
+  messageSource: 'COPILOT' | 'APPROVED_LOCAL';
+};
+
 export type PostTransactionResponse = {
   id?: string;
   gameId?: string;
   date?: string;
   gameWinning?: number;
   success?: boolean;
+  responsibleGaming?: ResponsibleGamingNotice | null;
+};
+
+export const getResponsibleGamingNotice = async (transactionId: string, token: string) => {
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.TRANSACTION;
+  const response = await axios.post<ResponsibleGamingNotice>(
+    `${apiUrl}/${encodeURIComponent(transactionId)}/responsible-gaming`,
+    null,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      timeout: 10000,
+    },
+  );
+  return response.data;
 };
 
 const postTransaction = async ({

@@ -11,12 +11,14 @@ import com.game.platform.transactionservice.business.abstracts.TransactionServic
 import com.game.platform.transactionservice.dto.requests.PostTransactionRequest;
 import com.game.platform.transactionservice.dto.responses.PostTransactionResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionResponse;
+import com.game.platform.transactionservice.responsiblegaming.RiskNotice;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.HttpHeaders;
 
 @RestController
@@ -25,7 +27,6 @@ import org.springframework.http.HttpHeaders;
 @Slf4j
 public class TransactionController {
     private TransactionService transactionService;
-
     @GetMapping
     @CrossOrigin(exposedHeaders = { "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials" })
     public ResponseEntity<TransactionResponse> getTransaction(
@@ -51,6 +52,13 @@ public class TransactionController {
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
         log.info("Received post transaction request: {}", postTransactionRequest);
         return ResponseEntity.ok(transactionService.postTransaction(postTransactionRequest, authorizationHeader));
+    }
+
+    @PostMapping("/{transactionId}/responsible-gaming")
+    public ResponseEntity<RiskNotice> getResponsibleGamingNotice(
+            @PathVariable String transactionId,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
+        return ResponseEntity.ok(transactionService.getResponsibleGamingNotice(transactionId, authorizationHeader));
     }
 
 }

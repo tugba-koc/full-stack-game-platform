@@ -58,14 +58,6 @@ public class WinNotificationListener {
                 if (parts.length < 3 || parts[0].isBlank() || parts[1].isBlank()) {
                         throw new IllegalArgumentException("Invalid notification event");
                 }
-                log.warn("Processing legacy notification event {} without winner, game or community names", parts[0]);
-                for (int i = 2; i < parts.length; i++) {
-                        String recipient = parts[i];
-                        if (recipient.isBlank()) {
-                                throw new IllegalArgumentException("Invalid notification recipient");
-                        }
-                        send(parts[0], recipient, "A fellow community member", "a game", null);
-                }
         }
 
         private void send(String eventId, String recipient, String winnerName, String gameName, String communities)

@@ -34,4 +34,7 @@ public class Transaction {
 
         @Column(name = "user_id", nullable = false)
         private String userId;
+
+        @Column(name = "responsible_gaming_warning")
+        private Boolean responsibleGamingWarning;
 }

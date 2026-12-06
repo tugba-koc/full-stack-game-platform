@@ -1,7 +1,7 @@
 server:
   port: 8085
 app:
-  jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
+  jwtSecret: ${JWT_SECRET}
   initialBalanceAmount: 100
 
 spring:

@@ -28,6 +28,8 @@ import com.game.platform.transactionservice.entities.concretes.Transaction;
 import com.game.platform.transactionservice.security.JwtTokenProvider;
 import com.game.platform.transactionservice.notification.WinEvent;
 import com.game.platform.transactionservice.notification.WinEventRepository;
+import com.game.platform.transactionservice.responsiblegaming.RiskEngine;
+import com.game.platform.transactionservice.responsiblegaming.RiskNotice;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,6 +45,9 @@ public class TransactionManager implements TransactionService {
 
         @Autowired
         private WinEventRepository winEventRepository;
+
+        @Autowired
+        private RiskEngine riskEngine;
 
         @Autowired
         @Qualifier("balanceServiceWebClient")
@@ -161,11 +166,14 @@ public class TransactionManager implements TransactionService {
                         winnerName = profile.firstName().trim() + " " + profile.lastName().trim();
                 }
 
+                RiskNotice notice = riskEngine.recordOutcome(userId, gameWinning > 0);
+
                 Transaction transaction = Transaction.builder()
                                 .gameId(postTransactionRequest.getGameId())
                                 .date(postTransactionRequest.getDate())
                                 .userId(userId)
                                 .gameWinning(gameWinning)
+                                .responsibleGamingWarning(notice != null)
                                 .build();
 
                 transactionRepository.save(transaction);
@@ -196,7 +204,18 @@ public class TransactionManager implements TransactionService {
                                 .date(transaction.getDate())
                                 .balance(response.getAmount().doubleValue())
                                 .gameWinning(gameWinning)
+                                .responsibleGaming(notice)
                                 .build();
+        }
+
+        @Override
+        public RiskNotice getResponsibleGamingNotice(String transactionId, String authorizationHeader) {
+                String userId = requireUserId(authorizationHeader);
+                transactionRepository.findByIdAndUserId(transactionId, userId)
+                                .filter(item -> Boolean.TRUE.equals(item.getResponsibleGamingWarning()))
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                "Responsible-gaming notice not found"));
+                return riskEngine.generateCopy();
         }
 
         private String requireUserId(String authorizationHeader) {

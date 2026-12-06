@@ -14,7 +14,7 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 app:
-  jwtSecret: irsv7QC+nt2rlOrxD743jYNJrfjc5e+hvODWCwWntCg=
+  jwtSecret: ${JWT_SECRET}
   jwtExpirationInMs: 86400000
 
 springdoc:
