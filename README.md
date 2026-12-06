@@ -140,9 +140,10 @@ SSH, image-pull, or Compose output in the GitHub Actions run before retrying.
 
 Changes under `frontend/` trigger
 `.github/workflows/expo-build.yml` after they are pushed to `main`. The
-workflow runs an EAS `preview` build for both Android and iOS. It creates an
-Android APK and an iOS internal-distribution build; it does not submit either
-build to Google Play or the Apple App Store.
+workflow currently runs an EAS `preview` build for Android and creates an APK.
+It does not submit the build to Google Play. iOS internal distribution will be
+configured and enabled separately after Apple credentials and devices are
+registered.
 
 Create an Expo access token and add it as the repository secret
 `EXPO_TOKEN` under **Settings -> Secrets and variables -> Actions**. The EAS

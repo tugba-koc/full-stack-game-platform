@@ -1,4 +1,4 @@
-name: Build Expo mobile apps
+name: Build Android Expo app
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    name: Build Android and iOS preview apps
+    name: Build Android preview APK
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -31,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Android and iOS apps with EAS
-        run: npx eas-cli@latest build --platform all --profile preview --non-interactive
+      - name: Build Android APK with EAS
+        run: npx eas-cli@latest build --platform android --profile preview --non-interactive
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
