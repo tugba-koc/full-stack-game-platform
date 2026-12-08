@@ -74,11 +74,11 @@ const RegisterScreen = () => {
           }}
           secureTextEntry={false}
           errorMessage={errorMail}
-          onBlurText={() =>
+          onBlurText={(value) =>
             setErrorMail(
-              email === ''
+              value === ''
                 ? 'Email is required'
-                : isValidEmail(email)
+                : isValidEmail(value)
                   ? ''
                   : 'Invalid email format',
             )
@@ -99,11 +99,11 @@ const RegisterScreen = () => {
           onChangeText={setFirstName}
           secureTextEntry={false}
           errorMessage={errorFirstName}
-          onBlurText={() =>
+          onBlurText={(value) =>
             setErrorFirstName(
-              firstName === ''
+              value === ''
                 ? 'First name is required'
-                : isValidUsername(firstName)
+                : isValidUsername(value)
                   ? ''
                   : 'Invalid first name format',
             )
@@ -125,11 +125,11 @@ const RegisterScreen = () => {
           onChangeText={setLastName}
           secureTextEntry={false}
           errorMessage={errorLastName}
-          onBlurText={() =>
+          onBlurText={(value) =>
             setErrorLastName(
-              lastName === ''
+              value === ''
                 ? 'Last name is required'
-                : isValidUsername(lastName)
+                : isValidUsername(value)
                   ? ''
                   : 'Invalid last name format',
             )
@@ -151,11 +151,11 @@ const RegisterScreen = () => {
           onChangeText={setPassword}
           secureTextEntry={true}
           errorMessage={errorPassword}
-          onBlurText={() =>
+          onBlurText={(value) =>
             setErrorPassword(
-              password === ''
+              value === ''
                 ? 'Password is required'
-                : isValidPassword(password)
+                : isValidPassword(value)
                   ? ''
                   : 'Invalid password format',
             )
@@ -164,7 +164,8 @@ const RegisterScreen = () => {
         {!isValidPassword(password) && password && (
           <Text className='text-sm text-slate-500'>
             Password must be at least 8 characters long and contain at least one
-            letter and one number.
+            letter and one number. Only letters, numbers, periods, and commas
+            are allowed.
           </Text>
         )}
       </View>

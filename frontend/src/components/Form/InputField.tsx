@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Text,
+  TextInput,
+  TextInputEndEditingEventData,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import type { NativeSyntheticEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 type InputFieldProps = {
@@ -9,7 +16,7 @@ type InputFieldProps = {
   onChangeText?: (text: string) => void;
   secureTextEntry?: boolean;
   errorMessage?: string;
-  onBlurText?: () => void;
+  onBlurText?: (text: string) => void;
   label?: string;
 };
 
@@ -47,7 +54,9 @@ const InputField = ({
           value={value}
           onChangeText={onChangeText}
           secureTextEntry={secureTextEntry && hidePassword}
-          onBlur={onBlurText}
+          onEndEditing={(
+            event: NativeSyntheticEvent<TextInputEndEditingEventData>,
+          ) => onBlurText?.(event.nativeEvent.text)}
         />
         {secureTextEntry && (
           <TouchableOpacity onPress={() => setHidePassword(!hidePassword)}>

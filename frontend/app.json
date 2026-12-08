@@ -4,12 +4,12 @@
     "slug": "gaming-platform",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/splash-image.jpg",
+    "icon": "./assets/images/app-icon.png",
     "scheme": "gamingplatform",
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.tugbakoc.gamingplatform",
-      "icon": "./assets/images/splash-image.jpg",
+      "icon": "./assets/images/app-icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -18,7 +18,7 @@
       "package": "com.tugbakoc.gamingplatform",
       "adaptiveIcon": {
         "backgroundColor": "#3B2667",
-        "foregroundImage": "./assets/images/splash-image.jpg"
+        "foregroundImage": "./assets/images/app-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
