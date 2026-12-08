@@ -16,6 +16,7 @@
     },
     "android": {
       "package": "com.tugbakoc.gamingplatform",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#3B2667",
         "foregroundImage": "./assets/images/app-icon.png"
