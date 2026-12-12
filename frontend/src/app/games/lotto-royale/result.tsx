@@ -1,5 +1,6 @@
 import PrimaryButton from '@/components/Buttons/PrimaryButton';
 import SecondaryButton from '@/components/Buttons/SecondaryButton';
+import WarningText from '@/components/atoms/WarningText';
 import { parseResponsibleGamingNotice, PopupCopy } from '@/helper/responsibleGaming';
 import useCheckGameBalance from '@/hooks/useCheckGameBalance';
 import { getResponsibleGamingNotice } from '@/services/postTransaction';
@@ -65,7 +66,7 @@ const GameResult = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View className='flex-1'>
       <Modal
         transparent
         statusBarTranslucent
@@ -78,7 +79,9 @@ const GameResult = () => {
             <Text style={styles.noticeTitle} accessibilityRole='header'>
               {notice?.title}
             </Text>
-            <Text style={styles.noticeBody}>{notice?.body}</Text>
+            <WarningText className='text-center text-[#52635e]'>
+              {notice?.body}
+            </WarningText>
             <Pressable
               accessibilityRole='button'
               onPress={dismissNotice}

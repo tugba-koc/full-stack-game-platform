@@ -6,7 +6,6 @@ import Logo from './Logo';
 import PrimaryButton from '../Buttons/PrimaryButton';
 import { UI_PAGES } from '../screens/constants';
 import SecondaryButton from '../Buttons/SecondaryButton';
-import useGetUser from '@/hooks/useGetUser';
 import useGetBalance from '@/hooks/useGetBalance';
 import { clearSession } from '@/helper';
 const EntranceDescription = () => {
@@ -62,7 +61,7 @@ const EntranceDescription = () => {
         )}
       </View>
       <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
-        Let's try Lotto Royale!
+        Let&apos;s try Lotto Royale!
       </Text>
       <Text className='mt-3 max-w-[320px] text-base leading-6 text-[#5b5149]'>
         Experience the thrill of the game and win big!

@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleProp, Text, TouchableOpacity, ViewStyle } from 'react-native';
-import { cn } from '../../helper/cn';
+import { StyleProp, ViewStyle } from 'react-native';
+import UiButton from '@/components/atoms/UiButton';
 
 type SecondaryButtonProps = {
   title: string;
@@ -18,25 +18,14 @@ const SecondaryButton = ({
   className,
 }: SecondaryButtonProps) => {
   return (
-    <TouchableOpacity
-      style={style}
-      className={cn(
-        'py-2 px-4 rounded-full items-center justify-center border',
-        disabled ? 'bg-gray-100 border-gray-300' : 'bg-white border-red-500',
-        className,
-      )}
+    <UiButton
+      title={title}
+      variant='secondary'
       onPress={onPress}
       disabled={disabled}
-    >
-      <Text
-        className={cn(
-          'text-base text-center font-semibold',
-          disabled ? 'text-gray-400' : 'text-red-500',
-        )}
-      >
-        {title}
-      </Text>
-    </TouchableOpacity>
+      className={className}
+      style={style}
+    />
   );
 };
 

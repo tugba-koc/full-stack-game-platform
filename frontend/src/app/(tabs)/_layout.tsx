@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, usePathname } from 'expo-router';
 import { BOTTOM_TABS } from '@/constants/bottomTabs';
 import * as SecureStore from 'expo-secure-store';

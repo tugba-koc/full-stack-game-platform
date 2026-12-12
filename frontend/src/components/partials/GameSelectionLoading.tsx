@@ -22,6 +22,17 @@ const GameSelectionLoading = ({
 }: GameSelectionLoadingProps) => {
   const { height: screenHeight } = useWindowDimensions();
   const ballColor = ballColors[number % ballColors.length];
+  const dynamicStyles = StyleSheet.create({
+    ballButton: {
+      backgroundColor: ballColor,
+    },
+    halo: {
+      borderColor: ballColor,
+    },
+    optionFrame: {
+      borderColor: ballColor,
+    },
+  });
   const entrance = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -54,13 +65,13 @@ const GameSelectionLoading = ({
       ]}
     >
       <View style={styles.celebration}>
-        <View style={[styles.halo, { borderColor: ballColor }]} />
-        <View style={[styles.optionFrame, { borderColor: ballColor }]}>
+        <View style={[styles.halo, dynamicStyles.halo]} />
+        <View style={[styles.optionFrame, dynamicStyles.optionFrame]}>
           <View style={styles.ballShadow}>
             <PrimaryButton
               className='h-36 w-36'
               title={String(number)}
-              style={{ backgroundColor: ballColor }}
+              style={dynamicStyles.ballButton}
             />
           </View>
         </View>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import InputField from '../Form/InputField';
 import { Text, TouchableOpacity, View } from 'react-native';
+import ErrorText from '@/components/atoms/ErrorText';
 import PrimaryButton from '../Buttons/PrimaryButton';
 import {
   isValidEmail,
@@ -9,7 +10,7 @@ import {
   setItemToSecureStore,
 } from '@/helper';
 import register from '@/services/register';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import login from '@/services/login';
 
@@ -41,7 +42,7 @@ const RegisterScreen = () => {
             await setItemToSecureStore('userId', userId);
           }
         }
-        router.navigate(UI_PAGES.WELCOME);
+        router.navigate(UI_PAGES.WELCOME as Href);
       } catch (error) {
         console.error('Error logging in user after registration:', error);
         setErrorRegister(
@@ -55,7 +56,7 @@ const RegisterScreen = () => {
   };
 
   const redirectToLogin = () => {
-    router.navigate(UI_PAGES.LOGIN);
+    router.navigate(UI_PAGES.LOGIN as Href);
   };
 
   return (
@@ -170,7 +171,7 @@ const RegisterScreen = () => {
         )}
       </View>
       {errorRegister !== '' && (
-        <Text className='text-sm text-red-500'>{errorRegister}</Text>
+        <ErrorText>{errorRegister}</ErrorText>
       )}
       <PrimaryButton
         disabled={

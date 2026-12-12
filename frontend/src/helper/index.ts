@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Href, router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 
 const isValidEmail = (email: string) => {
@@ -29,7 +29,7 @@ const clearSession = async () => {
     await SecureStore.deleteItemAsync('token');
     await SecureStore.deleteItemAsync('userId');
     await SecureStore.deleteItemAsync('firstName');
-    router.replace('/auth/login');
+    router.replace('/auth/login' as Href);
   } catch (error) {
     console.error('Error logging out:', error);
   }

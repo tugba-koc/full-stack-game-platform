@@ -1,7 +1,6 @@
-import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Link, useRouter } from 'expo-router';
-import { useState, useEffect } from 'react';
+import { Text, View } from 'react-native';
+import { Href, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { UI_PAGES } from '../screens/constants';
 import PrimaryButton from '../Buttons/PrimaryButton';
@@ -12,8 +11,8 @@ const EntryModule = () => {
 
   const router = useRouter();
 
-  const navigateToLogin = () => router.navigate(UI_PAGES.LOGIN);
-  const navigateToRegister = () => router.navigate(UI_PAGES.REGISTER);
+  const navigateToLogin = () => router.navigate(UI_PAGES.LOGIN as Href);
+  const navigateToRegister = () => router.navigate(UI_PAGES.REGISTER as Href);
 
   useEffect(() => {
     const loadSession = async () => {

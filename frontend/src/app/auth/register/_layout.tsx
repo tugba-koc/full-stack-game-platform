@@ -1,9 +1,8 @@
 import RegisterScreen from '@/components/screens/RegisterScreen';
 import React from 'react';
 import { View } from 'react-native';
-import { Brand } from '@/components/partials';
+import { AnimatedBackground, Brand } from '@/components/partials';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AnimatedBackground } from '@/components/partials';
 
 const RegisterLayout = () => {
   return (

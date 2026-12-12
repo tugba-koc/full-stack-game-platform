@@ -1,7 +1,6 @@
 import { heroSlides } from '@/components/constants';
-import { AnimatedBackground, Brand, HeroSlide } from '@/components/partials';
-import { Link } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { AnimatedBackground, HeroSlide } from '@/components/partials';
+import { Text, View } from 'react-native';
 
 export default function GameTab() {
   return (

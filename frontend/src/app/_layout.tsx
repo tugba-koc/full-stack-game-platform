@@ -4,7 +4,7 @@ import '../global.css';
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView className='flex-1'>
       <Stack initialRouteName='(tabs)'>
         <Stack.Screen
           name='(tabs)'

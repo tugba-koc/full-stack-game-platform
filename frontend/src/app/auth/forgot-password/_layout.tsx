@@ -1,9 +1,7 @@
 import { AnimatedBackground, Brand } from '@/components/partials';
 import ForgotPasswordScreen from '@/components/screens/ForgotPasswordScreen';
-import LoginScreen from '@/components/screens/LoginScreen';
-import { Link } from 'expo-router';
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ForgotPasswordLayout = () => {

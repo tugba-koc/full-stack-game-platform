@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { quickPicks } from '../constants';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { homeCopy, quickPicks } from '../constants';
 
 export default function TableCategorization({ data }: { data: typeof quickPicks }) {
   return (
     <View className='mt-8 px-6'>
       <View className='flex-row items-center justify-between'>
-        <Text className='text-2xl font-black text-[#1f1b17]'>Quick picks</Text>
+        <Text className='text-2xl font-black text-[#1f1b17]'>
+          {homeCopy.quickPicksHeading}
+        </Text>
       </View>
 
       <View className='mt-4 flex-row flex-wrap justify-between gap-y-4'>
@@ -29,7 +31,7 @@ export default function TableCategorization({ data }: { data: typeof quickPicks 
               {item.label}
             </Text>
             <Text className='mt-1 text-sm leading-5 text-[#6c6259]'>
-              Curated matches and events tailored for this genre.
+              {item.description}
             </Text>
           </TouchableOpacity>
         ))}

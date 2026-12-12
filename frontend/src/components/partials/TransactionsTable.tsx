@@ -9,7 +9,7 @@ export default function TransactionsTable({
 }) {
   return (
     <FlatList
-      className='mt-8'
+      className='mt-8 flex-1'
       contentContainerClassName='px-6 pb-10'
       data={transactions}
       keyExtractor={(item) => item.id}
@@ -70,7 +70,6 @@ export default function TransactionsTable({
       ListFooterComponent={<View className='h-4' />}
       showsVerticalScrollIndicator={false}
       stickyHeaderIndices={[0]}
-      style={{ flex: 1 }}
       contentContainerStyle={{ flexGrow: 1 }}
       ListHeaderComponentStyle={{ backgroundColor: '#f6efe5' }}
       ItemSeparatorComponent={() => <View className='h-px bg-[#f1ece3]' />}

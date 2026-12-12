@@ -1,4 +1,4 @@
-import { Href, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +15,7 @@ const ErrorScreen = React.memo(function ErrorScreen() {
       <View style={styles.content}>
         <Text style={styles.title}>A problem occurred</Text>
         <Text style={styles.message}>
-          We couldn't complete your request, so this game wasn't recorded.
+          We couldn&apos;t complete your request, so this game wasn&apos;t recorded.
           Please try again later.
         </Text>
       </View>

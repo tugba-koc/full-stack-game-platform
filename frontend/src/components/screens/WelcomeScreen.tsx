@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import PrimaryButton from '../Buttons/PrimaryButton';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 
 import * as SecureStore from 'expo-secure-store';
@@ -29,7 +29,7 @@ const WelcomeScreen = () => {
       <PrimaryButton
         disabled={false}
         title='Go to Home Screen'
-        onPress={() => router.navigate(UI_PAGES.HOME)}
+        onPress={() => router.navigate(UI_PAGES.HOME as Href)}
       />
     </View>
   );

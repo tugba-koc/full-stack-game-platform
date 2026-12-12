@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { createChartPlotStyle } from './chart.styles';
 
 export default function BalanceHistoryChart({
   transactions,
@@ -60,7 +61,7 @@ export default function BalanceHistoryChart({
           horizontal
           showsHorizontalScrollIndicator={false}
         >
-          <View style={{ width: chartWidth, height: 224 }}>
+          <View style={createChartPlotStyle(chartWidth)}>
             <CartesianChart
               data={balanceData}
               xKey='play'

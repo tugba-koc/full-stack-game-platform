@@ -9,6 +9,7 @@ const ENPOINTS = {
   RECEIVED_COMMUNITY_INVITATIONS: '/api/community/received-invitations',
   TRANSACTION: '/api/v1/transaction',
   BALANCE: '/api/v1/balance',
+  LOGOUT: '/api/auth/user/logout',
 };
 
 export default ENPOINTS;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import InputField from '../Form/InputField';
 import { Text, TouchableOpacity, View } from 'react-native';
 import PrimaryButton from '../Buttons/PrimaryButton';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import login from '@/services/login';
 import { setItemToSecureStore } from '@/helper';
@@ -16,11 +16,11 @@ const LoginScreen = () => {
   const router = useRouter();
 
   const redirectToSignup = () => {
-    router.navigate(UI_PAGES.REGISTER);
+    router.navigate(UI_PAGES.REGISTER as Href);
   };
 
   const redirectToForgotPassword = () => {
-    router.navigate(UI_PAGES.FORGOT_PASSWORD);
+    router.navigate(UI_PAGES.FORGOT_PASSWORD as Href);
   };
 
   const callLoginApi = async () => {
@@ -30,7 +30,7 @@ const LoginScreen = () => {
       if (token) {
         await setItemToSecureStore('token', token);
       }
-      router.navigate(UI_PAGES.HOME);
+      router.navigate(UI_PAGES.HOME as Href);
     } catch (error) {
       console.error('Error logging in:', error);
       setErrorLogin(
@@ -76,7 +76,7 @@ const LoginScreen = () => {
         />
         <TouchableOpacity onPress={redirectToSignup}>
           <Text className='text-base font-semibold text-rose-600 text-center'>
-            Don't have an account? Sign up
+            Don&apos;t have an account? Sign up
           </Text>
         </TouchableOpacity>
       </View>

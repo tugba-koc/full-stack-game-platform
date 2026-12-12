@@ -1,23 +1,26 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { spotlightCards } from '@/components/constants';
+import { View } from 'react-native';
+import { homeCopy, spotlightCards } from '@/components/constants';
+import AppText from '@/components/atoms/AppText';
 
 const SpotlightCards = ({ data }: { data: typeof spotlightCards }) => {
   return (
     <View className='mt-8 px-6'>
-      <Text className='text-2xl font-black text-[#1f1b17]'>Spotlight</Text>
+      <AppText variant='heading'>
+        {homeCopy.spotlightHeading}
+      </AppText>
 
-      {data.map(({id, eyebrow, title, description}: typeof spotlightCards[number]) => (
+      {data.map(({ id, eyebrow, title, description }: typeof spotlightCards[number]) => (
         <View key={id} className='mt-4 rounded-[24px] bg-white p-5'>
-          <Text className='text-xs font-bold uppercase tracking-[2px] text-[#9a5b38]'>
+          <AppText variant='eyebrow'>
             {eyebrow}
-          </Text>
-          <Text className='mt-2 text-xl font-black text-[#1f1b17]'>
+          </AppText>
+          <AppText className='mt-2' variant='title'>
             {title}
-          </Text>
-          <Text className='mt-2 text-sm leading-6 text-[#5b5149]'>
+          </AppText>
+          <AppText className='mt-2' variant='body'>
             {description}
-          </Text>
+          </AppText>
         </View>
       ))}
     </View>

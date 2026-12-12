@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'expo-router';
-import { Image, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { homeCopy } from '@/components/constants';
 import Logo from './Logo';
 
 const Brand = ({ color }: { color?: string }) => {
@@ -10,18 +11,9 @@ const Brand = ({ color }: { color?: string }) => {
         <Logo />
         <Text
           className={`text-3xl font-black text-center ${color ?? 'text-red-600'}`}
-          style={{
-            textShadowColor: 'white',
-            textShadowOffset: { width: 20, height: 0 },
-            textShadowRadius: 30,
-            shadowColor: 'white',
-            shadowOpacity: 1,
-            shadowRadius: 30,
-            shadowOffset: { width: 20, height: 20 },
-            letterSpacing: 0.1,
-          }}
+          style={styles.name}
         >
-          Gaming Platform
+          {homeCopy.brand}
         </Text>
       </View>
     </Link>
@@ -29,3 +21,16 @@ const Brand = ({ color }: { color?: string }) => {
 };
 
 export default Brand;
+
+const styles = StyleSheet.create({
+  name: {
+    letterSpacing: 0.1,
+    shadowColor: 'white',
+    shadowOffset: { width: 20, height: 20 },
+    shadowOpacity: 1,
+    shadowRadius: 30,
+    textShadowColor: 'white',
+    textShadowOffset: { width: 20, height: 0 },
+    textShadowRadius: 30,
+  },
+});

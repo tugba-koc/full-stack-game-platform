@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import InputField from '../Form/InputField';
 import { Text, TouchableOpacity, View } from 'react-native';
 import PrimaryButton from '../Buttons/PrimaryButton';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import forgotPassword from '@/services/forgotPassword';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 const ForgotPasswordScreen = () => {
   const [email, setEmail] = useState('');
@@ -19,7 +19,7 @@ const ForgotPasswordScreen = () => {
   const router = useRouter();
 
   const redirectToLogin = () => {
-    router.navigate(UI_PAGES.LOGIN);
+    router.navigate(UI_PAGES.LOGIN as Href);
   };
 
   const callForgetPasswordApi = async () => {

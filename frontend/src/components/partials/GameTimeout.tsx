@@ -9,7 +9,7 @@ type GameTimeoutProps = {
 
 const GameTimeout = ({ onRetry }: GameTimeoutProps) => {
   return (
-    <View style={{ flex: 1, backgroundColor: '#08090b' }}>
+    <View className='flex-1 bg-[#08090b]'>
       <SafeAreaView style={styles.screen}>
         <Text style={styles.eyebrow}>ROUND OVER</Text>
         <Text style={styles.title}>Time&apos;s up</Text>

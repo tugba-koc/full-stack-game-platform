@@ -1,5 +1,5 @@
 import { TransactionOrder } from '@/services/getTransactions';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 

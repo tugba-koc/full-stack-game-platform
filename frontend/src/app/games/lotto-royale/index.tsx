@@ -82,7 +82,7 @@ const Games = () => {
 
   if (selectedIndex !== null) {
     return (
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView className='flex-1'>
         <GameSelectionLoading
           number={options[selectedIndex]}
           isLoading={isLoading}
@@ -92,7 +92,7 @@ const Games = () => {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView className='flex-1'>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}

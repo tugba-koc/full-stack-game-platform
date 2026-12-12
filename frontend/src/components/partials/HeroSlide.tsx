@@ -7,20 +7,23 @@ import {
   NativeSyntheticEvent,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { homeCopy } from '@/components/constants';
+import { heroStyles } from './home.styles';
 
 export default function HeroSlide({
   heroSlides,
 }: {
-  heroSlides: Array<{
+  heroSlides: {
     id: string;
     image: string;
     title: string;
     subtitle: string;
-  }>;
+  }[];
 }) {
   const { width } = useWindowDimensions();
   const router = useRouter();
@@ -29,6 +32,13 @@ export default function HeroSlide({
   const { isCheckingBalance, checkGameBalance } = useCheckGameBalance();
 
   const sliderCardWidth = Math.min(width - 48, 360);
+  const cardStyles = StyleSheet.create({
+    card: {
+      height: 420,
+      marginRight: 16,
+      width: sliderCardWidth,
+    },
+  });
 
   const handleSliderMomentumEnd = (
     event: NativeSyntheticEvent<NativeScrollEvent>,
@@ -52,7 +62,7 @@ export default function HeroSlide({
         showsHorizontalScrollIndicator={false}
         snapToAlignment='start'
         snapToInterval={sliderCardWidth + 16}
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24 }}
+        contentContainerStyle={heroStyles.scrollContent}
       >
         {heroSlides.map(({ id, image, title, subtitle }) => (
           <Pressable
@@ -64,13 +74,13 @@ export default function HeroSlide({
           >
             <ImageBackground
               source={{ uri: image }}
-              imageStyle={{ borderRadius: 28 }}
-              style={{ width: sliderCardWidth, height: 420, marginRight: 16 }}
+              imageStyle={heroStyles.cardImage}
+              style={cardStyles.card}
             >
               <View className='flex-1 justify-between rounded-[28px] bg-black/25 p-6'>
                 <View className='self-start rounded-full bg-white/85 px-4 py-2'>
                   <Text className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
-                    Highly Recommended
+                    {homeCopy.heroRecommendation}
                   </Text>
                 </View>
 

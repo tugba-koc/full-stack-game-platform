@@ -3,6 +3,7 @@ import { matchFont } from '@shopify/react-native-skia';
 import React from 'react';
 import { CartesianChart, Scatter } from 'victory-native';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { createChartPlotStyle } from './chart.styles';
 
 export default function TransactionsChart({
   transactions,
@@ -69,7 +70,7 @@ export default function TransactionsChart({
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        <View style={{ width: chartWidth, height: 224 }}>
+        <View style={createChartPlotStyle(chartWidth)}>
           <CartesianChart
             data={chartData}
             xKey='play'
