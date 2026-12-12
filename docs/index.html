@@ -4,13 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gaming Platform APIs</title>
-    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
   </head>
   <body>
     <div id="swagger-ui"></div>
-    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
     <script>
-      window.onload = () => {
+      window.addEventListener('load', () => {
+        if (typeof SwaggerUIBundle !== 'function') {
+          document.getElementById('swagger-ui').textContent =
+            'Swagger UI could not be loaded. Check the browser network connection.';
+          return;
+        }
+
         window.ui = SwaggerUIBundle({
           urls: [
             { name: 'User Service', url: '/user-service/v3/api-docs' },
@@ -29,7 +35,7 @@
           ],
           layout: 'StandaloneLayout',
         });
-      };
+      });
     </script>
   </body>
 </html>
