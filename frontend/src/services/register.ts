@@ -13,11 +13,9 @@ const register = async ({
   firstName: string;
   lastName: string;
 }) => {
-  const requestId = uuidv4();
-
-   const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.REGISTER;
-
   try {
+    const requestId = uuidv4();
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL + ENPOINTS.REGISTER;
     const response = await axios.post(apiUrl, {
       email,
       password,
@@ -27,7 +25,7 @@ const register = async ({
     });
     return response.data;
   } catch (error) {
-    console.error(`Error registering user at ${apiUrl}:`, error);
+    console.error('Error registering user:', error);
     throw error;
   }
 };
