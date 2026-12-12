@@ -11,6 +11,8 @@ target, not a web application.
 When changing frontend code:
 
 - Keep user-facing copy and display formatting out of route components.
+- Keep user-facing copy in the fixed-English i18n resources under
+  `frontend/src/i18n`; do not add device-locale detection unless requested.
 - Prefer existing shared components, tokens, hooks, and formatters over local
   replacements.
 - Prefer atomic components with typed variants over caller-owned styling.

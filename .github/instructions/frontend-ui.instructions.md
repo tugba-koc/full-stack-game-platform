@@ -17,6 +17,10 @@ weaken the native app experience.
 - Do not render raw literal copy directly in JSX. Store labels, headings,
   button text, accessibility labels, validation messages, and empty states in
   typed content/constants modules.
+- User-facing copy belongs in the i18n resources under `frontend/src/i18n`.
+  The current app intentionally uses the fixed `en` locale; do not query the
+  device locale or add locale switching until the product explicitly requires
+  it.
 - Do not render unexplained raw numeric literals in JSX or style declarations.
   Use named design tokens, constants, or formatter functions.
 - API values are not raw literals, but they must be transformed at the

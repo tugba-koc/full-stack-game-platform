@@ -21,6 +21,8 @@ web-first UI skill.
 4. Move copy and formatting to typed content/utility modules. Give visual
    ownership to the atomic component and expose meaningful differences through
    typed variants; do not mechanically move styles to external files.
+   User-facing copy should use the fixed-English i18n resources under
+   `frontend/src/i18n`; do not add device-locale detection by default.
 5. Preserve loading, empty, error, accessibility, and responsive behavior.
 6. Validate with `npm run lint` from `frontend`; run the available TypeScript
    check when contracts or public component props changed.

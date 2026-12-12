@@ -12,8 +12,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { homeCopy } from '@/components/constants';
 import { heroStyles } from './home.styles';
+import { useTranslation } from 'react-i18next';
 
 export default function HeroSlide({
   heroSlides,
@@ -21,12 +21,13 @@ export default function HeroSlide({
   heroSlides: {
     id: string;
     image: string;
-    title: string;
-    subtitle: string;
+    titleKey: string;
+    subtitleKey: string;
   }[];
 }) {
   const { width } = useWindowDimensions();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [activeSlide, setActiveSlide] = useState(0);
   const { isCheckingBalance, checkGameBalance } = useCheckGameBalance();
@@ -64,11 +65,13 @@ export default function HeroSlide({
         snapToInterval={sliderCardWidth + 16}
         contentContainerStyle={heroStyles.scrollContent}
       >
-        {heroSlides.map(({ id, image, title, subtitle }) => (
+        {heroSlides.map(({ id, image, titleKey, subtitleKey }) => (
           <Pressable
             key={id}
             accessibilityRole='button'
-            accessibilityLabel={`Play ${title}`}
+            accessibilityLabel={t('home.entry.play', {
+              title: t(titleKey),
+            })}
             disabled={isCheckingBalance}
             onPress={() => void handleGamePress()}
           >
@@ -80,16 +83,16 @@ export default function HeroSlide({
               <View className='flex-1 justify-between rounded-[28px] bg-black/25 p-6'>
                 <View className='self-start rounded-full bg-white/85 px-4 py-2'>
                   <Text className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
-                    {homeCopy.heroRecommendation}
+                    {t('home.heroRecommendation')}
                   </Text>
                 </View>
 
                 <View>
                   <Text className='text-3xl font-black leading-9 text-white'>
-                    {title}
+                    {t(titleKey)}
                   </Text>
                   <Text className='mt-3 text-base leading-6 text-white/90'>
-                    {subtitle}
+                    {t(subtitleKey)}
                   </Text>
                 </View>
               </View>

@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { UI_PAGES } from '../screens/constants';
 import PrimaryButton from '../Buttons/PrimaryButton';
+import { useTranslation } from 'react-i18next';
 
 const EntryModule = () => {
   const [token, setToken] = useState('');
   const [firstName, setFirstName] = useState('Player');
 
   const router = useRouter();
+  const { t } = useTranslation();
 
   const navigateToLogin = () => router.navigate(UI_PAGES.LOGIN as Href);
   const navigateToRegister = () => router.navigate(UI_PAGES.REGISTER as Href);
@@ -33,12 +35,14 @@ const EntryModule = () => {
     <View className='mt-8 px-6'>
       <View className='rounded-[28px] bg-[#1f1b17] p-6'>
         <Text className='text-sm font-semibold uppercase tracking-[2px] text-[#f6c59f]'>
-          {token ? `Welcome back, ${firstName}` : 'Start fast'}
+          {token
+            ? t('home.entry.welcomeBack', { name: firstName })
+            : t('home.entry.startFast')}
         </Text>
         <Text className='mt-3 text-2xl font-black leading-8 text-white'>
           {token
-            ? 'Your rewards and next matches are ready.'
-            : 'Create your profile and jump into the platform in minutes.'}
+            ? t('home.entry.rewardsReady')
+            : t('home.entry.createProfile')}
         </Text>
 
         <View className='mt-5 flex-row gap-3'>
@@ -46,13 +50,13 @@ const EntryModule = () => {
             <>
               <PrimaryButton
                 className='rounded-full bg-[#d94fff]'
-                title='Login'
+                title={t('home.entry.login')}
                 onPress={navigateToLogin}
               />
 
               <PrimaryButton
                 className='rounded-full border border-white/25 bg-transparent'
-                title='Register'
+                title={t('home.entry.register')}
                 onPress={navigateToRegister}
               />
             </>

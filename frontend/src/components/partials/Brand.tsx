@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { homeCopy } from '@/components/constants';
+import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 
 const Brand = ({ color }: { color?: string }) => {
+  const { t } = useTranslation();
+
   return (
     <Link href='/'>
       <View className='items-center flex-row gap-2'>
@@ -13,7 +15,7 @@ const Brand = ({ color }: { color?: string }) => {
           className={`text-3xl font-black text-center ${color ?? 'text-red-600'}`}
           style={styles.name}
         >
-          {homeCopy.brand}
+          {t('home.brand')}
         </Text>
       </View>
     </Link>

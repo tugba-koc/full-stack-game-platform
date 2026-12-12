@@ -1,0 +1,68 @@
+{
+  "home": {
+    "brand": "Gaming Platform",
+    "heroRecommendation": "Highly Recommended",
+    "play": "Play {{title}}",
+    "spotlightHeading": "Spotlight",
+    "quickPicksHeading": "Quick picks",
+    "hero": {
+      "lottoRoyale": {
+        "title": "Lotto Royale",
+        "subtitle": "3-ball frenzy - instant cash prizes"
+      },
+      "luckySevenRush": {
+        "title": "Lucky 7 Rush",
+        "subtitle": "Daily numbers - bonus rounds - high-value payouts"
+      },
+      "fortuneDraw": {
+        "title": "Fortune Draw",
+        "subtitle": "Quick picks - prize pool - leaderboard jackpots"
+      }
+    },
+    "quickPicks": {
+      "action": {
+        "label": "Action",
+        "description": "Curated matches and events tailored for action fans."
+      },
+      "racing": {
+        "label": "Racing",
+        "description": "Curated matches and events tailored for racing fans."
+      },
+      "strategy": {
+        "label": "Strategy",
+        "description": "Curated matches and events tailored for strategy fans."
+      },
+      "coOp": {
+        "label": "Co-op",
+        "description": "Curated matches and events tailored for co-op fans."
+      }
+    },
+    "spotlight": {
+      "battlePass": {
+        "eyebrow": "Season event",
+        "title": "Battle Pass 07",
+        "description": "Finish missions and unlock 42 cosmetic rewards before the season ends."
+      },
+      "creatorShowdown": {
+        "eyebrow": "Live now",
+        "title": "Creator Showdown",
+        "description": "Watch top streamers face off and grab bonus loot from the live event page."
+      }
+    },
+    "entry": {
+      "welcomeBack": "Welcome back, {{name}}",
+      "startFast": "Start fast",
+      "rewardsReady": "Your rewards and next matches are ready.",
+      "createProfile": "Create your profile and jump into the platform in minutes.",
+      "login": "Login",
+      "register": "Register",
+      "logout": "LOGOUT"
+    },
+    "entrance": {
+      "balance": "Balance: {{value}}",
+      "login": "LOGIN",
+      "title": "Let's try Lotto Royale!",
+      "description": "Experience the thrill of the game and win big!"
+    }
+  }
+}

@@ -1,14 +1,17 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { homeCopy, quickPicks } from '../constants';
+import { quickPicks } from '../constants';
+import { useTranslation } from 'react-i18next';
 
 export default function TableCategorization({ data }: { data: typeof quickPicks }) {
+  const { t } = useTranslation();
+
   return (
     <View className='mt-8 px-6'>
       <View className='flex-row items-center justify-between'>
         <Text className='text-2xl font-black text-[#1f1b17]'>
-          {homeCopy.quickPicksHeading}
+          {t('home.quickPicksHeading')}
         </Text>
       </View>
 
@@ -28,10 +31,10 @@ export default function TableCategorization({ data }: { data: typeof quickPicks 
               />
             </View>
             <Text className='mt-4 text-lg font-bold text-[#1f1b17]'>
-              {item.label}
+              {t(item.labelKey)}
             </Text>
             <Text className='mt-1 text-sm leading-5 text-[#6c6259]'>
-              {item.description}
+              {t(item.descriptionKey)}
             </Text>
           </TouchableOpacity>
         ))}

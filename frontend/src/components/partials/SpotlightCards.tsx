@@ -1,28 +1,36 @@
 import React from 'react';
 import { View } from 'react-native';
-import { homeCopy, spotlightCards } from '@/components/constants';
+import { spotlightCards } from '@/components/constants';
 import AppText from '@/components/atoms/AppText';
+import { useTranslation } from 'react-i18next';
 
 const SpotlightCards = ({ data }: { data: typeof spotlightCards }) => {
+  const { t } = useTranslation();
+
   return (
     <View className='mt-8 px-6'>
       <AppText variant='heading'>
-        {homeCopy.spotlightHeading}
+        {t('home.spotlightHeading')}
       </AppText>
 
-      {data.map(({ id, eyebrow, title, description }: typeof spotlightCards[number]) => (
-        <View key={id} className='mt-4 rounded-[24px] bg-white p-5'>
-          <AppText variant='eyebrow'>
-            {eyebrow}
-          </AppText>
-          <AppText className='mt-2' variant='title'>
-            {title}
-          </AppText>
-          <AppText className='mt-2' variant='body'>
-            {description}
-          </AppText>
-        </View>
-      ))}
+      {data.map(
+        ({
+          id,
+          eyebrowKey,
+          titleKey,
+          descriptionKey,
+        }: (typeof spotlightCards)[number]) => (
+          <View key={id} className='mt-4 rounded-[24px] bg-white p-5'>
+            <AppText variant='eyebrow'>{t(eyebrowKey)}</AppText>
+            <AppText className='mt-2' variant='title'>
+              {t(titleKey)}
+            </AppText>
+            <AppText className='mt-2' variant='body'>
+              {t(descriptionKey)}
+            </AppText>
+          </View>
+        ),
+      )}
     </View>
   );
 };

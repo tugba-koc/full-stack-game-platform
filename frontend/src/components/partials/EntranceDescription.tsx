@@ -8,9 +8,11 @@ import { UI_PAGES } from '../screens/constants';
 import SecondaryButton from '../Buttons/SecondaryButton';
 import useGetBalance from '@/hooks/useGetBalance';
 import { clearSession } from '@/helper';
+import { useTranslation } from 'react-i18next';
 const EntranceDescription = () => {
   const [isUserLoggedIn, setIsUserLoggedIn] = useState<boolean | null>(null);
   const router = useRouter();
+  const { t } = useTranslation();
 
   useEffect(() => {
     let isActive = true;
@@ -43,28 +45,28 @@ const EntranceDescription = () => {
           <View className='gap-2 flex flex-row items-end'>
             <View className='px-4 py-2'>
               <Text className='text-lg font-bold text-red-600'>
-                Balance: {showBalance ?? '--'}
+                {t('home.entrance.balance', { value: showBalance ?? '--' })}
               </Text>
             </View>
             <SecondaryButton
-              title='LOGOUT'
+              title={t('home.entry.logout')}
               className='px-3 py-2'
               onPress={clearSession}
             />
           </View>
         ) : (
           <PrimaryButton
-            title='LOGIN'
+            title={t('home.entrance.login')}
             className='px-3 py-2'
             onPress={() => router.navigate(UI_PAGES.LOGIN as Href)}
           />
         )}
       </View>
       <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
-        Let&apos;s try Lotto Royale!
+        {t('home.entrance.title')}
       </Text>
       <Text className='mt-3 max-w-[320px] text-base leading-6 text-[#5b5149]'>
-        Experience the thrill of the game and win big!
+        {t('home.entrance.description')}
       </Text>
     </View>
   );
