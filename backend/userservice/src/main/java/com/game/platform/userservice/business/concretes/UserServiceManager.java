@@ -88,7 +88,7 @@ public class UserServiceManager implements UserService {
         public UserRegisterResponse register(UserRegisterRequest userRegisterRequest) {
                 boolean isEmailExist = userRepository.existsByEmail(userRegisterRequest.getEmail());
                 if (isEmailExist) {
-                        throw new RuntimeException("Email already exists");
+                        throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "Email already exists");
                 }
 
                 User user = User.builder()
@@ -139,12 +139,21 @@ public class UserServiceManager implements UserService {
                                                 .build();
                         } catch (Exception e) {
                                 log.error("Login failed: {}", e.getMessage());
-                                throw new RuntimeException("There is no user with this email");
+                                throw new ResponseStatusException(
+                                                HttpStatus.UNPROCESSABLE_CONTENT,
+                                                "There is no user with this email",
+                                                e);
                         }
 
                 } catch (Exception e) {
                         log.error("Login failed: {}", e.getMessage());
-                        throw new RuntimeException("Invalid credentials");
+                        if (e instanceof ResponseStatusException responseStatusException) {
+                                throw responseStatusException;
+                        }
+                        throw new ResponseStatusException(
+                                        HttpStatus.UNPROCESSABLE_CONTENT,
+                                        "Invalid credentials",
+                                        e);
                 }
         }
 

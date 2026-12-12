@@ -16,6 +16,23 @@ public class GatewayConfig {
         @Bean
         public RouteLocator routeLocator(RouteLocatorBuilder builder) {
                 return builder.routes()
+                                .route("user-service-openapi", r -> r
+                                                .path("/user-service/v3/api-docs")
+                                                .filters(f -> f.stripPrefix(1))
+                                                .uri("lb://user-service"))
+                                .route("transaction-service-openapi", r -> r
+                                                .path("/transaction-service/v3/api-docs")
+                                                .filters(f -> f.stripPrefix(1))
+                                                .uri("lb://transaction-service"))
+                                .route("community-service-openapi", r -> r
+                                                .path("/community-service/v3/api-docs")
+                                                .filters(f -> f.stripPrefix(1))
+                                                .uri("lb://community-service"))
+                                .route("balance-service-openapi", r -> r
+                                                .path("/balance-service/v3/api-docs")
+                                                .filters(f -> f.stripPrefix(1))
+                                                .uri("lb://balance-service"))
+
                                 .route("auth-user-login", r -> r
                                                 .path("/api/auth/user/login")
                                                 .uri("lb://user-service"))
