@@ -15,22 +15,76 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.services.outputs.matrix }}
+      services: ${{ steps.services.outputs.services }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed services
+        id: services
+        shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          services=(
+            configserver
+            eureka
+            gateway
+            userservice
+            balanceservice
+            communityservice
+            transactionservice
+            notificationservice
+          )
+          changed=()
+
+          add_service() {
+            if [[ ! " ${changed[*]} " =~ " $1 " ]]; then
+              changed+=("$1")
+            fi
+          }
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$BEFORE_SHA" == "0000000000000000000000000000000000000000" ]]; then
+            changed=("${services[@]}")
+          else
+            while IFS= read -r path; do
+              case "$path" in
+                backend/configserver/*) add_service configserver ;;
+                backend/eureka/*) add_service eureka ;;
+                backend/gateway/*) add_service gateway ;;
+                backend/userservice/*) add_service userservice ;;
+                backend/balanceservice/*) add_service balanceservice ;;
+                backend/communityservice/*) add_service communityservice ;;
+                backend/transactionservice/*) add_service transactionservice ;;
+                backend/notificationservice/*) add_service notificationservice ;;
+                backend/Dockerfile) changed=("${services[@]}") ;;
+              esac
+            done < <(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")
+          fi
+
+          matrix=$(printf '%s\n' "${changed[@]}" | jq -R -s -c 'split("\n") | map(select(length > 0)) | {service: .}')
+          service_list=$(printf '%s\n' "${changed[@]}" | paste -sd' ' -)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "services=$service_list" >> "$GITHUB_OUTPUT"
+          echo "Changed services: ${service_list:-none}"
+
   build-and-push:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.services != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     strategy:
-      matrix:
-        service:
-          - configserver
-          - eureka
-          - gateway
-          - userservice
-          - balanceservice
-          - communityservice
-          - transactionservice
-          - notificationservice
+      matrix: ${{ fromJSON(needs.detect-changes.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,14 +115,18 @@ jobs:
             ${{ env.REGISTRY }}/${{ github.repository_owner }}/full-stack-game-platform-${{ matrix.service }}:${{ github.sha }}
 
   deploy:
-    name: Deploy to production VM
-    needs: build-and-push
+    name: Deploy changed services to production VM
+    needs:
+      - detect-changes
+      - build-and-push
+    if: always() && needs.detect-changes.result == 'success' && (needs.build-and-push.result == 'success' || needs.build-and-push.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
       DEPLOY_PATH: /home/ubuntu/game-platform
       IMAGE_TAG: 1.${{ github.run_number }}
+      CHANGED_SERVICES: ${{ needs.detect-changes.outputs.services }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -102,16 +160,67 @@ jobs:
             docker/init-databases.sql \
             "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
 
-      - name: Pull and restart production stack
+      - name: Pull and restart changed services
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
-            "cd '$DEPLOY_PATH' && \
-             IMAGE_TAG='$IMAGE_TAG' \
-             docker compose -f compose.prod.yaml pull && \
-             IMAGE_TAG='$IMAGE_TAG' \
-             docker compose -f compose.prod.yaml up -d --remove-orphans && \
-             IMAGE_TAG='$IMAGE_TAG' \
-             docker compose -f compose.prod.yaml ps"
+            "DEPLOY_PATH='$DEPLOY_PATH' IMAGE_TAG='$IMAGE_TAG' CHANGED_SERVICES='$CHANGED_SERVICES' bash -s" <<'REMOTE_SCRIPT'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+
+          tag_file="$DEPLOY_PATH/image-tags.env"
+          if [[ ! -f "$tag_file" ]]; then
+            temp_tag_file="$(mktemp)"
+            service_names=(config-server eureka user-service balance-service community-service transaction-service notification-service gateway)
+            image_names=(CONFIGSERVER EUREKA USERSERVICE BALANCESERVICE COMMUNITYSERVICE TRANSACTIONSERVICE NOTIFICATIONSERVICE GATEWAY)
+            for index in "${!service_names[@]}"; do
+              container_id="$(docker ps -q --filter "label=com.docker.compose.service=${service_names[$index]}" | head -n 1)"
+              if [[ -z "$container_id" ]]; then
+                echo "Cannot initialize image tags: ${service_names[$index]} is not running." >&2
+                exit 1
+              fi
+              image="$(docker inspect -f '{{.Config.Image}}' "$container_id")"
+              printf '%s_IMAGE_TAG=%s\n' "${image_names[$index]}" "${image##*:}" >> "$temp_tag_file"
+            done
+            mv "$temp_tag_file" "$tag_file"
+          fi
+
+          declare -A service_variables=(
+            [configserver]=CONFIGSERVER_IMAGE_TAG
+            [eureka]=EUREKA_IMAGE_TAG
+            [gateway]=GATEWAY_IMAGE_TAG
+            [userservice]=USERSERVICE_IMAGE_TAG
+            [balanceservice]=BALANCESERVICE_IMAGE_TAG
+            [communityservice]=COMMUNITYSERVICE_IMAGE_TAG
+            [transactionservice]=TRANSACTIONSERVICE_IMAGE_TAG
+            [notificationservice]=NOTIFICATIONSERVICE_IMAGE_TAG
+          )
+          declare -A compose_services=(
+            [configserver]=config-server
+            [eureka]=eureka
+            [gateway]=gateway
+            [userservice]=user-service
+            [balanceservice]=balance-service
+            [communityservice]=community-service
+            [transactionservice]=transaction-service
+            [notificationservice]=notification-service
+          )
+
+          for service in $CHANGED_SERVICES; do
+            variable="${service_variables[$service]}"
+            sed -i "s/^${variable}=.*/${variable}=${IMAGE_TAG}/" "$tag_file"
+          done
+
+          set -a
+          source "$tag_file"
+          set +a
+
+          for service in $CHANGED_SERVICES; do
+            compose_service="${compose_services[$service]}"
+            docker compose -f compose.prod.yaml pull "$compose_service"
+            docker compose -f compose.prod.yaml up -d --no-deps "$compose_service"
+          done
+          docker compose -f compose.prod.yaml ps
+          REMOTE_SCRIPT

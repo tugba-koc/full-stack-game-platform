@@ -53,7 +53,7 @@ services:
       retries: 12
 
   config-server:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-configserver:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-configserver:${CONFIGSERVER_IMAGE_TAG:?Set CONFIGSERVER_IMAGE_TAG}
     restart: unless-stopped
     environment:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -64,7 +64,7 @@ services:
       retries: 30
 
   eureka:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-eureka:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-eureka:${EUREKA_IMAGE_TAG:?Set EUREKA_IMAGE_TAG}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8761/"]
@@ -73,7 +73,7 @@ services:
       retries: 30
 
   user-service:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-userservice:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-userservice:${USERSERVICE_IMAGE_TAG:?Set USERSERVICE_IMAGE_TAG}
     restart: unless-stopped
     environment:
       <<: *backend-environment
@@ -81,7 +81,7 @@ services:
     depends_on: *backend-dependencies
 
   balance-service:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-balanceservice:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-balanceservice:${BALANCESERVICE_IMAGE_TAG:?Set BALANCESERVICE_IMAGE_TAG}
     restart: unless-stopped
     environment:
       <<: *backend-environment
@@ -89,7 +89,7 @@ services:
     depends_on: *backend-dependencies
 
   community-service:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-communityservice:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-communityservice:${COMMUNITYSERVICE_IMAGE_TAG:?Set COMMUNITYSERVICE_IMAGE_TAG}
     restart: unless-stopped
     environment:
       <<: *backend-environment
@@ -97,7 +97,7 @@ services:
     depends_on: *backend-dependencies
 
   transaction-service:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-transactionservice:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-transactionservice:${TRANSACTIONSERVICE_IMAGE_TAG:?Set TRANSACTIONSERVICE_IMAGE_TAG}
     restart: unless-stopped
     environment:
       <<: *backend-environment
@@ -105,7 +105,7 @@ services:
     depends_on: *backend-dependencies
 
   notification-service:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-notificationservice:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-notificationservice:${NOTIFICATIONSERVICE_IMAGE_TAG:?Set NOTIFICATIONSERVICE_IMAGE_TAG}
     restart: unless-stopped
     environment:
       <<: *backend-environment
@@ -114,7 +114,7 @@ services:
     depends_on: *backend-dependencies
 
   gateway:
-    image: ghcr.io/tugba-koc/full-stack-game-platform-gateway:${IMAGE_TAG:?Set IMAGE_TAG}
+    image: ghcr.io/tugba-koc/full-stack-game-platform-gateway:${GATEWAY_IMAGE_TAG:?Set GATEWAY_IMAGE_TAG}
     restart: unless-stopped
     environment:
       <<: *backend-environment
