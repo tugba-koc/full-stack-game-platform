@@ -57,7 +57,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
           tags: |
-            ${{ env.REGISTRY }}/${{ github.repository_owner }}/full-stack-game-platform-${{ matrix.service }}:latest
+            ${{ env.REGISTRY }}/${{ github.repository_owner }}/full-stack-game-platform-${{ matrix.service }}:1.${{ github.run_number }}
             ${{ env.REGISTRY }}/${{ github.repository_owner }}/full-stack-game-platform-${{ matrix.service }}:${{ github.sha }}
 
   deploy:
@@ -68,6 +68,7 @@ jobs:
       contents: read
     env:
       DEPLOY_PATH: /home/ubuntu/game-platform
+      IMAGE_TAG: 1.${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -108,6 +109,9 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
             "cd '$DEPLOY_PATH' && \
+             IMAGE_TAG='$IMAGE_TAG' \
              docker compose -f compose.prod.yaml pull && \
+             IMAGE_TAG='$IMAGE_TAG' \
              docker compose -f compose.prod.yaml up -d --remove-orphans && \
+             IMAGE_TAG='$IMAGE_TAG' \
              docker compose -f compose.prod.yaml ps"
