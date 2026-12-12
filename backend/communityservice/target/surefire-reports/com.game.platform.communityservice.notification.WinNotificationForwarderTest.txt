@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.game.platform.communityservice.notification.WinNotificationForwarderTest
--------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.549 s -- in com.game.platform.communityservice.notification.WinNotificationForwarderTest

@@ -25,11 +25,10 @@ const LoginScreen = () => {
 
   const callLoginApi = async () => {
     try {
-      const response = await login({ email, password });
-      const token = response.token;
+      const {token} = await login({ email, password });
       await setItemToSecureStore('token', token);
-      if (response.userId) {
-        await setItemToSecureStore('userId', response.userId);
+      if (token) {
+        await setItemToSecureStore('token', token);
       }
       router.navigate(UI_PAGES.HOME);
     } catch (error) {
