@@ -41,6 +41,7 @@ public class SecurityConfig {
                 CorsConfiguration config = new CorsConfiguration();
                 config.setAllowCredentials(true);
                 config.setAllowedOriginPatterns(List.of(
+                                "https://full-stack-game-platform-docs.vercel.app",
                                 "http://10.57.10.43:8082",
                                 "http://10.57.*:*",
                                 "http://localhost:*"));
