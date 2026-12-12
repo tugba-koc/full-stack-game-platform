@@ -2,6 +2,7 @@ package com.game.platform.userservice.business.concretes;
 
 import java.util.List;
 import java.util.Locale;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -208,6 +209,7 @@ public class UserServiceManager implements UserService {
         }
 
         @Override
+        @CircuitBreaker(name = "mailServiceCircuitBreaker", fallbackMethod = "sendFriendInvitationFallback")
         public void sendFriendInvitation(String inviterEmail, String recipientEmail) {
                 log.info("Sending friend invitation from {} to {}", inviterEmail, recipientEmail);
 
@@ -252,6 +254,14 @@ public class UserServiceManager implements UserService {
                         log.error("Friend invitation email could not be sent to {}", recipientEmail, exception);
                         throw new IllegalStateException("Friend invitation email could not be sent", exception);
                 }
+        }
+
+        public void sendFriendInvitationFallback(
+                        String inviterEmail,
+                        String recipientEmail,
+                        Throwable cause) {
+                log.error("Mail service circuit breaker is open for invitation to {}", recipientEmail, cause);
+                throw new IllegalStateException("Mail service is temporarily unavailable", cause);
         }
 
 }

@@ -5,8 +5,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
@@ -30,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class CommunityManager implements CommunityService {
         private final CommunityRepository communityRepository;
         private final WebClient userServiceWebClient;
+        private final CircuitBreakerRegistry circuitBreakerRegistry;
 
         @Override
         @Transactional
@@ -152,14 +156,16 @@ public class CommunityManager implements CommunityService {
 
                 final String userProfileServiceUrl = "/api/auth/user/profiles";
 
-                List<UserProfileLookupResponse> profiles = userServiceWebClient.post()
-                                .uri(userProfileServiceUrl)
-                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
-                                .bodyValue(emails)
-                                .retrieve()
-                                .bodyToFlux(UserProfileLookupResponse.class)
-                                .collectList()
-                                .block();
+                List<UserProfileLookupResponse> profiles = executeRemoteCall(
+                                "userServiceCircuitBreaker",
+                                () -> userServiceWebClient.post()
+                                                .uri(userProfileServiceUrl)
+                                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                                                .bodyValue(emails)
+                                                .retrieve()
+                                                .bodyToFlux(UserProfileLookupResponse.class)
+                                                .collectList()
+                                                .block());
                                 
                 log.info("Profiles fetched: {}", profiles);
 
@@ -176,6 +182,17 @@ public class CommunityManager implements CommunityService {
                                 .map(email -> profilesByEmail.get(email.toLowerCase(Locale.ROOT)))
                                 .filter(profile -> profile != null)
                                 .toList();
+        }
+
+        private <T> T executeRemoteCall(String circuitBreakerName, Supplier<T> remoteCall) {
+                try {
+                        return circuitBreakerRegistry.circuitBreaker(circuitBreakerName).executeSupplier(remoteCall);
+                } catch (CallNotPermittedException exception) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.SERVICE_UNAVAILABLE,
+                                        "User service is temporarily unavailable",
+                                        exception);
+                }
         }
 
         @Override

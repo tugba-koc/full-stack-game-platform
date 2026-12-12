@@ -2,7 +2,10 @@ package com.game.platform.transactionservice.business.concretes;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.Supplier;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -56,6 +59,9 @@ public class TransactionManager implements TransactionService {
         @Autowired
         @Qualifier("userServiceWebClient")
         private WebClient userServiceWebClient;
+
+        @Autowired
+        private CircuitBreakerRegistry circuitBreakerRegistry;
 
         @Value("${app.lottoRoyale.lottoRoyaleGameId}")
         private String lottoRoyaleGameId;
@@ -127,14 +133,14 @@ public class TransactionManager implements TransactionService {
 
                 String getBalanceUrl = "/api/v1/balance";
 
-                GetBalanceResponse balanceResponse = balanceServiceWebClient.get()
-                                .uri(uriBuilder -> uriBuilder
-                                                .path(getBalanceUrl)
-                                                .build())
-                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
-                                .retrieve()
-                                .bodyToMono(GetBalanceResponse.class)
-                                .block();
+                GetBalanceResponse balanceResponse = executeRemoteCall(
+                                "balanceServiceCircuitBreaker",
+                                () -> balanceServiceWebClient.get()
+                                                .uri(uriBuilder -> uriBuilder.path(getBalanceUrl).build())
+                                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                                                .retrieve()
+                                                .bodyToMono(GetBalanceResponse.class)
+                                                .block());
                 log.info("Retrieved user balance: {}", balanceResponse.getBalance());
 
                 if (balanceResponse == null || balanceResponse.getBalance() == null) {
@@ -153,12 +159,14 @@ public class TransactionManager implements TransactionService {
                 double balanceChange = gameWinning - deduction;
                 String winnerName = null;
                 if (gameWinning > 0) {
-                        UserProfileResponse profile = userServiceWebClient.get()
-                                        .uri("/api/auth/user/user-info")
-                                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
-                                        .retrieve()
-                                        .bodyToMono(UserProfileResponse.class)
-                                        .block();
+                        UserProfileResponse profile = executeRemoteCall(
+                                        "userServiceCircuitBreaker",
+                                        () -> userServiceWebClient.get()
+                                                        .uri("/api/auth/user/user-info")
+                                                        .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                                                        .retrieve()
+                                                        .bodyToMono(UserProfileResponse.class)
+                                                        .block());
                         if (profile == null || profile.firstName() == null || profile.firstName().isBlank()
                                         || profile.lastName() == null || profile.lastName().isBlank()) {
                                 throw new IllegalStateException("Could not retrieve winner's name");
@@ -182,15 +190,15 @@ public class TransactionManager implements TransactionService {
                                 .amount(BigDecimal.valueOf(balanceChange))
                                 .build();
 
-                PostBalanceResponse response = balanceServiceWebClient.post()
-                                .uri(uriBuilder -> uriBuilder
-                                                .path(getBalanceUrl + "/post")
-                                                .build())
-                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
-                                .bodyValue(balanceRequest)
-                                .retrieve()
-                                .bodyToMono(PostBalanceResponse.class)
-                                .block();
+                PostBalanceResponse response = executeRemoteCall(
+                                "balanceServiceCircuitBreaker",
+                                () -> balanceServiceWebClient.post()
+                                                .uri(uriBuilder -> uriBuilder.path(getBalanceUrl + "/post").build())
+                                                .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                                                .bodyValue(balanceRequest)
+                                                .retrieve()
+                                                .bodyToMono(PostBalanceResponse.class)
+                                                .block());
 
                 if (gameWinning > 0) {
                         String gameName = lottoRoyaleGameId.equals(postTransactionRequest.getGameId())
@@ -224,6 +232,17 @@ public class TransactionManager implements TransactionService {
                         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
                 }
                 return userId;
+        }
+
+        private <T> T executeRemoteCall(String circuitBreakerName, Supplier<T> remoteCall) {
+                try {
+                        return circuitBreakerRegistry.circuitBreaker(circuitBreakerName).executeSupplier(remoteCall);
+                } catch (CallNotPermittedException exception) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.SERVICE_UNAVAILABLE,
+                                        "Dependent service is temporarily unavailable",
+                                        exception);
+                }
         }
 
 }
