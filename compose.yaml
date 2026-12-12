@@ -5,6 +5,7 @@ x-backend-environment: &backend-environment
   RABBITMQ_HOST: rabbitmq
   RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in .env}
   RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+  REDIS_HOST: redis
   SPRING_DATASOURCE_USERNAME: postgres
   SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
   MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST in .env}
@@ -20,6 +21,8 @@ x-backend-dependencies: &backend-dependencies
   postgres:
     condition: service_healthy
   rabbitmq:
+    condition: service_healthy
+  redis:
     condition: service_healthy
 
 services:
@@ -48,6 +51,14 @@ services:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 10s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
       retries: 12
 
   config-server:

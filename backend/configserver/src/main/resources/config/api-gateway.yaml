@@ -9,8 +9,19 @@ springdoc:
       - name: user-service
         url: /user-service/v3/api-docs
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   cloud:
     gateway:
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            key-resolver: "#{@clientIpKeyResolver}"
+            redis-rate-limiter.replenishRate: 20
+            redis-rate-limiter.burstCapacity: 40
+            redis-rate-limiter.requestedTokens: 1
       globalcors:
         add-to-simple-url-handler-mapping: true 
         cors-configurations:
