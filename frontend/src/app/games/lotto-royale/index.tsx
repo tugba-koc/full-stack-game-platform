@@ -9,7 +9,7 @@ import usePostTransaction from '@/hooks/usePostTransaction';
 import axios from 'axios';
 import { Href, useRouter } from 'expo-router';
 import styles from './styles';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -30,21 +30,25 @@ const Games = () => {
   const [options, setOptions] = useState(createGameOptions);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
+  const deadlineRef = useRef(Date.now() + TIME_LIMIT * 1000);
   const { isLoading, postGameTransaction } = usePostTransaction();
 
   useEffect(() => {
-    if (timeLeft === 0) return;
+    if (timeLeft === 0 || selectedIndex !== null) return;
 
-    const timeout = setTimeout(
-      () => setTimeLeft((seconds) => seconds - 1),
-      1000,
-    );
-    return () => clearTimeout(timeout);
+    // Count down from a fixed deadline so a busy JS thread cannot stretch ticks.
+    const interval = setInterval(() => {
+      const remaining = Math.ceil((deadlineRef.current - Date.now()) / 1000);
+      setTimeLeft(Math.max(0, remaining));
+      if (remaining <= 0) clearInterval(interval);
+    }, 250);
+    return () => clearInterval(interval);
   }, [selectedIndex, timeLeft]);
 
   const handleTryAgain = () => {
     setOptions(createGameOptions());
     setSelectedIndex(null);
+    deadlineRef.current = Date.now() + TIME_LIMIT * 1000;
     setTimeLeft(TIME_LIMIT);
   };
 
@@ -55,7 +59,7 @@ const Games = () => {
       const response = await postGameTransaction(options[index], GAME_ID);
 
       if (response) {
-        router.push({
+        router.replace({
           pathname: '/games/lotto-royale/result',
           params: {
             transactionId: response.id,
