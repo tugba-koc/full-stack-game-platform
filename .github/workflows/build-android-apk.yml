@@ -111,6 +111,21 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/qr"
           python3 -c 'import os, qrcode; qrcode.make(os.environ["APK_URL"]).save(os.environ["GITHUB_WORKSPACE"] + "/qr/gaming-platform-" + os.environ["VERSION_TAG"] + "-qr.png")'
 
+      - name: Add APK links to job summary
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_TAG: ${{ steps.version.outputs.tag }}
+          APK_URL: https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/gaming-platform-${{ steps.version.outputs.name }}.apk
+          QR_URL: https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/gaming-platform-${{ steps.version.outputs.tag }}-qr.png
+        run: |
+          {
+            echo "## Android APK $VERSION_NAME"
+            echo
+            echo "[Download APK]($APK_URL)"
+            echo
+            echo "![APK download QR code]($QR_URL)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -126,6 +141,12 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: Gaming Platform ${{ steps.version.outputs.name }}
           generate_release_notes: true
+          body: |
+            ## Android APK
+
+            [Download gaming-platform-${{ steps.version.outputs.name }}.apk](https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/gaming-platform-${{ steps.version.outputs.name }}.apk)
+
+            ![APK download QR code](https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/gaming-platform-${{ steps.version.outputs.tag }}-qr.png)
           files: |
             ${{ steps.apk.outputs.path }}
             ${{ github.workspace }}/qr/*.png
