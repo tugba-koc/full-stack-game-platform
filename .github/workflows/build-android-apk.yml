@@ -79,9 +79,14 @@ jobs:
       - name: Write frontend environment
         env:
           EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID: ${{ secrets.EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID }}
         run: |
           test -n "$EXPO_PUBLIC_API_URL"
-          printf 'EXPO_PUBLIC_API_URL=%s\n' "$EXPO_PUBLIC_API_URL" > .env
+          test -n "$EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID"
+          {
+            printf 'EXPO_PUBLIC_API_URL=%s\n' "$EXPO_PUBLIC_API_URL"
+            printf 'EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID=%s\n' "$EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID"
+          } > .env
 
       - name: Update app version
         env:
