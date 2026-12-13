@@ -27,9 +27,27 @@ jobs:
         id: version
         shell: bash
         env:
-          RUN_NUMBER: ${{ github.run_number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="1.1.${RUN_NUMBER}"
+          DATE_PREFIX="$(date -u +'%y.%m')"
+          TAGS="$(
+            gh api --paginate "repos/${{ github.repository }}/releases" \
+              --jq '.[].tag_name' |
+              sed 's/^v//' |
+              sort -t. -k3,3n
+          )"
+          LATEST_PATCH="$(
+            printf '%s\n' "$TAGS" |
+            grep -E "^${DATE_PREFIX//./\\.}\.[0-9]+$" |
+            tail -n 1 |
+            cut -d. -f3
+          )"
+          if [[ -n "$LATEST_PATCH" ]]; then
+            PATCH=$((LATEST_PATCH + 1))
+          else
+            PATCH=0
+          fi
+          VERSION="${DATE_PREFIX}.${PATCH}"
           echo "name=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
 
