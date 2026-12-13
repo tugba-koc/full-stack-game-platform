@@ -81,7 +81,12 @@ const Games = () => {
   };
 
   if (timeLeft === 0 && selectedIndex === null) {
-    return <GameTimeout onRetry={handleTryAgain} />;
+    return (
+      <GameTimeout
+        onRetry={handleTryAgain}
+        onExit={() => router.dismissAll()}
+      />
+    );
   }
 
   if (selectedIndex !== null) {

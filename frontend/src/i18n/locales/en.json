@@ -64,5 +64,14 @@
       "title": "Let's try Lotto Royale!",
       "description": "Experience the thrill of the game and win big!"
     }
+  },
+  "games": {
+    "timeout": {
+      "eyebrow": "ROUND OVER",
+      "title": "Time's up",
+      "message": "You didn't choose a number in time.",
+      "tryAgain": "Try again",
+      "backToHome": "Back to home"
+    }
   }
 }
