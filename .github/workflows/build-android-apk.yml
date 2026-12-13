@@ -107,7 +107,7 @@ jobs:
           VERSION_TAG: ${{ steps.version.outputs.tag }}
           APK_URL: https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/gaming-platform-${{ steps.version.outputs.name }}.apk
         run: |
-          python3 -m pip install --quiet qrcode[pillow]
+          python3 -m pip install --quiet qrcode pillow
           mkdir -p "$GITHUB_WORKSPACE/qr"
           python3 -c 'import os, qrcode; qrcode.make(os.environ["APK_URL"]).save(os.environ["GITHUB_WORKSPACE"] + "/qr/gaming-platform-" + os.environ["VERSION_TAG"] + "-qr.png")'
 
