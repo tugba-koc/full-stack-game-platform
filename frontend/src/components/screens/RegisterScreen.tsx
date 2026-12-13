@@ -26,8 +26,10 @@ const RegisterScreen = () => {
   const [errorFirstName, setErrorFirstName] = useState('');
   const [errorLastName, setErrorLastName] = useState('');
   const [errorRegister, setErrorRegister] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const callRegisterApi = async () => {
+    setIsSubmitting(true);
     try {
       await register({ email, password, firstName, lastName });
       try {
@@ -52,6 +54,8 @@ const RegisterScreen = () => {
     } catch (error) {
       console.error('Error registering user:', error);
       setErrorRegister('Registration failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -175,8 +179,13 @@ const RegisterScreen = () => {
       )}
       <PrimaryButton
         disabled={
-          email === '' || password === '' || firstName === '' || lastName === ''
+          email === '' ||
+          password === '' ||
+          firstName === '' ||
+          lastName === '' ||
+          isSubmitting
         }
+        loading={isSubmitting}
         title='Signup'
         onPress={callRegisterApi}
       />

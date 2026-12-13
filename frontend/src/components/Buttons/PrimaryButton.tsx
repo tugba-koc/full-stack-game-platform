@@ -6,6 +6,7 @@ type PrimaryButtonProps = {
   title: string;
   onPress?: () => void;
   disabled?: boolean;
+  loading?: boolean;
   style?: StyleProp<ViewStyle>;
   className?: string;
 };
@@ -14,6 +15,7 @@ const PrimaryButton = ({
   title,
   onPress,
   disabled,
+  loading,
   style,
   className,
 }: PrimaryButtonProps) => {
@@ -22,6 +24,7 @@ const PrimaryButton = ({
       title={title}
       onPress={onPress}
       disabled={disabled}
+      loading={loading}
       className={className}
       style={style}
     />

@@ -12,6 +12,7 @@ const LoginScreen = () => {
   const [password, setPassword] = useState('');
 
   const [errorLogin, setErrorLogin] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const router = useRouter();
 
@@ -24,6 +25,7 @@ const LoginScreen = () => {
   };
 
   const callLoginApi = async () => {
+    setIsSubmitting(true);
     try {
       const {token} = await login({ email, password });
       await setItemToSecureStore('token', token);
@@ -36,6 +38,8 @@ const LoginScreen = () => {
       setErrorLogin(
         'Login failed. Please check your credentials and try again.',
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -70,7 +74,8 @@ const LoginScreen = () => {
           </Text>
         )}
         <PrimaryButton
-          disabled={email === '' || password === ''}
+          disabled={email === '' || password === '' || isSubmitting}
+          loading={isSubmitting}
           title='Login'
           onPress={callLoginApi}
         />

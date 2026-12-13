@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ActivityIndicator,
   StyleProp,
   Text,
   TouchableOpacity,
@@ -22,6 +23,7 @@ const buttonVariants = {
 type UiButtonProps = Omit<TouchableOpacityProps, 'style'> & {
   title: string;
   variant?: keyof typeof buttonVariants;
+  loading?: boolean;
   className?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -29,34 +31,43 @@ type UiButtonProps = Omit<TouchableOpacityProps, 'style'> & {
 const UiButton = ({
   title,
   variant = 'primary',
+  loading = false,
   disabled,
   className,
   style,
   ...props
 }: UiButtonProps) => {
   const styles = buttonVariants[variant];
+  const isDisabled = disabled || loading;
 
   return (
     <TouchableOpacity
       {...props}
       style={style}
-      disabled={disabled}
+      disabled={isDisabled}
       className={cn(
         'items-center justify-center rounded-full px-4 py-2',
-        disabled
+        isDisabled
           ? 'border border-gray-300 bg-gray-100'
           : styles.container,
         className,
       )}
     >
-      <Text
-        className={cn(
-          'text-center text-base font-semibold',
-          disabled ? 'text-gray-400' : styles.text,
-        )}
-      >
-        {title}
-      </Text>
+      {loading ? (
+        <ActivityIndicator
+          size='small'
+          color={variant === 'secondary' ? '#ef4444' : '#9ca3af'}
+        />
+      ) : (
+        <Text
+          className={cn(
+            'text-center text-base font-semibold',
+            isDisabled ? 'text-gray-400' : styles.text,
+          )}
+        >
+          {title}
+        </Text>
+      )}
     </TouchableOpacity>
   );
 };
