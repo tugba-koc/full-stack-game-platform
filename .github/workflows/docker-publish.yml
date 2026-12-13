@@ -166,8 +166,10 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
+          set -o pipefail
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' IMAGE_TAG='$IMAGE_TAG' CHANGED_SERVICES='$CHANGED_SERVICES' REPO_OWNER='$REPO_OWNER' bash -s" <<'REMOTE_SCRIPT'
+            "DEPLOY_PATH='$DEPLOY_PATH' IMAGE_TAG='$IMAGE_TAG' CHANGED_SERVICES='$CHANGED_SERVICES' REPO_OWNER='$REPO_OWNER' bash -s" \
+            <<'REMOTE_SCRIPT' | tee "$RUNNER_TEMP/deploy-output.log"
           set -euo pipefail
           cd "$DEPLOY_PATH"
 
@@ -218,10 +220,47 @@ jobs:
             export "$variable"
           done
 
+          declare -A previous_tags=()
+          for service in "${!compose_services[@]}"; do
+            previous_tags[$service]="$(docker ps -a \
+              --filter "label=com.docker.compose.service=${compose_services[$service]}" \
+              --format '{{.Image}}' | head -n 1)"
+          done
+
           for service in $CHANGED_SERVICES; do
             compose_service="${compose_services[$service]}"
             docker compose -f compose.prod.yaml pull "$compose_service"
             docker compose -f compose.prod.yaml up -d --no-deps "$compose_service"
           done
           docker compose -f compose.prod.yaml ps
+
+          for service in configserver eureka userservice balanceservice communityservice transactionservice notificationservice gateway; do
+            variable="${service_variables[$service]}"
+            declare -n current_tag="$variable"
+            previous="${previous_tags[$service]:-}"
+            previous="${previous##*:}"
+            if [[ " $CHANGED_SERVICES " == *" $service "* ]]; then
+              deploy_state="redeployed with new image"
+            else
+              deploy_state="kept running"
+            fi
+            echo "SERVICE_TAG|${compose_services[$service]}|ghcr.io/${REPO_OWNER,,}/full-stack-game-platform-${service}|${previous:-none}|${current_tag}|${deploy_state}"
+          done
           REMOTE_SCRIPT
+
+      - name: Add service tags to job summary
+        if: always()
+        run: |
+          {
+            echo "## Backend deployment — image tags per service"
+            echo
+            echo "Run tag: \`$IMAGE_TAG\`"
+            echo
+            echo "| Service | Image | Previous tag | Deployed tag | Result |"
+            echo "| --- | --- | --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "$RUNNER_TEMP/deploy-output.log" ]]; then
+            while IFS='|' read -r _ service image previous current state; do
+              echo "| $service | \`$image\` | \`$previous\` | \`$current\` | $state |" >> "$GITHUB_STEP_SUMMARY"
+            done < <(grep '^SERVICE_TAG|' "$RUNNER_TEMP/deploy-output.log")
+          fi
