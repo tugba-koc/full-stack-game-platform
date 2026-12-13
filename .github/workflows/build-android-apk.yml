@@ -49,9 +49,11 @@ jobs:
       - name: Locate APK
         id: apk
         run: |
-          APK_PATH="$(find android/app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          APK_PATH="$(find android/app/build/outputs/apk -name '*.apk' -print -quit)"
           test -n "$APK_PATH"
-          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+          mkdir -p "$GITHUB_WORKSPACE/apk"
+          cp "$APK_PATH" "$GITHUB_WORKSPACE/apk/gaming-platform.apk"
+          echo "path=$GITHUB_WORKSPACE/apk/gaming-platform.apk" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
