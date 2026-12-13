@@ -127,6 +127,7 @@ jobs:
       DEPLOY_PATH: /home/ubuntu/game-platform
       IMAGE_TAG: 1.${{ github.run_number }}
       CHANGED_SERVICES: ${{ needs.detect-changes.outputs.services }}
+      REPO_OWNER: ${{ github.repository_owner }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -166,26 +167,9 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' IMAGE_TAG='$IMAGE_TAG' CHANGED_SERVICES='$CHANGED_SERVICES' bash -s" <<'REMOTE_SCRIPT'
+            "DEPLOY_PATH='$DEPLOY_PATH' IMAGE_TAG='$IMAGE_TAG' CHANGED_SERVICES='$CHANGED_SERVICES' REPO_OWNER='$REPO_OWNER' bash -s" <<'REMOTE_SCRIPT'
           set -euo pipefail
           cd "$DEPLOY_PATH"
-
-          tag_file="$DEPLOY_PATH/image-tags.env"
-          if [[ ! -f "$tag_file" ]]; then
-            temp_tag_file="$(mktemp)"
-            service_names=(config-server eureka user-service balance-service community-service transaction-service notification-service gateway)
-            image_names=(CONFIGSERVER EUREKA USERSERVICE BALANCESERVICE COMMUNITYSERVICE TRANSACTIONSERVICE NOTIFICATIONSERVICE GATEWAY)
-            for index in "${!service_names[@]}"; do
-              container_id="$(docker ps -q --filter "label=com.docker.compose.service=${service_names[$index]}" | head -n 1)"
-              if [[ -z "$container_id" ]]; then
-                echo "Cannot initialize image tags: ${service_names[$index]} is not running." >&2
-                exit 1
-              fi
-              image="$(docker inspect -f '{{.Config.Image}}' "$container_id")"
-              printf '%s_IMAGE_TAG=%s\n' "${image_names[$index]}" "${image##*:}" >> "$temp_tag_file"
-            done
-            mv "$temp_tag_file" "$tag_file"
-          fi
 
           declare -A service_variables=(
             [configserver]=CONFIGSERVER_IMAGE_TAG
@@ -208,14 +192,31 @@ jobs:
             [notificationservice]=notification-service
           )
 
-          for service in $CHANGED_SERVICES; do
+          for service in "${!service_variables[@]}"; do
             variable="${service_variables[$service]}"
-            sed -i "s/^${variable}=.*/${variable}=${IMAGE_TAG}/" "$tag_file"
+            if [[ " $CHANGED_SERVICES " == *" $service "* ]]; then
+              declare "$variable=$IMAGE_TAG"
+              continue
+            fi
+
+            compose_service="${compose_services[$service]}"
+            image="$(docker ps -a --filter "label=com.docker.compose.service=${compose_service}" \
+              --format '{{.Image}}' | head -n 1)"
+            if [[ -z "$image" ]]; then
+              image="$(docker images --format '{{.Repository}}:{{.Tag}}' \
+                "ghcr.io/${REPO_OWNER,,}/full-stack-game-platform-${service}" \
+                | head -n 1)"
+            fi
+            if [[ -z "$image" ]]; then
+              echo "Cannot resolve image tag for ${service}: no container or local image found." >&2
+              exit 1
+            fi
+            declare "$variable=${image##*:}"
           done
 
-          set -a
-          source "$tag_file"
-          set +a
+          for variable in "${service_variables[@]}"; do
+            export "$variable"
+          done
 
           for service in $CHANGED_SERVICES; do
             compose_service="${compose_services[$service]}"
