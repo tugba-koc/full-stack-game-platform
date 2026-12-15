@@ -3,9 +3,9 @@ package com.game.platform.transactionservice.responsiblegaming;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -78,9 +78,12 @@ class ResponsibleGamingCopyService {
                                         ? Path.of(System.getProperty("user.home"), ".game-platform", "copilot-runtime")
                                         : Path.of(runtimeHome);
                         Files.createDirectories(home);
+                        var environment = new HashMap<>(System.getenv());
+                        environment.put("COPILOT_TELEMETRY_DISABLED", "true");
+                        environment.remove("COPILOT_GITHUB_TOKEN");
                         var runtime = RuntimeConnection.forSpawnedStdio(cliPath)
                                         .setBaseDirectory(home.toString()).setWorkingDirectory(home.toString())
-                                        .setEnvironment(Map.of("COPILOT_TELEMETRY_DISABLED", "true"));
+                                        .setEnvironment(environment);
                         var github = new ClientGitHubOptions().setToken(githubToken).setUseLoggedInUser(false);
                         var options = new CopilotClientOptions().setMode(CopilotClientMode.EMPTY)
                                         .setRuntime(runtime).setGitHub(github);
