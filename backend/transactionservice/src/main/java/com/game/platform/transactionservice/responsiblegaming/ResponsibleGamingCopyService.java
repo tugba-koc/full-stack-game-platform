@@ -59,7 +59,7 @@ class ResponsibleGamingCopyService {
         private final String runtimeHome;
 
         ResponsibleGamingCopyService(@Value("${COPILOT_GITHUB_TOKEN:}") String githubToken,
-                        @Value("${COPILOT_MODEL:auto}") String model,
+                        @Value("${COPILOT_MODEL:claude-haiku-4.5}") String model,
                         @Value("${COPILOT_CLI_PATH:copilot}") String cliPath,
                         @Value("${COPILOT_RUNTIME_HOME:}") String runtimeHome) {
                 this.githubToken = githubToken;

@@ -114,6 +114,8 @@ services:
     environment:
       <<: *backend-environment
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/game_platform_transaction_db
+      COPILOT_GITHUB_TOKEN: ${COPILOT_GITHUB_TOKEN:-}
+      COPILOT_MODEL: ${COPILOT_MODEL:-claude-haiku-4.5}
     depends_on: *backend-dependencies
 
   notification-service:

@@ -20,7 +20,14 @@ RUN --mount=type=cache,target=/root/.m2 \
     exit 1
 
 FROM eclipse-temurin:21-jre-jammy
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+ARG SERVICE
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && if [ "$SERVICE" = "transactionservice" ]; then \
+        curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+        && apt-get install -y --no-install-recommends nodejs \
+        && npm install -g @github/copilot @github/copilot-linux-x64 \
+        && npm cache clean --force; \
+    fi \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /workspace/app.jar app.jar

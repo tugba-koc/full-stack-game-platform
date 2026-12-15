@@ -29,7 +29,8 @@ backfilled.
 Install the Copilot CLI on the transaction service host and set
 `COPILOT_GITHUB_TOKEN` in its environment using a supported server identity.
 Optionally set `COPILOT_CLI_PATH` to the CLI executable and `COPILOT_MODEL`
-(default `auto`). `COPILOT_RUNTIME_HOME` can override the isolated runtime
+(default `claude-haiku-4.5`; avoid `auto`, which can fail on the first prompt
+with current Copilot CLI versions). `COPILOT_RUNTIME_HOME` can override the isolated runtime
 directory, which otherwise lives under the service account's home directory.
 The service requests a new generic message when Try Again is selected for a
 transaction marked for a warning. It verifies ownership and the stored risk
