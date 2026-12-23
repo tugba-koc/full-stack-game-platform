@@ -169,13 +169,14 @@ const styles = StyleSheet.create({
     color: '#292524',
     fontSize: 24,
     fontWeight: '700',
+    marginBottom: 8,
     textAlign: 'center',
-    paddingVertical: 36,
   },
   amount: {
     color: '#d7263d',
     fontSize: 72,
     fontWeight: '800',
+    lineHeight: 80,
   },
   amountWon: {
     color: '#16a34a',
@@ -183,12 +184,14 @@ const styles = StyleSheet.create({
   description: {
     color: '#44403c',
     fontSize: 16,
+    lineHeight: 24,
     textAlign: 'center',
   },
   selectedNumber: {
     color: '#292524',
     fontSize: 18,
     fontWeight: '600',
+    lineHeight: 24,
     textAlign: 'center',
   },
   selectedNumberValue: {

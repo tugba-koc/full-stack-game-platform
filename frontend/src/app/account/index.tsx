@@ -76,7 +76,7 @@ const Account = () => {
           <Logo />
           <AppText className='text-2xl font-normal leading-[44px] text-[#1f1b17]'>
             Welcome{' '}
-            <AppText className='font-black'>
+            <AppText className='text-2xl font-black'>
               {user ? ` ${user.firstName}!` : ''}
             </AppText>
           </AppText>
