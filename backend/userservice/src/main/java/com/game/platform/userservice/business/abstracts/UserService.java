@@ -27,6 +27,8 @@ public interface UserService {
 
     UserProfileResponse getCurrentUser(String token);
 
+    void deleteAccount(String token);
+
     List<UserProfileResponse> getProfilesByEmails(List<String> emails);
 
     void sendFriendInvitation(String inviterEmail, String recipientEmail);

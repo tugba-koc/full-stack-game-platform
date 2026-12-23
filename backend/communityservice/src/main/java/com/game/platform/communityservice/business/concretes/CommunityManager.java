@@ -221,6 +221,23 @@ public class CommunityManager implements CommunityService {
                 communityRepository.save(community);
         }
 
+        @Override
+        @Transactional
+        public void removeAccountFromCommunities(String email) {
+                communityRepository.findAllByOwnerOrAcceptedMember(email)
+                                .forEach(community -> {
+                                        if (community.getUserId().equalsIgnoreCase(email)) {
+                                                communityRepository.delete(community);
+                                                return;
+                                        }
+                                        community.getAcceptedMembers()
+                                                        .removeIf(member -> member.equalsIgnoreCase(email));
+                                        community.getInvitedMembers()
+                                                        .removeIf(member -> member.equalsIgnoreCase(email));
+                                        communityRepository.save(community);
+                                });
+        }
+
         private void rejectSharedCommunity(String firstEmail, String secondEmail) {
                 if (communityRepository.existsSharedCommunity(firstEmail, secondEmail)) {
                         throw new ResponseStatusException(HttpStatus.CONFLICT,

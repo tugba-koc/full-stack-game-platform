@@ -19,4 +19,6 @@ public interface CommunityService {
         List<ReceivedCommunityInvitationResponse> getReceivedInvitations(String email);
 
         void joinCommunity(String communityId, String memberEmail);
+
+        void removeAccountFromCommunities(String email);
 }

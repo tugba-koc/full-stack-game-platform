@@ -22,6 +22,7 @@ import com.game.platform.communityservice.security.JwtTokenProvider;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequestMapping("/api/community")
@@ -116,6 +117,17 @@ public class CommunityController {
                 }
 
                 return communityService.getReceivedInvitations(jwtTokenProvider.getEmailFromToken(token));
+        }
+
+        @DeleteMapping("/account")
+        public ResponseEntity<Void> removeAccountFromCommunities(
+                        @RequestHeader("Authorization") String authorizationHeader) {
+                String token = jwtTokenProvider.getTokenFromAuthorizationHeader(authorizationHeader);
+                if (token == null || !jwtTokenProvider.validateToken(token)) {
+                        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token");
+                }
+                communityService.removeAccountFromCommunities(jwtTokenProvider.getEmailFromToken(token));
+                return ResponseEntity.noContent().build();
         }
 
 }

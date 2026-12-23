@@ -42,8 +42,8 @@ public class SecurityConfig {
                 config.setAllowCredentials(true);
                 config.setAllowedOriginPatterns(List.of(
                                 "https://full-stack-game-platform-docs.vercel.app",
-                                "http://10.57.10.43:8082",
-                                "http://10.57.*:*",
+                                "http://192.168.1.150:8082",
+                                "http://192.168.*:*",
                                 "http://localhost:*"));
                 config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
                 config.setAllowedHeaders(List.of("*"));

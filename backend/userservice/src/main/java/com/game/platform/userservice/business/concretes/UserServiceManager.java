@@ -218,6 +218,15 @@ public class UserServiceManager implements UserService {
         }
 
         @Override
+        public void deleteAccount(String token) {
+                TokenValidationResponse tokenValidationResponse = validateToken(token);
+                if (!tokenValidationResponse.isValid() || tokenValidationResponse.getUserId() == null) {
+                        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token");
+                }
+                userRepository.deleteById(tokenValidationResponse.getUserId());
+        }
+
+        @Override
         @CircuitBreaker(name = "mailServiceCircuitBreaker", fallbackMethod = "sendFriendInvitationFallback")
         public void sendFriendInvitation(String inviterEmail, String recipientEmail) {
                 log.info("Sending friend invitation from {} to {}", inviterEmail, recipientEmail);
