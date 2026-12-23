@@ -73,5 +73,30 @@
       "tryAgain": "Try again",
       "backToHome": "Back to home"
     }
+  },
+  "welcome": {
+    "eyebrow": "Your next favorite game is here",
+    "title": "Ready to play?",
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Let's play",
+    "steps": {
+      "discover": {
+        "title": "Discover your next game",
+        "description": "Find quick picks, live events, and fresh challenges in one place.",
+        "accessibilityLabel": "Discover games"
+      },
+      "play": {
+        "title": "Create your player profile",
+        "description": "Register in a few steps to save your progress and unlock the full experience.",
+        "accessibilityLabel": "Create your player profile"
+      },
+      "rewards": {
+        "title": "Find your gaming community",
+        "description": "Meet fellow players, share the excitement, and make every game more social.",
+        "accessibilityLabel": "Find your gaming community"
+      }
+    },
+    "progress": "Step {{current}} of {{total}}"
   }
 }

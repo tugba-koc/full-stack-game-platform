@@ -7,7 +7,7 @@ import '@/i18n';
 export default function RootLayout() {
   return (
     <GestureHandlerRootView className='flex-1'>
-      <Stack initialRouteName='(tabs)'>
+      <Stack initialRouteName='index'>
         <Stack.Screen
           name='(tabs)'
           options={{

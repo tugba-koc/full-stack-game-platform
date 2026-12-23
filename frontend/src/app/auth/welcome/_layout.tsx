@@ -1,13 +1,8 @@
 import React from 'react';
-import WelcomeScreen from '@/components/screens/WelcomeScreen';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Stack } from 'expo-router';
 
 const WelcomeLayout = () => {
-  return (
-    <SafeAreaView className='flex-1 justify-center bg-white'>
-      <WelcomeScreen />
-    </SafeAreaView>
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 };
 
 export default WelcomeLayout;

@@ -27,6 +27,12 @@ const RegisterScreen = () => {
   const [errorLastName, setErrorLastName] = useState('');
   const [errorRegister, setErrorRegister] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showFormatHints, setShowFormatHints] = useState({
+    email: false,
+    firstName: false,
+    lastName: false,
+    password: false,
+  });
 
   const callRegisterApi = async () => {
     setIsSubmitting(true);
@@ -76,20 +82,25 @@ const RegisterScreen = () => {
           value={email}
           onChangeText={(onChangeText) => {
             setEmail(onChangeText);
+            setShowFormatHints((hints) => ({ ...hints, email: false }));
           }}
           secureTextEntry={false}
           errorMessage={errorMail}
-          onBlurText={(value) =>
+          onBlurText={(value) => {
             setErrorMail(
               value === ''
                 ? 'Email is required'
                 : isValidEmail(value)
                   ? ''
                   : 'Invalid email format',
-            )
-          }
+            );
+            setShowFormatHints((hints) => ({
+              ...hints,
+              email: value !== '' && !isValidEmail(value),
+            }));
+          }}
         />
-        {!isValidEmail(email) && email !== '' && (
+        {showFormatHints.email && !isValidEmail(email) && (
           <Text className='text-sm text-slate-500 mt-0'>
             Email must be in a valid format (e.g., example@example.com)
           </Text>
@@ -101,20 +112,27 @@ const RegisterScreen = () => {
           label='First Name'
           placeholder='Enter your first name'
           value={firstName}
-          onChangeText={setFirstName}
+          onChangeText={(onChangeText) => {
+            setFirstName(onChangeText);
+            setShowFormatHints((hints) => ({ ...hints, firstName: false }));
+          }}
           secureTextEntry={false}
           errorMessage={errorFirstName}
-          onBlurText={(value) =>
+          onBlurText={(value) => {
             setErrorFirstName(
               value === ''
                 ? 'First name is required'
                 : isValidUsername(value)
                   ? ''
                   : 'Invalid first name format',
-            )
-          }
+            );
+            setShowFormatHints((hints) => ({
+              ...hints,
+              firstName: value !== '' && !isValidUsername(value),
+            }));
+          }}
         />
-        {!isValidUsername(firstName) && firstName !== '' && (
+        {showFormatHints.firstName && !isValidUsername(firstName) && (
           <Text className='text-sm text-slate-500'>
             Username must be between 3 and 20 characters long and can only
             contain letters, numbers, and underscores.
@@ -127,20 +145,27 @@ const RegisterScreen = () => {
           icon='text'
           placeholder='Enter your last name'
           value={lastName}
-          onChangeText={setLastName}
+          onChangeText={(onChangeText) => {
+            setLastName(onChangeText);
+            setShowFormatHints((hints) => ({ ...hints, lastName: false }));
+          }}
           secureTextEntry={false}
           errorMessage={errorLastName}
-          onBlurText={(value) =>
+          onBlurText={(value) => {
             setErrorLastName(
               value === ''
                 ? 'Last name is required'
                 : isValidUsername(value)
                   ? ''
                   : 'Invalid last name format',
-            )
-          }
+            );
+            setShowFormatHints((hints) => ({
+              ...hints,
+              lastName: value !== '' && !isValidUsername(value),
+            }));
+          }}
         />
-        {!isValidUsername(lastName) && lastName && (
+        {showFormatHints.lastName && !isValidUsername(lastName) && (
           <Text className='text-sm text-slate-500'>
             Username must be between 3 and 20 characters long and can only
             contain letters, numbers, and underscores.
@@ -153,20 +178,27 @@ const RegisterScreen = () => {
           label='Password'
           placeholder='Enter your password'
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(onChangeText) => {
+            setPassword(onChangeText);
+            setShowFormatHints((hints) => ({ ...hints, password: false }));
+          }}
           secureTextEntry={true}
           errorMessage={errorPassword}
-          onBlurText={(value) =>
+          onBlurText={(value) => {
             setErrorPassword(
               value === ''
                 ? 'Password is required'
                 : isValidPassword(value)
                   ? ''
                   : 'Invalid password format',
-            )
-          }
+            );
+            setShowFormatHints((hints) => ({
+              ...hints,
+              password: value !== '' && !isValidPassword(value),
+            }));
+          }}
         />
-        {!isValidPassword(password) && password && (
+        {showFormatHints.password && !isValidPassword(password) && (
           <Text className='text-sm text-slate-500'>
             Password must be at least 8 characters long and contain at least one
             letter and one number. Only letters, numbers, periods, and commas
@@ -183,6 +215,10 @@ const RegisterScreen = () => {
           password === '' ||
           firstName === '' ||
           lastName === '' ||
+          !isValidEmail(email) ||
+          !isValidPassword(password) ||
+          !isValidUsername(firstName) ||
+          !isValidUsername(lastName) ||
           isSubmitting
         }
         loading={isSubmitting}
