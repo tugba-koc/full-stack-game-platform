@@ -39,8 +39,10 @@ and computer must be on the same network, and local-network access to port
 
 The local Expo server is intended for mobile development; it is not a
 published Android or iOS build and is not a production deployment. The
-transaction image does not include the Copilot CLI, so responsible-gaming
-notifications use the approved local fallback text.
+transaction image installs the Copilot CLI, but generated responsible-gaming
+copy is enabled only when `COPILOT_GITHUB_TOKEN` is supplied to the
+transaction-service environment; otherwise the approved local fallback text
+is used.
 
 ```powershell
 docker compose down

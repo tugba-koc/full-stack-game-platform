@@ -26,8 +26,10 @@ chooses Try Again. After dismissing it, the user remains on the result screen
 and can choose Back to Home or Try Again. Existing transactions are not
 backfilled.
 
-Install the Copilot CLI on the transaction service host and set
-`COPILOT_GITHUB_TOKEN` in its environment using a supported server identity.
+The transaction Docker image installs the Copilot CLI. For a containerized
+deployment, set `COPILOT_GITHUB_TOKEN` in the Compose environment using a
+supported server identity. For a local VS Code launch, install the CLI on the
+transaction service host and set the same variable there.
 Optionally set `COPILOT_CLI_PATH` to the CLI executable and `COPILOT_MODEL`
 (default `claude-haiku-4.5`; avoid `auto`, which can fail on the first prompt
 with current Copilot CLI versions). `COPILOT_RUNTIME_HOME` can override the isolated runtime
