@@ -1,6 +1,7 @@
 import { AnimatedBackground } from '@/components/partials';
 import { Stack } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import styles from './games-layout.styles';
 
 const GamesLayout = () => {
   return (
@@ -20,10 +21,3 @@ const GamesLayout = () => {
 };
 
 export default GamesLayout;
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#08090b',
-  },
-});

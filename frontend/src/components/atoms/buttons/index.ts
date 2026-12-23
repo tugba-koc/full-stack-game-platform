@@ -1,3 +1,3 @@
-export { default as PrimaryButton } from './PrimaryButton';
-export { default as SecondaryButton } from './SecondaryButton';
-export { default as AppButton } from './AppButton';
+export { default as PrimaryButton } from './primary-button';
+export { default as SecondaryButton } from './secondary-button';
+export { default as AppButton } from './app-button';

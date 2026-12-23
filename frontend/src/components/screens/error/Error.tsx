@@ -1,11 +1,11 @@
 import {
   useRouter } from 'expo-router';
 import React from 'react';
-import AppText from '@/components/atoms/text/AppText';
+import AppText from '@/components/atoms/text/app-text';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PrimaryButton from '../../atoms/buttons/PrimaryButton';
-import styles from './Error.styles';
+import PrimaryButton from '../../atoms/buttons/primary-button';
+import styles from './error.styles';
 import { Brand } from '@/components/partials';
 
 const ErrorScreen = React.memo(function ErrorScreen() {

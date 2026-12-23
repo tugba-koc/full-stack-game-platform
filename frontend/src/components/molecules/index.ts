@@ -1,2 +1,2 @@
-export { default as InputField } from './InputField';
-export type { InputFieldProps } from './InputField';
+export { default as InputField } from './input-field';
+export type { InputFieldProps } from './input-field';

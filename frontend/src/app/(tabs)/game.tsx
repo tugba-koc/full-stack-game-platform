@@ -2,7 +2,7 @@ import {
   heroSlides } from '@/components/constants';
 import { AnimatedBackground,
   HeroSlide } from '@/components/partials';
-import AppText from '@/components/atoms/text/AppText';
+import AppText from '@/components/atoms/text/app-text';
 import { View } from 'react-native';
 
 export default function GameTab() {

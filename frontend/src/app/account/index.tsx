@@ -1,20 +1,20 @@
-import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
+import PrimaryButton from '@/components/atoms/buttons/primary-button';
 import {
   HistoryViewSelector,
   Logo,
   ProfileSection,
   TransactionHistoryPanel,
   } from '@/components/partials';
-import BalanceHistoryChart from '@/components/partials/BalanceHistoryChart';
+import BalanceHistoryChart from '@/components/partials/balance-history-chart';
 import { clearSession } from '@/helper';
-import useGetBalance from '@/hooks/useGetBalance';
-import useGetTransactions from '@/hooks/useGetTransactions';
-import useGetUser from '@/hooks/useGetUser';
-import deleteAccount from '@/services/deleteAccount';
-import removeAccountFromCommunities from '@/services/removeAccountFromCommunities';
+import useGetBalance from '@/hooks/use-get-balance';
+import useGetTransactions from '@/hooks/use-get-transactions';
+import useGetUser from '@/hooks/use-get-user';
+import deleteAccount from '@/services/delete-account';
+import removeAccountFromCommunities from '@/services/remove-account-from-communities';
 import * as SecureStore from 'expo-secure-store';
 import { useTranslation } from 'react-i18next';
-import AppText from '@/components/atoms/text/AppText';
+import AppText from '@/components/atoms/text/app-text';
 import React, { useState } from 'react';
 import {
   Alert,

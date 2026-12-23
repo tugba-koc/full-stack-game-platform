@@ -1,5 +1,5 @@
 import { AnimatedBackground, Brand } from '@/components/partials';
-import ForgotPasswordScreen from '@/components/screens/ForgotPasswordScreen';
+import ForgotPasswordScreen from '@/components/screens/forgot-password-screen';
 import React from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

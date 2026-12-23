@@ -1,4 +1,4 @@
-import RegisterScreen from '@/components/screens/RegisterScreen';
+import RegisterScreen from '@/components/screens/register-screen';
 import React from 'react';
 import { View } from 'react-native';
 import { AnimatedBackground, Brand } from '@/components/partials';

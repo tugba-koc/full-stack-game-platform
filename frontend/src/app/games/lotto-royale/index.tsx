@@ -1,4 +1,4 @@
-import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
+import PrimaryButton from '@/components/atoms/buttons/primary-button';
 import {
   TIME_LIMIT } from '@/components/constants';
 import {
@@ -6,12 +6,12 @@ import {
   GameTimeout,
   GameTimer,
   } from '@/components/partials';
-import usePostTransaction from '@/hooks/usePostTransaction';
+import usePostTransaction from '@/hooks/use-post-transaction';
 import axios from 'axios';
 import { Href,
   useRouter } from 'expo-router';
 import styles from './styles';
-import AppText from '@/components/atoms/text/AppText';
+import AppText from '@/components/atoms/text/app-text';
 import React, { useEffect,
   useRef,
   useState } from 'react';

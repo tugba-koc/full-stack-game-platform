@@ -1,1 +1,1 @@
-export { default as HomeSections } from './HomeSections';
+export { default as HomeSections } from './home-sections';

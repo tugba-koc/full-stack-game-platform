@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import AppText from '@/components/atoms/text/AppText';
+import AppText from '@/components/atoms/text/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   SafeAreaView } from 'react-native-safe-area-context';
@@ -10,20 +10,20 @@ import {
   View
 } from 'react-native';
 import axios from 'axios';
-import InputField from '@/components/molecules/InputField';
-import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
-import sendFriendInvitation from '@/services/sendFriendInvitation';
-import createCommunity from '@/services/createCommunity';
+import InputField from '@/components/molecules/input-field';
+import PrimaryButton from '@/components/atoms/buttons/primary-button';
+import sendFriendInvitation from '@/services/send-friend-invitation';
+import createCommunity from '@/services/create-community';
 import getMyCommunities, {
   CommunitySummary,
-} from '@/services/getMyCommunities';
+} from '@/services/get-my-communities';
 import getReceivedCommunityInvitations, {
   ReceivedCommunityInvitation,
-} from '@/services/getReceivedCommunityInvitations';
+} from '@/services/get-received-community-invitations';
 import getCommunityMembers, {
   CommunityMember,
-} from '@/services/getCommunityMembers';
-import joinCommunity from '@/services/joinCommunity';
+} from '@/services/get-community-members';
+import joinCommunity from '@/services/join-community';
 
 export default function CommunityTab() {
   const [communityName, setCommunityName] = useState('');

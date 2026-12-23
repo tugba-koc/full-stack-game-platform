@@ -1,1 +1,1 @@
-export { default } from '@/components/screens/error/Error';
+export { default } from '@/components/screens/error/error';

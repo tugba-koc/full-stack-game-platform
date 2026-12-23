@@ -1,11 +1,10 @@
 import React from 'react';
-import AppText from '@/components/atoms/text/AppText';
+import AppText from '@/components/atoms/text/app-text';
 import { Href, Link } from 'expo-router';
-import { StyleSheet,
-  View
-} from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Logo from './Logo';
+import Logo from './logo';
+import styles from './styles/brand.styles';
 
 type BrandProps = {
   color?: string;
@@ -31,16 +30,3 @@ const Brand = ({ color, href = '/' }: BrandProps) => {
 };
 
 export default Brand;
-
-const styles = StyleSheet.create({
-  name: {
-    letterSpacing: 0.1,
-    shadowColor: 'white',
-    shadowOffset: { width: 20, height: 20 },
-    shadowOpacity: 1,
-    shadowRadius: 30,
-    textShadowColor: 'white',
-    textShadowOffset: { width: 20, height: 0 },
-    textShadowRadius: 30,
-  },
-});

@@ -1,5 +1,5 @@
 import React from 'react';
-import WelcomeScreen from '@/components/screens/WelcomeScreen';
+import WelcomeScreen from '@/components/screens/welcome-screen';
 import { View } from 'react-native';
 
 const WelcomeRoute = () => {

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, usePathname } from 'expo-router';
-import { BOTTOM_TABS } from '@/constants/bottomTabs';
+import { BOTTOM_TABS } from '@/constants/bottom-tabs';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState } from 'react';
 
