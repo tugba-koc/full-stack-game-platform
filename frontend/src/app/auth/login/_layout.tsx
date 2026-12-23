@@ -9,7 +9,7 @@ const LoginLayout = () => {
     <View className='flex-1 justify-start pt-10'>
       <AnimatedBackground />
       <View className='px-4'>
-        <Brand />
+        <Brand href='/(tabs)' />
       </View>
       <SafeAreaView className='justify-start'>
         <LoginScreen />

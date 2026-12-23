@@ -1,6 +1,12 @@
-import { TransactionItem, TransactionOrder } from '@/services/getTransactions';
+import {
+  TransactionItem,
+  TransactionOrder } from '@/services/getTransactions';
 import React from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import { ActivityIndicator,
+  ScrollView,
+  View
+} from 'react-native';
 import DateOrder from './DateOrder';
 import TransactionsChart from './TransactionsChart';
 import TransactionsTable from './TransactionsTable';
@@ -33,9 +39,9 @@ export default function TransactionHistoryPanel({
         </View>
       ) : hasError ? (
         <View className='flex-1 items-center justify-center px-6'>
-          <Text className='text-base text-[#d7263d]'>
+          <AppText className='text-base text-[#d7263d]'>
             Could not refresh transactions.
-          </Text>
+          </AppText>
         </View>
       ) : historyView === 'table' ? (
         <TransactionsTable transactions={transactions} />

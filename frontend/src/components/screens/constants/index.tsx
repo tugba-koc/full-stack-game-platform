@@ -8,4 +8,4 @@ export const UI_PAGES = {
   ACCOUNT: '/account',
 } as const;
 
-export const ONBOARDING_COMPLETE_KEY = 'onboardingComplete4';
+export const ONBOARDING_COMPLETE_KEY = 'onboardingComplete8';

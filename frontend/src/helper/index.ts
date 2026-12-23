@@ -24,12 +24,12 @@ const setItemToSecureStore = async (key: string, value: string) => {
   }
 };
 
-const clearSession = async () => {
+const clearSession = async (destination: Href = '/auth/login' as Href) => {
   try {
     await SecureStore.deleteItemAsync('token');
     await SecureStore.deleteItemAsync('userId');
     await SecureStore.deleteItemAsync('firstName');
-    router.replace('/auth/login' as Href);
+    router.replace(destination);
   } catch (error) {
     console.error('Error logging out:', error);
   }

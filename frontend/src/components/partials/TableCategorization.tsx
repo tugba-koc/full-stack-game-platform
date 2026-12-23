@@ -1,5 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import {
+  View,
+  TouchableOpacity
+} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { quickPicks } from '../constants';
 import { useTranslation } from 'react-i18next';
@@ -10,9 +14,9 @@ export default function TableCategorization({ data }: { data: typeof quickPicks 
   return (
     <View className='mt-8 px-6'>
       <View className='flex-row items-center justify-between'>
-        <Text className='text-2xl font-black text-[#1f1b17]'>
+        <AppText className='text-2xl font-black text-[#1f1b17]'>
           {t('home.quickPicksHeading')}
-        </Text>
+        </AppText>
       </View>
 
       <View className='mt-4 flex-row flex-wrap justify-between gap-y-4'>
@@ -30,12 +34,12 @@ export default function TableCategorization({ data }: { data: typeof quickPicks 
                 color='#1f1b17'
               />
             </View>
-            <Text className='mt-4 text-lg font-bold text-[#1f1b17]'>
+            <AppText className='mt-4 text-lg font-bold text-[#1f1b17]'>
               {t(item.labelKey)}
-            </Text>
-            <Text className='mt-1 text-sm leading-5 text-[#6c6259]'>
+            </AppText>
+            <AppText className='mt-1 text-sm leading-5 text-[#6c6259]'>
               {t(item.descriptionKey)}
-            </Text>
+            </AppText>
           </TouchableOpacity>
         ))}
       </View>

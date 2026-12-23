@@ -1,12 +1,12 @@
-import PrimaryButton from '@/components/Buttons/PrimaryButton';
+import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
 import React, { useEffect, useRef } from 'react';
+import AppText from '@/components/atoms/text/AppText';
 import {
   ActivityIndicator,
   Animated,
   StyleSheet,
-  Text,
   useWindowDimensions,
-  View,
+  View
 } from 'react-native';
 
 type GameSelectionLoadingProps = {
@@ -83,7 +83,7 @@ const GameSelectionLoading = ({
           color='#e76f51'
           size='small'
         />
-        <Text style={styles.loadingText}>Checking your pick...</Text>
+        <AppText style={styles.loadingText}>Checking your pick...</AppText>
       </View>
     </Animated.View>
   );

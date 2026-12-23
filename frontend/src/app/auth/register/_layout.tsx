@@ -9,7 +9,7 @@ const RegisterLayout = () => {
     <View className='flex-1 justify-start bg-white pt-10'>
       <AnimatedBackground />
       <View className='px-4'>
-        <Brand />
+        <Brand href='/(tabs)' />
       </View>
       <SafeAreaView className='justify-start'>
         <RegisterScreen />

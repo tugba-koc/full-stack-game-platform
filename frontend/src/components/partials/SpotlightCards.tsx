@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { spotlightCards } from '@/components/constants';
-import AppText from '@/components/atoms/AppText';
+import AppText from '@/components/atoms/text/AppText';
 import { useTranslation } from 'react-i18next';
 
 const SpotlightCards = ({ data }: { data: typeof spotlightCards }) => {

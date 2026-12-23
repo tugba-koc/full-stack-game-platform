@@ -1,6 +1,10 @@
-import { TransactionItem } from '@/services/getTransactions';
+import {
+  TransactionItem } from '@/services/getTransactions';
 import React from 'react';
-import { FlatList, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import { FlatList,
+  View
+} from 'react-native';
 
 export default function TransactionsTable({
   transactions,
@@ -15,26 +19,26 @@ export default function TransactionsTable({
       keyExtractor={(item) => item.id}
       ListHeaderComponent={
         <View>
-          <Text className='text-2xl font-black text-[#1f1b17]'>
+          <AppText className='text-2xl font-black text-[#1f1b17]'>
             Transactions
-          </Text>
+          </AppText>
           <View className='flex-row bg-[#f1ece3] px-4 py-3'>
-            <Text className='flex-[2] text-xs font-bold uppercase tracking-[1px] text-[#6c6259]'>
+            <AppText className='flex-[2] text-xs font-bold uppercase tracking-[1px] text-[#6c6259]'>
               Game
-            </Text>
-            <Text className='flex-[2] text-xs font-bold uppercase tracking-[1px] text-[#6c6259]'>
+            </AppText>
+            <AppText className='flex-[2] text-xs font-bold uppercase tracking-[1px] text-[#6c6259]'>
               Date
-            </Text>
-            <Text className='flex-1 text-right text-xs font-bold uppercase tracking-[1px] text-[#6c6259]'>
+            </AppText>
+            <AppText className='flex-1 text-right text-xs font-bold uppercase tracking-[1px] text-[#6c6259]'>
               Amount
-            </Text>
+            </AppText>
           </View>
         </View>
       }
       ListEmptyComponent={
-        <Text className='mt-4 text-base text-[#6c6259]'>
+        <AppText className='mt-4 text-base text-[#6c6259]'>
           You have no transactions yet.
-        </Text>
+        </AppText>
       }
       renderItem={({ item, index }) => {
         const hasWon = item.amount > 0;
@@ -47,23 +51,23 @@ export default function TransactionsTable({
                 : ''
             }`}
           >
-            <Text
+            <AppText
               className='flex-[2] text-sm font-semibold text-[#1f1b17]'
               numberOfLines={1}
             >
               {item.description}
-            </Text>
-            <Text className='flex-[2] text-sm text-[#6c6259]'>
+            </AppText>
+            <AppText className='flex-[2] text-sm text-[#6c6259]'>
               {new Date(item.date).toLocaleDateString()}
-            </Text>
-            <Text
+            </AppText>
+            <AppText
               className={`flex-1 text-right text-sm font-bold ${
                 hasWon ? 'text-[#16a34a]' : 'text-[#d7263d]'
               }`}
             >
               {hasWon ? '+' : ''}
               {item.amount}
-            </Text>
+            </AppText>
           </View>
         );
       }}

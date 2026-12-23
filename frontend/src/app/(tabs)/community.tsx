@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import AppText from '@/components/atoms/text/AppText';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
-  Text,
-  View,
+  View
 } from 'react-native';
 import axios from 'axios';
-import InputField from '@/components/Form/InputField';
-import PrimaryButton from '@/components/Buttons/PrimaryButton';
+import InputField from '@/components/molecules/InputField';
+import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
 import sendFriendInvitation from '@/services/sendFriendInvitation';
 import createCommunity from '@/services/createCommunity';
 import getMyCommunities, {
@@ -200,14 +201,14 @@ export default function CommunityTab() {
         contentContainerStyle={{ paddingBottom: 28 }}
       >
         <View className='gap-2'>
-          <Text className='text-3xl font-black text-[#1f1b17]'>Community</Text>
-          <Text className='text-base text-[#6c6259]'>
+          <AppText className='text-3xl font-black text-[#1f1b17]'>Community</AppText>
+          <AppText className='text-base text-[#6c6259]'>
             {communityTab === 'create'
               ? 'Create a community and invite registered players.'
               : communityTab === 'received'
                 ? 'Review invitations sent to you.'
                 : 'People who have joined your communities.'}
-          </Text>
+          </AppText>
         </View>
         <View
           className='mt-5 flex-row border-b border-[#e8dfd2]'
@@ -219,11 +220,11 @@ export default function CommunityTab() {
             className={`flex-1 items-center border-b-2 py-3 ${communityTab === 'create' ? 'border-[#d97706]' : 'border-transparent'}`}
             onPress={() => setCommunityTab('create')}
           >
-            <Text
+            <AppText
               className={`text-base font-bold ${communityTab === 'create' ? 'text-[#1f1b17]' : 'text-[#8a8076]'}`}
             >
               Create
-            </Text>
+            </AppText>
           </Pressable>
           <Pressable
             accessibilityRole='tab'
@@ -231,11 +232,11 @@ export default function CommunityTab() {
             className={`flex-1 items-center border-b-2 py-3 ${communityTab === 'received' ? 'border-[#d97706]' : 'border-transparent'}`}
             onPress={openReceivedInvitations}
           >
-            <Text
+            <AppText
               className={`text-base font-bold ${communityTab === 'received' ? 'text-[#1f1b17]' : 'text-[#8a8076]'}`}
             >
               Received
-            </Text>
+            </AppText>
           </Pressable>
           <Pressable
             accessibilityRole='tab'
@@ -243,11 +244,11 @@ export default function CommunityTab() {
             className={`flex-1 items-center border-b-2 py-3 ${communityTab === 'members' ? 'border-[#d97706]' : 'border-transparent'}`}
             onPress={openMembers}
           >
-            <Text
+            <AppText
               className={`text-base font-bold ${communityTab === 'members' ? 'text-[#1f1b17]' : 'text-[#8a8076]'}`}
             >
               Members
-            </Text>
+            </AppText>
           </Pressable>
         </View>
         {communityTab === 'create' ? (
@@ -266,15 +267,15 @@ export default function CommunityTab() {
               />
             </View>
             <View className='mt-6 gap-3'>
-              <Text className='font-bold text-[#1f1b17]'>
+              <AppText className='font-bold text-[#1f1b17]'>
                 Select a community
-              </Text>
+              </AppText>
               {isLoadingCommunities ? (
                 <ActivityIndicator color='#d7263d' />
               ) : communities.length === 0 ? (
-                <Text className='text-[#6c6259]'>
+                <AppText className='text-[#6c6259]'>
                   Create a community to start inviting members.
-                </Text>
+                </AppText>
               ) : (
                 communities.map((community) => (
                   <Pressable
@@ -286,9 +287,9 @@ export default function CommunityTab() {
                     onPress={() => setSelectedCommunityId(community.id)}
                     className={`rounded-lg border p-3 ${selectedCommunityId === community.id ? 'border-red-500 bg-red-50' : 'border-[#d8cfc3] bg-white'}`}
                   >
-                    <Text className='font-semibold text-[#1f1b17]'>
+                    <AppText className='font-semibold text-[#1f1b17]'>
                       {community.communityName}
-                    </Text>
+                    </AppText>
                   </Pressable>
                 ))
               )}
@@ -308,9 +309,9 @@ export default function CommunityTab() {
                     size={14}
                     color='#6c6259'
                   />
-                  <Text className='flex-1 text-xs text-[#6c6259]'>
+                  <AppText className='flex-1 text-xs text-[#6c6259]'>
                     The invited user must be registered on the platform.
-                  </Text>
+                  </AppText>
                 </View>
               </View>
               <PrimaryButton
@@ -325,12 +326,12 @@ export default function CommunityTab() {
                 <View
                   className={`rounded-lg border px-4 py-3 ${messageIsError ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50'}`}
                 >
-                  <Text
+                  <AppText
                     accessibilityRole={messageIsError ? 'alert' : undefined}
                     className={`text-center font-semibold ${messageIsError ? 'text-rose-700' : 'text-emerald-800'}`}
                   >
                     {message}
-                  </Text>
+                  </AppText>
                 </View>
               )}
             </View>
@@ -339,17 +340,17 @@ export default function CommunityTab() {
           <View className='mt-6 gap-3'>
             {isLoadingInvitations && <ActivityIndicator color='#d7263d' />}
             {!!invitationError && (
-              <Text className='text-center text-rose-700'>
+              <AppText className='text-center text-rose-700'>
                 {invitationError}
-              </Text>
+              </AppText>
             )}
             {!isLoadingInvitations &&
               (!invitationError || receivedInvitations.length > 0) && (
                 <View className='gap-3'>
                   {receivedInvitations.length === 0 ? (
-                    <Text className='text-center text-[#6c6259]'>
+                    <AppText className='text-center text-[#6c6259]'>
                       No received invitations.
-                    </Text>
+                    </AppText>
                   ) : (
                     receivedInvitations.map((invitation) => (
                       <View
@@ -357,12 +358,12 @@ export default function CommunityTab() {
                         className='gap-3 rounded-lg border border-[#d8cfc3] bg-white p-4'
                       >
                         <View className='gap-1'>
-                          <Text className='text-lg font-bold text-[#1f1b17]'>
+                          <AppText className='text-lg font-bold text-[#1f1b17]'>
                             {invitation.communityName}
-                          </Text>
-                          <Text className='text-sm text-[#6c6259]'>
+                          </AppText>
+                          <AppText className='text-sm text-[#6c6259]'>
                             Invited by {invitation.ownerEmail}
-                          </Text>
+                          </AppText>
                         </View>
                         <PrimaryButton
                           title={
@@ -383,14 +384,14 @@ export default function CommunityTab() {
           <View className='mt-6 gap-3'>
             {isLoadingMembers && <ActivityIndicator color='#d7263d' />}
             {!!membersError && (
-              <Text className='text-center text-rose-700'>{membersError}</Text>
+              <AppText className='text-center text-rose-700'>{membersError}</AppText>
             )}
             {!isLoadingMembers && !membersError && (
               <View className='gap-3'>
                 {members.length === 0 ? (
-                  <Text className='text-center text-[#6c6259]'>
+                  <AppText className='text-center text-[#6c6259]'>
                     No accepted members yet.
-                  </Text>
+                  </AppText>
                 ) : (
                   Array.from(membersByCommunity, ([communityId, community]) => (
                     <View
@@ -398,9 +399,9 @@ export default function CommunityTab() {
                       className='rounded-lg border border-[#d8cfc3] bg-white p-4'
                     >
                       <View className='border-l-4 border-[#d97706] pl-3'>
-                        <Text className='text-xl font-black text-[#1f1b17]'>
+                        <AppText className='text-xl font-black text-[#1f1b17]'>
                           {community.name}
-                        </Text>
+                        </AppText>
                       </View>
                       {community.members.map((member) => {
                         const fullName = [member.firstName, member.lastName]
@@ -412,24 +413,24 @@ export default function CommunityTab() {
                             className='mt-3 gap-1 border-t border-[#e8dfd2] pt-3'
                           >
                             <View className='flex-row items-center justify-between gap-3'>
-                              <Text className='flex-1 text-base font-bold text-[#1f1b17]'>
+                              <AppText className='flex-1 text-base font-bold text-[#1f1b17]'>
                                 {fullName || member.email}
                                 {member.isCurrentUser ? ' (Me)' : ''}
-                              </Text>
+                              </AppText>
                               {member.isManager && (
                                 <View className='flex-row items-center gap-1'>
-                                  <Text className='text-base text-[#d97706]'>
+                                  <AppText className='text-base text-[#d97706]'>
                                     ★
-                                  </Text>
-                                  <Text className='text-sm font-semibold text-[#8a5b00]'>
+                                  </AppText>
+                                  <AppText className='text-sm font-semibold text-[#8a5b00]'>
                                     Manager
-                                  </Text>
+                                  </AppText>
                                 </View>
                               )}
                             </View>
-                            <Text className='text-sm text-[#6c6259]'>
+                            <AppText className='text-sm text-[#6c6259]'>
                               {member.email}
-                            </Text>
+                            </AppText>
                           </View>
                         );
                       })}

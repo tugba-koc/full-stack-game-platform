@@ -13,3 +13,4 @@ export { default as DateOrder } from './DateOrder';
 export { default as HistoryViewSelector } from './HistoryViewSelector';
 export { default as TransactionsTable } from './TransactionsTable';
 export { default as TransactionHistoryPanel } from './TransactionHistoryPanel';
+export { default as ProfileSection } from './ProfileSection';

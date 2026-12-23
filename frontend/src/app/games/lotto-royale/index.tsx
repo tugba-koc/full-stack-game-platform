@@ -1,16 +1,23 @@
-import PrimaryButton from '@/components/Buttons/PrimaryButton';
-import { TIME_LIMIT } from '@/components/constants';
+import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
+import {
+  TIME_LIMIT } from '@/components/constants';
 import {
   GameSelectionLoading,
   GameTimeout,
   GameTimer,
-} from '@/components/partials';
+  } from '@/components/partials';
 import usePostTransaction from '@/hooks/usePostTransaction';
 import axios from 'axios';
-import { Href, useRouter } from 'expo-router';
+import { Href,
+  useRouter } from 'expo-router';
 import styles from './styles';
-import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import React, { useEffect,
+  useRef,
+  useState } from 'react';
+import { ScrollView,
+  View
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const GAME_ID = process.env.EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID || '';
@@ -109,7 +116,7 @@ const Games = () => {
         <View style={styles.gameContent}>
           <GameTimer timeLeft={timeLeft} />
 
-          <Text style={styles.prompt}>Choose a number</Text>
+          <AppText style={styles.prompt}>Choose a number</AppText>
           {options.map((number, index) => (
             <View
               key={number}
@@ -128,9 +135,9 @@ const Games = () => {
             </View>
           ))}
           {selectedIndex !== null && (
-            <Text style={styles.selectionText}>
+            <AppText style={styles.selectionText}>
               Your choice: {options[selectedIndex]}
-            </Text>
+            </AppText>
           )}
         </View>
       </ScrollView>

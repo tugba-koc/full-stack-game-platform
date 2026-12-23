@@ -74,6 +74,25 @@
       "backToHome": "Back to home"
     }
   },
+  "account": {
+    "tabs": {
+      "profile": "Profile",
+      "transactions": "Transactions",
+      "balance": "Balance"
+    },
+    "profile": {
+      "emailLabel": "Registered email",
+      "unsubscribe": "Unsubscribe",
+      "unsubscribing": "Unsubscribing...",
+      "loadError": "Could not load your profile.",
+      "confirmTitle": "Unsubscribe?",
+      "confirmMessage": "Are you sure you want to unsubscribe? Your account and community memberships will be removed.",
+      "confirmAction": "Yes, unsubscribe",
+      "cancelAction": "Cancel",
+      "success": "Your account has been unsubscribed.",
+      "error": "Could not unsubscribe. Please try again."
+    }
+  },
   "welcome": {
     "eyebrow": "Your next favorite game is here",
     "title": "Ready to play?",

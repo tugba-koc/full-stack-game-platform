@@ -1,22 +1,30 @@
 import React from 'react';
-import { Link } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import { Href, Link } from 'expo-router';
+import { StyleSheet,
+  View
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Logo from './Logo';
 
-const Brand = ({ color }: { color?: string }) => {
+type BrandProps = {
+  color?: string;
+  href?: Href;
+};
+
+const Brand = ({ color, href = '/' }: BrandProps) => {
   const { t } = useTranslation();
 
   return (
-    <Link href='/'>
+    <Link href={href}>
       <View className='items-center flex-row gap-2'>
         <Logo />
-        <Text
+        <AppText
           className={`text-3xl font-black text-center ${color ?? 'text-red-600'}`}
           style={styles.name}
         >
           {t('home.brand')}
-        </Text>
+        </AppText>
       </View>
     </Link>
   );

@@ -1,13 +1,25 @@
-import PrimaryButton from '@/components/Buttons/PrimaryButton';
-import SecondaryButton from '@/components/Buttons/SecondaryButton';
-import WarningText from '@/components/atoms/WarningText';
-import { parseResponsibleGamingNotice, PopupCopy } from '@/helper/responsibleGaming';
+import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
+import SecondaryButton from '@/components/atoms/buttons/SecondaryButton';
+import WarningText from '@/components/atoms/text/WarningText';
+import {
+  parseResponsibleGamingNotice,
+  PopupCopy } from '@/helper/responsibleGaming';
 import useCheckGameBalance from '@/hooks/useCheckGameBalance';
 import { getResponsibleGamingNotice } from '@/services/postTransaction';
 import * as SecureStore from 'expo-secure-store';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams,
+  useRouter } from 'expo-router';
+import AppText from '@/components/atoms/text/AppText';
+import React, { useMemo,
+  useRef,
+  useState } from 'react';
+import { Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View
+} from 'react-native';
 
 const GameResult = () => {
   const router = useRouter();
@@ -76,9 +88,9 @@ const GameResult = () => {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.noticeCard} accessibilityViewIsModal>
-            <Text style={styles.noticeTitle} accessibilityRole='header'>
+            <AppText style={styles.noticeTitle} accessibilityRole='header'>
               {notice?.title}
-            </Text>
+            </AppText>
             <WarningText className='text-center text-[#52635e]'>
               {notice?.body}
             </WarningText>
@@ -87,7 +99,7 @@ const GameResult = () => {
               onPress={dismissNotice}
               style={styles.dismissButton}
             >
-              <Text style={styles.dismissText}>Dismiss</Text>
+              <AppText style={styles.dismissText}>Dismiss</AppText>
             </Pressable>
           </View>
         </View>
@@ -96,24 +108,24 @@ const GameResult = () => {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.eyebrow}>GAME PLATFORM</Text>
+        <AppText style={styles.eyebrow}>GAME PLATFORM</AppText>
         <View style={styles.result}>
-          <Text style={styles.title}>
+          <AppText style={styles.title}>
             {hasWon ? '🎉 You won!' : 'Better luck next time'}
-          </Text>
-          <Text style={[styles.amount, hasWon && styles.amountWon]}>
+          </AppText>
+          <AppText style={[styles.amount, hasWon && styles.amountWon]}>
             {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}
-          </Text>
-          <Text style={styles.description}>
+          </AppText>
+          <AppText style={styles.description}>
             {hasWon
               ? 'Congratulations, your prize has been added to your balance.'
               : "You didn't win this time. Try again!"}
-          </Text>
+          </AppText>
           {selectedNumber ? (
-            <Text style={styles.selectedNumber}>
+            <AppText style={styles.selectedNumber}>
               Your pick:{' '}
-              <Text style={styles.selectedNumberValue}>{selectedNumber}</Text>
-            </Text>
+              <AppText style={styles.selectedNumberValue}>{selectedNumber}</AppText>
+            </AppText>
           ) : null}
         </View>
         <PrimaryButton

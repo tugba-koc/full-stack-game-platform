@@ -1,8 +1,8 @@
 import React from 'react';
+import AppText from '@/components/atoms/text/AppText';
 import {
   ActivityIndicator,
   StyleProp,
-  Text,
   TouchableOpacity,
   TouchableOpacityProps,
   ViewStyle,
@@ -18,25 +18,31 @@ const buttonVariants = {
     container: 'border border-red-500 bg-white',
     text: 'text-red-500',
   },
+  ghost: {
+    container: 'bg-transparent',
+    text: 'text-slate-500',
+  },
 } as const;
 
-type UiButtonProps = Omit<TouchableOpacityProps, 'style'> & {
+type AppButtonProps = Omit<TouchableOpacityProps, 'style'> & {
   title: string;
   variant?: keyof typeof buttonVariants;
   loading?: boolean;
   className?: string;
+  textClassName?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-const UiButton = ({
+const AppButton = ({
   title,
   variant = 'primary',
   loading = false,
   disabled,
   className,
+  textClassName,
   style,
   ...props
-}: UiButtonProps) => {
+}: AppButtonProps) => {
   const styles = buttonVariants[variant];
   const isDisabled = disabled || loading;
 
@@ -59,17 +65,18 @@ const UiButton = ({
           color={variant === 'secondary' ? '#ef4444' : '#9ca3af'}
         />
       ) : (
-        <Text
+        <AppText
           className={cn(
             'text-center text-base font-semibold',
             isDisabled ? 'text-gray-400' : styles.text,
+            textClassName,
           )}
         >
           {title}
-        </Text>
+        </AppText>
       )}
     </TouchableOpacity>
   );
 };
 
-export default UiButton;
+export default AppButton;

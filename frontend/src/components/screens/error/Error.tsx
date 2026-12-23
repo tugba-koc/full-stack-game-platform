@@ -1,8 +1,10 @@
-import { useRouter } from 'expo-router';
+import {
+  useRouter } from 'expo-router';
 import React from 'react';
-import { Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PrimaryButton from '../../Buttons/PrimaryButton';
+import PrimaryButton from '../../atoms/buttons/PrimaryButton';
 import styles from './Error.styles';
 import { Brand } from '@/components/partials';
 
@@ -13,11 +15,11 @@ const ErrorScreen = React.memo(function ErrorScreen() {
     <SafeAreaView style={styles.screen}>
       <Brand color='text-gray-500' />
       <View style={styles.content}>
-        <Text style={styles.title}>A problem occurred</Text>
-        <Text style={styles.message}>
+        <AppText style={styles.title}>A problem occurred</AppText>
+        <AppText style={styles.message}>
           We couldn&apos;t complete your request, so this game wasn&apos;t recorded.
           Please try again later.
-        </Text>
+        </AppText>
       </View>
       <View style={styles.actions}>
         <PrimaryButton

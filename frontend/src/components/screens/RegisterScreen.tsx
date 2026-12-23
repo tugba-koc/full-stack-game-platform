@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
-import InputField from '../Form/InputField';
-import { Text, TouchableOpacity, View } from 'react-native';
-import ErrorText from '@/components/atoms/ErrorText';
-import PrimaryButton from '../Buttons/PrimaryButton';
+import AppText from '@/components/atoms/text/AppText';
+import InputField from '../molecules/InputField';
+import {
+  TouchableOpacity,
+  View
+} from 'react-native';
+import ErrorText from '@/components/atoms/text/ErrorText';
+import PrimaryButton from '../atoms/buttons/PrimaryButton';
 import {
   isValidEmail,
   isValidPassword,
@@ -71,9 +75,9 @@ const RegisterScreen = () => {
 
   return (
     <View className='px-4 gap-4'>
-      <Text className='text-2xl font-bold text-center text-slate-900'>
+      <AppText className='text-2xl font-bold text-center text-slate-900'>
         Register
-      </Text>
+      </AppText>
       <View>
         <InputField
           icon='mail'
@@ -101,9 +105,9 @@ const RegisterScreen = () => {
           }}
         />
         {showFormatHints.email && !isValidEmail(email) && (
-          <Text className='text-sm text-slate-500 mt-0'>
+          <AppText className='text-sm text-slate-500 mt-0'>
             Email must be in a valid format (e.g., example@example.com)
-          </Text>
+          </AppText>
         )}
       </View>
       <View className=''>
@@ -133,10 +137,10 @@ const RegisterScreen = () => {
           }}
         />
         {showFormatHints.firstName && !isValidUsername(firstName) && (
-          <Text className='text-sm text-slate-500'>
+          <AppText className='text-sm text-slate-500'>
             Username must be between 3 and 20 characters long and can only
             contain letters, numbers, and underscores.
-          </Text>
+          </AppText>
         )}
       </View>
       <View className=''>
@@ -166,10 +170,10 @@ const RegisterScreen = () => {
           }}
         />
         {showFormatHints.lastName && !isValidUsername(lastName) && (
-          <Text className='text-sm text-slate-500'>
+          <AppText className='text-sm text-slate-500'>
             Username must be between 3 and 20 characters long and can only
             contain letters, numbers, and underscores.
-          </Text>
+          </AppText>
         )}
       </View>
       <View className=''>
@@ -199,11 +203,11 @@ const RegisterScreen = () => {
           }}
         />
         {showFormatHints.password && !isValidPassword(password) && (
-          <Text className='text-sm text-slate-500'>
+          <AppText className='text-sm text-slate-500'>
             Password must be at least 8 characters long and contain at least one
             letter and one number. Only letters, numbers, periods, and commas
             are allowed.
-          </Text>
+          </AppText>
         )}
       </View>
       {errorRegister !== '' && (
@@ -226,9 +230,9 @@ const RegisterScreen = () => {
         onPress={callRegisterApi}
       />
       <TouchableOpacity onPress={redirectToLogin}>
-        <Text className='text-base font-semibold text-rose-600 text-center'>
-          Already have an account? <Text className='text-rose-600'>Login</Text>
-        </Text>
+        <AppText className='text-base font-semibold text-rose-600 text-center'>
+          Already have an account? <AppText className='text-rose-600'>Login</AppText>
+        </AppText>
       </TouchableOpacity>
     </View>
   );

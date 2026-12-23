@@ -1,8 +1,12 @@
-import PrimaryButton from '@/components/Buttons/PrimaryButton';
-import SecondaryButton from '@/components/Buttons/SecondaryButton';
+import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
+import SecondaryButton from '@/components/atoms/buttons/SecondaryButton';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import {
+  useTranslation } from 'react-i18next';
+import { StyleSheet,
+  View
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 type GameTimeoutProps = {
@@ -16,9 +20,9 @@ const GameTimeout = ({ onRetry, onExit }: GameTimeoutProps) => {
   return (
     <View className='flex-1 bg-[#08090b]'>
       <SafeAreaView style={styles.screen}>
-        <Text style={styles.eyebrow}>{t('games.timeout.eyebrow')}</Text>
-        <Text style={styles.title}>{t('games.timeout.title')}</Text>
-        <Text style={styles.message}>{t('games.timeout.message')}</Text>
+        <AppText style={styles.eyebrow}>{t('games.timeout.eyebrow')}</AppText>
+        <AppText style={styles.title}>{t('games.timeout.title')}</AppText>
+        <AppText style={styles.message}>{t('games.timeout.message')}</AppText>
         <View style={styles.retryButton}>
           <PrimaryButton title={t('games.timeout.tryAgain')} onPress={onRetry} />
           <SecondaryButton

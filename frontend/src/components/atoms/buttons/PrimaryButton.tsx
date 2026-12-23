@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
-import UiButton from '@/components/atoms/UiButton';
+import AppButton from './AppButton';
 
 type PrimaryButtonProps = {
   title: string;
@@ -18,17 +18,15 @@ const PrimaryButton = ({
   loading,
   style,
   className,
-}: PrimaryButtonProps) => {
-  return (
-    <UiButton
-      title={title}
-      onPress={onPress}
-      disabled={disabled}
-      loading={loading}
-      className={className}
-      style={style}
-    />
-  );
-};
+}: PrimaryButtonProps) => (
+  <AppButton
+    title={title}
+    onPress={onPress}
+    disabled={disabled}
+    loading={loading}
+    className={className}
+    style={style}
+  />
+);
 
 export default PrimaryButton;

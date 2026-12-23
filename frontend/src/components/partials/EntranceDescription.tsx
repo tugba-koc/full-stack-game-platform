@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import {
+  View
+} from 'react-native';
 import { Href, useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import Logo from './Logo';
-import PrimaryButton from '../Buttons/PrimaryButton';
+import PrimaryButton from '../atoms/buttons/PrimaryButton';
 import { UI_PAGES } from '../screens/constants';
-import SecondaryButton from '../Buttons/SecondaryButton';
+import SecondaryButton from '../atoms/buttons/SecondaryButton';
 import useGetBalance from '@/hooks/useGetBalance';
 import { clearSession } from '@/helper';
 import { useTranslation } from 'react-i18next';
@@ -44,9 +47,9 @@ const EntranceDescription = () => {
         {isUserLoggedIn === true ? (
           <View className='gap-2 flex flex-row items-end'>
             <View className='px-4 py-2'>
-              <Text className='text-lg font-bold text-red-600'>
+              <AppText className='text-lg font-bold text-red-600'>
                 {t('home.entrance.balance', { value: showBalance ?? '--' })}
-              </Text>
+              </AppText>
             </View>
             <SecondaryButton
               title={t('home.entry.logout')}
@@ -62,12 +65,12 @@ const EntranceDescription = () => {
           />
         )}
       </View>
-      <Text className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
+      <AppText className='mt-3 text-4xl font-black leading-[44px] text-[#1f1b17]'>
         {t('home.entrance.title')}
-      </Text>
-      <Text className='mt-3 max-w-[320px] text-base leading-6 text-[#5b5149]'>
+      </AppText>
+      <AppText className='mt-3 max-w-[320px] text-base leading-6 text-[#5b5149]'>
         {t('home.entrance.description')}
-      </Text>
+      </AppText>
     </View>
   );
 };

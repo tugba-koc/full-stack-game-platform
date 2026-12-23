@@ -1,12 +1,12 @@
 import React from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import WelcomeScreen from '@/components/screens/WelcomeScreen';
+import { View } from 'react-native';
 
 const WelcomeRoute = () => {
   return (
-    <SafeAreaView className='flex-1 justify-center bg-white'>
+    <View className='flex-1'>
       <WelcomeScreen />
-    </SafeAreaView>
+    </View>
   );
 };
 

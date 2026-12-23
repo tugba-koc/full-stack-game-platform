@@ -1,5 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import {
+  StyleSheet,
+  View
+} from 'react-native';
 
 type GameTimerProps = {
   timeLeft: number;
@@ -8,8 +12,8 @@ type GameTimerProps = {
 const GameTimer = ({ timeLeft }: GameTimerProps) => (
   <View style={styles.timerPanel}>
     <View style={styles.timerHeader}>
-      <Text style={styles.timerEyebrow}>TIME</Text>
-      <Text style={styles.timerDigits}>{timeLeft}s</Text>
+      <AppText style={styles.timerEyebrow}>TIME</AppText>
+      <AppText style={styles.timerDigits}>{timeLeft}s</AppText>
     </View>
     <View style={styles.progressTrack}>
       <View

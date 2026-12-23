@@ -1,42 +1,85 @@
-import PrimaryButton from '@/components/Buttons/PrimaryButton';
+import PrimaryButton from '@/components/atoms/buttons/PrimaryButton';
 import {
   HistoryViewSelector,
   Logo,
+  ProfileSection,
   TransactionHistoryPanel,
-} from '@/components/partials';
+  } from '@/components/partials';
 import BalanceHistoryChart from '@/components/partials/BalanceHistoryChart';
 import { clearSession } from '@/helper';
 import useGetBalance from '@/hooks/useGetBalance';
 import useGetTransactions from '@/hooks/useGetTransactions';
 import useGetUser from '@/hooks/useGetUser';
+import deleteAccount from '@/services/deleteAccount';
+import removeAccountFromCommunities from '@/services/removeAccountFromCommunities';
+import * as SecureStore from 'expo-secure-store';
+import { useTranslation } from 'react-i18next';
+import AppText from '@/components/atoms/text/AppText';
 import React, { useState } from 'react';
 import {
+  Alert,
   ActivityIndicator,
   Pressable,
   ScrollView,
-  Text,
-  View,
+  View
 } from 'react-native';
 
 const Account = () => {
+  const { t } = useTranslation();
   const { balance, isLoading: isBalanceLoading } = useGetBalance();
-  const [accountTab, setAccountTab] = useState<'transactions' | 'balance'>(
-    'transactions',
-  );
+  const [accountTab, setAccountTab] = useState<
+    'profile' | 'transactions' | 'balance'
+  >('profile');
   const [historyView, setHistoryView] = useState<'table' | 'chart'>('table');
-  const user = useGetUser();
+  const { user, isLoading: isUserLoading, error: userError } = useGetUser();
+  const [isUnsubscribing, setIsUnsubscribing] = useState(false);
+  const [unsubscribeError, setUnsubscribeError] = useState(false);
+
+  const unsubscribe = async () => {
+    setIsUnsubscribing(true);
+    setUnsubscribeError(false);
+    try {
+      const token = await SecureStore.getItemAsync('token');
+      if (!token) {
+        throw new Error('Authentication token is missing');
+      }
+      await removeAccountFromCommunities(token);
+      await deleteAccount(token);
+      await clearSession('/');
+    } catch (error) {
+      console.error('Account unsubscribe failed:', error);
+      setUnsubscribeError(true);
+    } finally {
+      setIsUnsubscribing(false);
+    }
+  };
+
+  const confirmUnsubscribe = () => {
+    Alert.alert(
+      t('account.profile.confirmTitle'),
+      t('account.profile.confirmMessage'),
+      [
+        { text: t('account.profile.cancelAction'), style: 'cancel' },
+        {
+          text: t('account.profile.confirmAction'),
+          style: 'destructive',
+          onPress: () => void unsubscribe(),
+        },
+      ],
+    );
+  };
 
   return (
     <View className='flex-1'>
       <View className='px-4 py-4 flex flex-row justify-between items-center'>
         <View className='pt-4 flex flex-row items-center'>
           <Logo />
-          <Text className='text-2xl font-normal leading-[44px] text-[#1f1b17]'>
+          <AppText className='text-2xl font-normal leading-[44px] text-[#1f1b17]'>
             Welcome{' '}
-            <Text className='font-black'>
+            <AppText className='font-black'>
               {user ? ` ${user.firstName}!` : ''}
-            </Text>
-          </Text>
+            </AppText>
+          </AppText>
         </View>
 
         <PrimaryButton
@@ -50,7 +93,7 @@ const Account = () => {
         className='mx-6 mt-5 flex-row border-b border-[#e8dfd2]'
         accessibilityRole='tablist'
       >
-        {(['transactions', 'balance'] as const).map((tab) => {
+        {(['profile', 'transactions', 'balance'] as const).map((tab) => {
           const isSelected = accountTab === tab;
 
           return (
@@ -63,13 +106,13 @@ const Account = () => {
               }`}
               onPress={() => setAccountTab(tab)}
             >
-              <Text
+              <AppText
                 className={`text-base font-bold capitalize ${
                   isSelected ? 'text-[#1f1b17]' : 'text-[#8a8076]'
                 }`}
               >
-                {tab}
-              </Text>
+                {t(`account.tabs.${tab}`)}
+              </AppText>
             </Pressable>
           );
         })}
@@ -82,12 +125,23 @@ const Account = () => {
           />
         </View>
       ) : null}
-      <AccountActivity
-        accountTab={accountTab}
-        balance={balance}
-        isBalanceLoading={isBalanceLoading}
-        historyView={historyView}
-      />
+      {accountTab === 'profile' ? (
+        <ProfileSection
+          user={user}
+          isLoading={isUserLoading}
+          error={userError}
+          isUnsubscribing={isUnsubscribing}
+          actionError={unsubscribeError}
+          onUnsubscribe={confirmUnsubscribe}
+        />
+      ) : (
+        <AccountActivity
+          accountTab={accountTab}
+          balance={balance}
+          isBalanceLoading={isBalanceLoading}
+          historyView={historyView}
+        />
+      )}
     </View>
   );
 };
@@ -113,9 +167,9 @@ const AccountActivity = ({
 
     if (error && !hasLoaded) {
       return (
-        <Text className='mt-8 px-6 text-base text-[#d7263d]'>
+        <AppText className='mt-8 px-6 text-base text-[#d7263d]'>
           Failed to load transactions.
-        </Text>
+        </AppText>
       );
     }
 
@@ -140,22 +194,22 @@ const AccountActivity = ({
       showsVerticalScrollIndicator={false}
     >
       <View className='mx-6 mt-6 border-b border-[#e8dfd2] pb-6'>
-        <Text className='text-sm font-bold uppercase text-[#6c6259]'>
+        <AppText className='text-sm font-bold uppercase text-[#6c6259]'>
           Current balance
-        </Text>
+        </AppText>
         {isBalanceLoading ? (
           <ActivityIndicator className='mt-4 self-start' />
         ) : balance === null ? (
-          <Text className='mt-3 text-base text-[#d7263d]'>
+          <AppText className='mt-3 text-base text-[#d7263d]'>
             Balance unavailable.
-          </Text>
+          </AppText>
         ) : (
-          <Text className='mt-2 text-4xl font-black text-[#1f1b17]'>
+          <AppText className='mt-2 text-4xl font-black text-[#1f1b17]'>
             {balance.toLocaleString(undefined, {
               maximumFractionDigits: 2,
             })}{' '}
             $
-          </Text>
+          </AppText>
         )}
       </View>
       <BalanceHistoryChart

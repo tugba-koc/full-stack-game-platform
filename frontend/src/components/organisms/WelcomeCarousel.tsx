@@ -1,26 +1,24 @@
 import React, { useRef, useState } from 'react';
+import AppText from '@/components/atoms/text/AppText';
 import {
   FlatList,
   Image,
   ImageSourcePropType,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
-  View,
+  View
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-import PrimaryButton from '../Buttons/PrimaryButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PrimaryButton from '../atoms/buttons/PrimaryButton';
+import AppButton from '../atoms/buttons/AppButton';
 
 const SLIDE_COUNT = 3;
 const FIRST_SLIDE = 0;
 const LAST_SLIDE = SLIDE_COUNT - 1;
-const HORIZONTAL_PADDING = 24;
-const CARD_GAP = 16;
-const CARD_RADIUS = 32;
 const DISCOVER_IMAGE: ImageSourcePropType = {
   uri: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=85',
 };
@@ -54,6 +52,7 @@ const slides = [
     icon: 'people-outline',
     color: 'bg-[#172554]',
     iconColor: '#fbbf24',
+    image: undefined,
     titleKey: 'welcome.steps.rewards.title',
     descriptionKey: 'welcome.steps.rewards.description',
     accessibilityLabelKey: 'welcome.steps.rewards.accessibilityLabel',
@@ -99,16 +98,18 @@ type WelcomeCarouselProps = {
 
 const WelcomeCarousel = ({ onComplete }: WelcomeCarouselProps) => {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<(typeof slides)[number]>>(null);
   const [activeIndex, setActiveIndex] = useState(FIRST_SLIDE);
-  const cardWidth = width - HORIZONTAL_PADDING * 2;
   const isLastSlide = activeIndex === LAST_SLIDE;
+  const isDarkSlide =
+    Boolean(slides[activeIndex].image) ||
+    slides[activeIndex].id === 'rewards';
+  const slideHeight = height;
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const nextIndex = Math.round(
-      event.nativeEvent.contentOffset.x / (cardWidth + CARD_GAP),
-    );
+    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
     setActiveIndex(Math.max(FIRST_SLIDE, Math.min(nextIndex, LAST_SLIDE)));
   };
 
@@ -125,123 +126,141 @@ const WelcomeCarousel = ({ onComplete }: WelcomeCarouselProps) => {
   };
 
   return (
-    <View className='flex-1 justify-between'>
-      <View className='flex-row items-center justify-between px-6 pt-3'>
-        <Text className='text-xs font-bold uppercase tracking-[2px] text-slate-500'>
-          {t('welcome.eyebrow')}
-        </Text>
-        <Pressable
-          accessibilityRole='button'
-          accessibilityLabel={t('welcome.skip')}
-          className='rounded-full px-3 py-2'
-          onPress={onComplete}
-        >
-          <Text className='font-semibold text-slate-500'>
-            {t('welcome.skip')}
-          </Text>
-        </Pressable>
-      </View>
-
-      <View>
-        <Text className='px-6 pb-6 text-4xl font-black leading-10 text-slate-950'>
-          {t('welcome.title')}
-        </Text>
-        <FlatList
-          ref={listRef}
-          data={slides}
-          horizontal
-          pagingEnabled={false}
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={cardWidth + CARD_GAP}
-          decelerationRate='fast'
-          contentContainerStyle={{ paddingHorizontal: HORIZONTAL_PADDING }}
-          ItemSeparatorComponent={() => <View style={{ width: CARD_GAP }} />}
-          keyExtractor={(item) => item.id}
-          onMomentumScrollEnd={handleScroll}
-          renderItem={({ item }) => (
-            <View
-              accessible
-              accessibilityLabel={t(item.accessibilityLabelKey)}
-              className={`${item.color} justify-between p-7`}
-              style={{
-                width: cardWidth,
-                minHeight: width * 0.95,
-                borderRadius: CARD_RADIUS,
-                overflow: 'hidden',
-              }}
-            >
-              {item.id === 'rewards' ? <CommunityGradient /> : null}
-              {item.id === 'rewards' ? <CommunityNetworkVisual /> : null}
-              {item.image ? (
-                <>
-                  <Image
-                    accessibilityIgnoresInvertColors
-                    source={item.image}
-                    style={StyleSheet.absoluteFillObject}
-                    resizeMode='cover'
-                  />
-                  <View className='absolute inset-0 bg-slate-950/35' />
-                </>
-              ) : null}
-              <View className='h-16 w-16 items-center justify-center rounded-2xl bg-white/80'>
-                <Ionicons name={item.icon} size={32} color={item.iconColor} />
-              </View>
-              <View>
-                <Text
-                  className={`mb-3 text-3xl font-black leading-9 ${
-                    item.image || item.id === 'rewards'
-                      ? 'text-white'
-                      : 'text-slate-950'
-                  }`}
-                >
-                  {t(item.titleKey)}
-                </Text>
-                <Text
-                  className={`text-base leading-6 ${
-                    item.image || item.id === 'rewards'
-                      ? 'text-white/90'
-                      : 'text-slate-700'
-                  }`}
-                >
-                  {t(item.descriptionKey)}
-                </Text>
-              </View>
+    <View className='flex-1'>
+      <FlatList
+        ref={listRef}
+        data={slides}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        decelerationRate='fast'
+        contentContainerStyle={styles.listContent}
+        keyExtractor={(item) => item.id}
+        onMomentumScrollEnd={handleScroll}
+        renderItem={({ item }) => (
+          <View
+            accessible
+            accessibilityLabel={t(item.accessibilityLabelKey)}
+            className={`${item.color} flex-1 justify-end px-7 pb-40 pt-24`}
+            style={[styles.slide, { height: slideHeight, width }]}
+          >
+            {item.id === 'rewards' ? <CommunityGradient /> : null}
+            {item.id === 'rewards' ? <CommunityNetworkVisual /> : null}
+            {item.image ? (
+              <>
+                <Image
+                  accessibilityIgnoresInvertColors
+                  source={item.image}
+                  style={StyleSheet.absoluteFillObject}
+                  resizeMode='cover'
+                />
+                <View className='absolute inset-0 bg-slate-950/55' />
+              </>
+            ) : null}
+            <View>
+              <AppText
+                className={`mb-3 text-3xl font-black leading-9 ${
+                  item.image || item.id === 'rewards'
+                    ? 'text-white'
+                    : 'text-slate-950'
+                }`}
+              >
+                {t(item.titleKey)}
+              </AppText>
+              <AppText
+                className={`text-base leading-6 ${
+                  item.image || item.id === 'rewards'
+                    ? 'text-white/90'
+                    : 'text-slate-700'
+                }`}
+              >
+                {t(item.descriptionKey)}
+              </AppText>
             </View>
-          )}
-        />
-      </View>
+          </View>
+        )}
+      />
 
-      <View className='px-6 pb-6 pt-5'>
+      <View pointerEvents='box-none' className='absolute inset-0'>
+        <View
+          className='flex-row items-center justify-between px-6'
+          style={[styles.header, { paddingTop: insets.top + 24 }]}
+        >
+          <View>
+            <AppText
+              className={`text-xs font-bold uppercase tracking-[2px] ${
+                isDarkSlide ? 'text-white/80' : 'text-slate-500'
+              }`}
+            >
+              {t('welcome.eyebrow')}
+            </AppText>
+            <AppText
+              className={`mt-2 text-4xl font-black leading-10 ${
+                isDarkSlide ? 'text-white' : 'text-slate-950'
+              }`}
+            >
+              {t('welcome.title')}
+            </AppText>
+          </View>
+          <AppButton
+            variant='ghost'
+            accessibilityRole='button'
+            accessibilityLabel={t('welcome.skip')}
+            className='rounded-full px-3 py-2'
+            textClassName={
+              isDarkSlide ? 'text-white' : 'text-slate-500'
+            }
+            onPress={onComplete}
+            title={t('welcome.skip')}
+          />
+        </View>
+
+        <View
+          className='absolute bottom-0 left-0 right-0 px-6 pt-5'
+          style={{ paddingBottom: insets.bottom + 24 }}
+        >
         <View
           accessible
           accessibilityLabel={t('welcome.progress', {
             current: activeIndex + 1,
             total: SLIDE_COUNT,
           })}
-          className='mb-5 flex-row items-center justify-between'
+          className='mb-5 flex-row items-center justify-center'
         >
           <View className='flex-row gap-2'>
             {slides.map((slide, index) => (
               <View
                 key={slide.id}
                 className={`h-2 rounded-full ${
-                  index === activeIndex ? 'w-8 bg-slate-950' : 'w-2 bg-slate-300'
+                  index === activeIndex
+                    ? `w-8 ${isDarkSlide ? 'bg-white' : 'bg-slate-950'}`
+                    : `w-2 ${isDarkSlide ? 'bg-white/50' : 'bg-slate-300'}`
                 }`}
               />
             ))}
           </View>
-          <Text className='text-sm font-semibold text-slate-400'>
-            {activeIndex + 1}/{SLIDE_COUNT}
-          </Text>
         </View>
         <PrimaryButton
           title={t(isLastSlide ? 'welcome.start' : 'welcome.next')}
           onPress={goToNextSlide}
-          className='min-h-14 bg-slate-950'
+          className='min-h-14 !bg-red-500'
         />
+      </View>
       </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  listContent: {
+    flexGrow: 1,
+  },
+  slide: {
+    overflow: 'hidden',
+  },
+  header: {
+    minHeight: 96,
+  },
+});
 
 export default WelcomeCarousel;

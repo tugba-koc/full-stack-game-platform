@@ -1,5 +1,7 @@
 import useCheckGameBalance from '@/hooks/useCheckGameBalance';
-import { useRouter } from 'expo-router';
+import {
+  useRouter } from 'expo-router';
+import AppText from '@/components/atoms/text/AppText';
 import React, { useState } from 'react';
 import {
   ImageBackground,
@@ -8,9 +10,8 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
-  View,
+  View
 } from 'react-native';
 import { heroStyles } from './home.styles';
 import { useTranslation } from 'react-i18next';
@@ -82,18 +83,18 @@ export default function HeroSlide({
             >
               <View className='flex-1 justify-between rounded-[28px] bg-black/25 p-6'>
                 <View className='self-start rounded-full bg-white/85 px-4 py-2'>
-                  <Text className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
+                  <AppText className='text-xs font-bold uppercase tracking-[2px] text-[#2f221b]'>
                     {t('home.heroRecommendation')}
-                  </Text>
+                  </AppText>
                 </View>
 
                 <View>
-                  <Text className='text-3xl font-black leading-9 text-white'>
+                  <AppText className='text-3xl font-black leading-9 text-white'>
                     {t(titleKey)}
-                  </Text>
-                  <Text className='mt-3 text-base leading-6 text-white/90'>
+                  </AppText>
+                  <AppText className='mt-3 text-base leading-6 text-white/90'>
                     {t(subtitleKey)}
-                  </Text>
+                  </AppText>
                 </View>
               </View>
             </ImageBackground>

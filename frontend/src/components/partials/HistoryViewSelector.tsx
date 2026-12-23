@@ -1,5 +1,9 @@
 import React, { memo } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import {
+  Pressable,
+  View
+} from 'react-native';
 
 type HistoryView = 'table' | 'chart';
 
@@ -28,13 +32,13 @@ const HistoryViewSelector = memo(function HistoryViewSelector({
             }`}
             onPress={() => onHistoryViewChange(view)}
           >
-            <Text
+            <AppText
               className={`text-sm font-bold capitalize ${
                 isSelected ? 'text-[#1f1b17]' : 'text-[#6c6259]'
               }`}
             >
               {view}
-            </Text>
+            </AppText>
           </Pressable>
         );
       })}

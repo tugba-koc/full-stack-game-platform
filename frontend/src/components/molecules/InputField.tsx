@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 import type { NativeSyntheticEvent } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import ErrorText from '@/components/atoms/ErrorText';
-import AppText from '@/components/atoms/AppText';
+import ErrorText from '@/components/atoms/text/ErrorText';
+import AppText from '@/components/atoms/text/AppText';
 
 const styles = StyleSheet.create({
   icon: {

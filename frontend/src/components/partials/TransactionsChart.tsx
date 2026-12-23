@@ -1,8 +1,15 @@
-import { TransactionItem, TransactionOrder } from '@/services/getTransactions';
+import {
+  TransactionItem,
+  TransactionOrder } from '@/services/getTransactions';
 import { matchFont } from '@shopify/react-native-skia';
 import React from 'react';
-import { CartesianChart, Scatter } from 'victory-native';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import { CartesianChart,
+  Scatter } from 'victory-native';
+import { ScrollView,
+  useWindowDimensions,
+  View
+} from 'react-native';
 import { createChartPlotStyle } from './chart.styles';
 
 export default function TransactionsChart({
@@ -38,9 +45,9 @@ export default function TransactionsChart({
 
   if (chartData.length === 0) {
     return (
-      <Text className='mt-8 px-6 text-base text-[#6c6259]'>
+      <AppText className='mt-8 px-6 text-base text-[#6c6259]'>
         You have no transactions to chart yet.
-      </Text>
+      </AppText>
     );
   }
 
@@ -51,18 +58,18 @@ export default function TransactionsChart({
 
   return (
     <View className='mx-6 mt-8 rounded-lg border border-[#e8dfd2] bg-white p-5'>
-      <Text className='text-lg font-bold text-[#1f1b17]'>Winnings by game</Text>
-      <Text className='mt-1 text-sm text-[#6c6259]'>
+      <AppText className='text-lg font-bold text-[#1f1b17]'>Winnings by game</AppText>
+      <AppText className='mt-1 text-sm text-[#6c6259]'>
         {wins} wins from {chartData.length} plays
-      </Text>
+      </AppText>
       <View className='mt-3 flex-row items-center gap-5'>
         <View className='flex-row items-center gap-2'>
           <View className='h-2.5 w-2.5 rounded-full bg-[#16a34a]' />
-          <Text className='text-xs font-medium text-[#6c6259]'>Won</Text>
+          <AppText className='text-xs font-medium text-[#6c6259]'>Won</AppText>
         </View>
         <View className='flex-row items-center gap-2'>
           <View className='h-2.5 w-2.5 rounded-full bg-[#d7263d]' />
-          <Text className='text-xs font-medium text-[#6c6259]'>No win</Text>
+          <AppText className='text-xs font-medium text-[#6c6259]'>No win</AppText>
         </View>
       </View>
       <ScrollView

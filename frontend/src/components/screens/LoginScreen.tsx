@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import InputField from '../Form/InputField';
-import { Text, TouchableOpacity, View } from 'react-native';
-import PrimaryButton from '../Buttons/PrimaryButton';
+import AppText from '@/components/atoms/text/AppText';
+import InputField from '../molecules/InputField';
+import {
+  TouchableOpacity,
+  View
+} from 'react-native';
+import PrimaryButton from '../atoms/buttons/PrimaryButton';
 import { Href, useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import login from '@/services/login';
@@ -45,9 +49,9 @@ const LoginScreen = () => {
 
   return (
     <View className='gap-4'>
-      <Text className='text-2xl font-bold text-center text-slate-900'>
+      <AppText className='text-2xl font-bold text-center text-slate-900'>
         Login
-      </Text>
+      </AppText>
       <View className='px-4 gap-4'>
         <InputField
           icon='mail'
@@ -64,14 +68,14 @@ const LoginScreen = () => {
           secureTextEntry={true}
         />
         <TouchableOpacity onPress={redirectToForgotPassword}>
-          <Text className='text-base font-medium text-slate-500 text-right'>
+          <AppText className='text-base font-medium text-slate-500 text-right'>
             Forgot Password?
-          </Text>
+          </AppText>
         </TouchableOpacity>
         {errorLogin !== '' && (
-          <Text className='text-base font-medium text-red-500 text-center'>
+          <AppText className='text-base font-medium text-red-500 text-center'>
             {errorLogin}
-          </Text>
+          </AppText>
         )}
         <PrimaryButton
           disabled={email === '' || password === '' || isSubmitting}
@@ -80,9 +84,9 @@ const LoginScreen = () => {
           onPress={callLoginApi}
         />
         <TouchableOpacity onPress={redirectToSignup}>
-          <Text className='text-base font-semibold text-rose-600 text-center'>
+          <AppText className='text-base font-semibold text-rose-600 text-center'>
             Don&apos;t have an account? Sign up
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
     </View>

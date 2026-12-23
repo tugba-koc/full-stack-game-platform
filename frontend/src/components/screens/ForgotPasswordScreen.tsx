@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import InputField from '../Form/InputField';
-import { Text, TouchableOpacity, View } from 'react-native';
-import PrimaryButton from '../Buttons/PrimaryButton';
+import AppText from '@/components/atoms/text/AppText';
+import InputField from '../molecules/InputField';
+import {
+  TouchableOpacity,
+  View
+} from 'react-native';
+import PrimaryButton from '../atoms/buttons/PrimaryButton';
 import { Href, useRouter } from 'expo-router';
 import { UI_PAGES } from './constants';
 import forgotPassword from '@/services/forgotPassword';
@@ -40,14 +44,14 @@ const ForgotPasswordScreen = () => {
     return (
       <View className='flex-1 justify-center items-center gap-4'>
         <Ionicons name='checkmark-circle' size={64} color='green' />
-        <Text className='text-2xl font-bold text-center text-slate-900'>
+        <AppText className='text-2xl font-bold text-center text-slate-900'>
           Password Reset Successful!
-        </Text>
+        </AppText>
 
         <TouchableOpacity onPress={redirectToLogin}>
-          <Text className='text-base font-semibold text-rose-600 text-right'>
+          <AppText className='text-base font-semibold text-rose-600 text-right'>
             Go to Login
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
     );
@@ -55,9 +59,9 @@ const ForgotPasswordScreen = () => {
 
   return (
     <View className='gap-4'>
-      <Text className='text-2xl font-bold text-center text-slate-900'>
+      <AppText className='text-2xl font-bold text-center text-slate-900'>
         Forgot Password
-      </Text>
+      </AppText>
       <View className='px-4 gap-4'>
         <InputField
           icon='mail'
@@ -86,14 +90,14 @@ const ForgotPasswordScreen = () => {
           onPress={callForgetPasswordApi}
         />
         {errorForgetPassword !== '' && (
-          <Text className='text-base font-semibold text-rose-600 text-center'>
+          <AppText className='text-base font-semibold text-rose-600 text-center'>
             {errorForgetPassword}
-          </Text>
+          </AppText>
         )}
         <TouchableOpacity onPress={redirectToLogin}>
-          <Text className='text-base font-semibold text-rose-600 text-right'>
+          <AppText className='text-base font-semibold text-rose-600 text-right'>
             Remember your password? Login
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
     </View>

@@ -1,7 +1,11 @@
-import { TransactionOrder } from '@/services/getTransactions';
+import {
+  TransactionOrder } from '@/services/getTransactions';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import AppText from '@/components/atoms/text/AppText';
+import { Pressable,
+  View
+} from 'react-native';
 
 export default function DateOrder({
   order,
@@ -29,9 +33,9 @@ export default function DateOrder({
             color='#6c6259'
             accessible={false}
           />
-          <Text className='text-sm font-bold text-[#1f1b17]'>
+          <AppText className='text-sm font-bold text-[#1f1b17]'>
             {currentLabel}
-          </Text>
+          </AppText>
         </View>
       </Pressable>
     </View>
