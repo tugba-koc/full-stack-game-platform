@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   ballShadow: {
     borderRadius: 48,
     elevation: 6,
-    shadowColor: '#7f1d1d',
+    shadowColor: '#292524',
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.3,
     shadowRadius: 5,

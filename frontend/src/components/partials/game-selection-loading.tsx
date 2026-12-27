@@ -1,4 +1,4 @@
-import PrimaryButton from '@/components/atoms/buttons/primary-button';
+import AppButton from '@/components/atoms/buttons/app-button';
 import React, { useEffect, useRef } from 'react';
 import AppText from '@/components/atoms/text/app-text';
 import {
@@ -7,20 +7,16 @@ import {
   useWindowDimensions,
   View
 } from 'react-native';
-import styles, { createDynamicStyles } from './styles/game-selection-loading.styles';
+import styles from './styles/game-selection-loading.styles';
 
 type GameSelectionLoadingProps = {
   number: number;
 };
 
-const ballColors = ['#d7263d', '#2563eb', '#00875a', '#7b2cbf', '#e76f00'];
-
 const GameSelectionLoading = ({
   number,
 }: GameSelectionLoadingProps) => {
   const { height: screenHeight } = useWindowDimensions();
-  const ballColor = ballColors[number % ballColors.length];
-  const dynamicStyles = createDynamicStyles(ballColor);
   const entrance = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -53,13 +49,13 @@ const GameSelectionLoading = ({
       ]}
     >
       <View style={styles.celebration}>
-        <View style={[styles.halo, dynamicStyles.halo]} />
-        <View style={[styles.optionFrame, dynamicStyles.optionFrame]}>
+        <View style={styles.halo} />
+        <View style={styles.optionFrame}>
           <View style={styles.ballShadow}>
-            <PrimaryButton
+            <AppButton
+              variant='game'
               className='h-36 w-36'
               title={String(number)}
-              style={dynamicStyles.ballButton}
             />
           </View>
         </View>

@@ -14,6 +14,10 @@ const buttonVariants = {
     container: 'bg-red-500',
     text: 'text-white',
   },
+  game: {
+    container: 'bg-violet-700',
+    text: 'text-2xl text-white',
+  },
   secondary: {
     container: 'border border-red-500 bg-white',
     text: 'text-red-500',

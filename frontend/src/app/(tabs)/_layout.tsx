@@ -4,6 +4,13 @@ import { BOTTOM_TABS } from '@/constants/bottom-tabs';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import AccountHeader from '@/components/organisms/account-header';
+import useGetUser from '@/hooks/use-get-user';
+
+function TabAccountHeader({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const { user } = useGetUser();
+  return <AccountHeader firstName={user?.firstName} showLogout={isAuthenticated} />;
+}
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -47,6 +54,10 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: t(tab.titleKey),
+            headerShown: tab.name !== 'index',
+            header: () => (
+              <TabAccountHeader key={String(hasToken)} isAuthenticated={hasToken} />
+            ),
             href:
               (tab.name === 'account' || tab.name === 'community') && !hasToken
                 ? null

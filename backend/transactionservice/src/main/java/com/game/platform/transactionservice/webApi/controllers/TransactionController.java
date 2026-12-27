@@ -11,6 +11,7 @@ import com.game.platform.transactionservice.business.abstracts.TransactionServic
 import com.game.platform.transactionservice.dto.requests.PostTransactionRequest;
 import com.game.platform.transactionservice.dto.responses.PostTransactionResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionResponse;
+import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionPageResponse;
 import com.game.platform.transactionservice.responsiblegaming.RiskNotice;
 
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.HttpHeaders;
 
@@ -44,6 +46,17 @@ public class TransactionController {
     public ResponseEntity<TransactionResponse> getTransactionDesc(
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader) {
         return ResponseEntity.ok(transactionService.getTransactionDesc(authorizationHeader));
+    }
+
+    @GetMapping("/page")
+    public ResponseEntity<TransactionPageResponse> getTransactionPage(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorizationHeader,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            @RequestParam(defaultValue = "desc") String order,
+            @RequestParam(defaultValue = "false") boolean includeBalanceContext) {
+        return ResponseEntity.ok(transactionService.getTransactionPage(
+                authorizationHeader, page, size, order, includeBalanceContext));
     }
 
     @PostMapping

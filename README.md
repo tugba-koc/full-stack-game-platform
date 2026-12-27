@@ -77,6 +77,21 @@ can add their own mappings; explicitly supplied `ResponseStatusException`
 reasons must be safe to expose to clients. Security and message-listener
 errors have separate handling and are not universally covered by MVC advice.
 
+### Transaction history pagination
+
+`GET /api/v1/transaction/page` accepts zero-based `page`, `size` (1-15),
+`order` (`asc` or `desc`), and `includeBalanceContext` parameters. Defaults
+are page 0, size 15, descending order, and no balance context. It returns the
+requested transactions, page metadata, and overall win statistics. Existing
+transaction endpoints remain unpaginated for compatibility.
+
+The optional balance context supports the chart's existing approximation:
+each Lotto Royale play costs 5 and other plays cost 1. It is not a ledger and
+does not account for other balance changes or historical fee changes. Aggregate
+statistics still scan transaction history. Hibernate creates an index on
+`(user_id, date, id)` at startup; on large databases, plan for its creation
+before deployment.
+
 ## Production deployment (backend only)
 
 The mobile app is published separately via EAS; this section covers the

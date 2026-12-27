@@ -1,9 +1,8 @@
-import {
-  TransactionItem,
-  TransactionOrder } from '@/services/get-transactions';
+import { TransactionItem } from '@/services/get-transactions';
 import { matchFont } from '@shopify/react-native-skia';
-import React from 'react';
+import React, { useMemo } from 'react';
 import AppText from '@/components/atoms/text/app-text';
+import ChartPagination from '@/components/molecules/chart-pagination';
 import { CartesianChart,
   Scatter } from 'victory-native';
 import { ScrollView,
@@ -12,36 +11,40 @@ import { ScrollView,
 } from 'react-native';
 import { createChartPlotStyle } from './styles/chart.styles';
 
+const MARKER_RADIUS = 6;
+const MARKER_PADDING = MARKER_RADIUS * 2;
+
 export default function TransactionsChart({
   transactions,
-  order,
+  page,
+  pageSize,
+  pageCount,
+  onPreviousPage,
+  onNextPage,
+  totalElements,
+  totalWins,
+  maxWinning,
 }: {
   transactions: TransactionItem[];
-  order: TransactionOrder;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  onPreviousPage: () => void;
+  onNextPage: () => void;
+  totalElements: number;
+  totalWins: number;
+  maxWinning: number;
 }) {
   const { width: screenWidth } = useWindowDimensions();
-  const chartData = transactions
-    .map((transaction, originalIndex) => ({
-      date: new Date(transaction.date).getTime(),
-      originalIndex,
-      prize: transaction.amount,
-    }))
-    .sort((first, second) => {
-      if (!Number.isFinite(first.date)) {
-        return Number.isFinite(second.date)
-          ? 1
-          : first.originalIndex - second.originalIndex;
-      }
-      if (!Number.isFinite(second.date)) return -1;
-      return order === 'desc'
-        ? second.date - first.date
-        : first.date - second.date;
-    })
-    .map(({ prize }, index) => ({
-      play: index + 1,
-      amount: prize > 0 ? prize : 0,
-      won: prize > 0,
-    }));
+  const startIndex = page * pageSize;
+  const chartData = useMemo(
+    () => transactions.map((transaction, index) => ({
+      play: startIndex + index + 1,
+      amount: transaction.amount > 0 ? transaction.amount : 0,
+      won: transaction.amount > 0,
+    })),
+    [transactions, startIndex],
+  );
 
   if (chartData.length === 0) {
     return (
@@ -52,15 +55,14 @@ export default function TransactionsChart({
   }
 
   const chartFont = matchFont({ fontFamily: 'sans-serif', fontSize: 10 });
-  const wins = chartData.filter((game) => game.won).length;
-  const maxPrize = Math.max(...chartData.map((game) => game.amount), 1);
-  const chartWidth = Math.max(screenWidth - 88, chartData.length * 40 + 48);
+  const chartWidth = Math.max(screenWidth - 88, 1);
+  const maxPrize = Math.max(maxWinning, 1);
 
   return (
     <View className='mx-6 mt-8 rounded-lg border border-[#e8dfd2] bg-white p-5'>
       <AppText className='text-lg font-bold text-[#1f1b17]'>Winnings by game</AppText>
       <AppText className='mt-1 text-sm text-[#6c6259]'>
-        {wins} wins from {chartData.length} plays
+        {totalWins} wins from {totalElements} plays
       </AppText>
       <View className='mt-3 flex-row items-center gap-5'>
         <View className='flex-row items-center gap-2'>
@@ -83,9 +85,10 @@ export default function TransactionsChart({
             xKey='play'
             yKeys={['amount']}
             domain={{
-              x: [0.5, chartData.length + 0.5],
+              x: [startIndex + 0.5, startIndex + chartData.length + 0.5],
               y: [-maxPrize * 0.08, maxPrize * 1.15],
             }}
+            domainPadding={MARKER_PADDING}
             axisOptions={{
               font: chartFont,
               tickCount: Math.min(chartData.length, 5),
@@ -103,20 +106,26 @@ export default function TransactionsChart({
                     (_, index) => chartData[index].won,
                   )}
                   color='#16a34a'
-                  radius={6}
+                  radius={MARKER_RADIUS}
                 />
                 <Scatter
                   points={points.amount.filter(
                     (_, index) => !chartData[index].won,
                   )}
                   color='#d7263d'
-                  radius={6}
+                  radius={MARKER_RADIUS}
                 />
               </>
             )}
           </CartesianChart>
         </View>
       </ScrollView>
+      <ChartPagination
+        page={page}
+        pageCount={pageCount}
+        onPrevious={onPreviousPage}
+        onNext={onNextPage}
+      />
     </View>
   );
 }

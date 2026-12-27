@@ -120,7 +120,7 @@ const GameResult = () => {
             {hasWon ? '🎉 You won!' : 'Better luck next time'}
           </AppText>
           <View style={styles.amountRow}>
-            <AppText style={[styles.amount, hasWon && styles.amountWon]}>
+            <AppText style={[styles.amount, hasWon && styles.wonColor]}>
               {Number.isFinite(numericGameWinning) ? numericGameWinning : '--'}
             </AppText>
             <AppText style={styles.currency}>{CURRENCY_SYMBOL}</AppText>
@@ -133,7 +133,7 @@ const GameResult = () => {
           {selectedNumber ? (
             <AppText style={styles.selectedNumber}>
               Your pick:{' '}
-              <Text style={styles.selectedNumberValue}>{selectedNumber}</Text>
+              <Text style={[styles.selectedNumberValue, hasWon && styles.wonColor]}>{selectedNumber}</Text>
             </AppText>
           ) : null}
         </View>

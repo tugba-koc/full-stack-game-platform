@@ -9,10 +9,14 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,6 +31,7 @@ import com.game.platform.transactionservice.dto.responses.PostTransactionRespons
 import com.game.platform.transactionservice.dto.responses.UserProfileResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionItemResponse;
 import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionResponse;
+import com.game.platform.transactionservice.dto.responses.transactionResponse.TransactionPageResponse;
 import com.game.platform.transactionservice.entities.concretes.Transaction;
 import com.game.platform.transactionservice.security.JwtTokenProvider;
 import com.game.platform.transactionservice.notification.WinEvent;
@@ -39,6 +44,9 @@ import lombok.extern.slf4j.Slf4j;
 @Service("transactionsManager")
 @Slf4j
 public class TransactionManager implements TransactionService {
+        private static final int MAX_PAGE_SIZE = 15;
+        private static final double CHART_LOTTO_FEE = 5.0;
+        private static final double CHART_OTHER_FEE = 1.0;
 
         @Autowired
         private TransactionRepository transactionRepository;
@@ -87,6 +95,44 @@ public class TransactionManager implements TransactionService {
                 String userId = requireUserId(authorizationHeader);
                 List<Transaction> transactions = transactionRepository.findByUserIdOrderByDateDesc(userId);
                 return buildTransactionResponse(userId, transactions);
+        }
+
+        @Override
+        @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+        public TransactionPageResponse getTransactionPage(String authorizationHeader, int page, int size,
+                        String order, boolean includeBalanceContext) {
+                if (size < 1 || size > MAX_PAGE_SIZE || page < 0 || page > Integer.MAX_VALUE / size) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page or page size");
+                }
+                Sort.Direction direction;
+                if ("asc".equalsIgnoreCase(order)) {
+                        direction = Sort.Direction.ASC;
+                } else if ("desc".equalsIgnoreCase(order)) {
+                        direction = Sort.Direction.DESC;
+                } else {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid transaction order");
+                }
+                String userId = requireUserId(authorizationHeader);
+                Page<Transaction> result = transactionRepository.findByUserId(userId,
+                                PageRequest.of(page, size, Sort.by(direction, "date", "id")));
+                List<Transaction> items = result.getContent();
+                Double subsequentNetChange = null;
+                if (includeBalanceContext) {
+                        if (items.isEmpty()) {
+                                subsequentNetChange = 0.0;
+                        } else {
+                                Transaction newest = direction.isAscending() ? items.get(items.size() - 1) : items.get(0);
+                                subsequentNetChange = transactionRepository.sumNetChangeAfter(userId,
+                                                newest.getDate(), newest.getId(), lottoRoyaleGameId,
+                                                CHART_LOTTO_FEE, CHART_OTHER_FEE);
+                        }
+                }
+                return new TransactionPageResponse(
+                                buildTransactionResponse(userId, items).getTransaction(),
+                                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages(),
+                                transactionRepository.countByUserIdAndGameWinningGreaterThan(userId, 0.0),
+                                transactionRepository.findMaxWinningByUserId(userId),
+                                subsequentNetChange);
         }
 
         private TransactionResponse buildTransactionResponse(String userId, List<Transaction> transactions) {

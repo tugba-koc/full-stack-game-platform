@@ -1,10 +1,9 @@
-import PrimaryButton from '@/components/atoms/buttons/primary-button';
 import {
   HistoryViewSelector,
-  Logo,
   ProfileSection,
   TransactionHistoryPanel,
   } from '@/components/partials';
+import AccountHeader from '@/components/organisms/account-header';
 import BalanceHistoryChart from '@/components/partials/balance-history-chart';
 import { clearSession } from '@/helper';
 import useGetBalance from '@/hooks/use-get-balance';
@@ -15,6 +14,7 @@ import removeAccountFromCommunities from '@/services/remove-account-from-communi
 import * as SecureStore from 'expo-secure-store';
 import { useTranslation } from 'react-i18next';
 import AppText from '@/components/atoms/text/app-text';
+import AppButton from '@/components/atoms/buttons/app-button';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -24,7 +24,7 @@ import {
   View
 } from 'react-native';
 
-const Account = () => {
+const Account = ({ showHeader = true }: { showHeader?: boolean }) => {
   const { t } = useTranslation();
   const { balance, isLoading: isBalanceLoading } = useGetBalance();
   const [accountTab, setAccountTab] = useState<
@@ -71,24 +71,11 @@ const Account = () => {
 
   return (
     <View className='flex-1'>
-      <View className='px-4 py-4 flex flex-row justify-between items-center'>
-        <View className='pt-4 flex flex-row items-center'>
-          <Logo />
-          <AppText className='text-2xl font-normal leading-[44px] text-[#1f1b17]'>
-            Welcome{' '}
-            <AppText className='text-2xl font-black'>
-              {user ? ` ${user.firstName}!` : ''}
-            </AppText>
-          </AppText>
-        </View>
+      {showHeader && <AccountHeader firstName={user?.firstName} showLogout />}
 
-        <PrimaryButton
-          className='h-[40px] mt-4'
-          title='Logout'
-          onPress={() => void clearSession()}
-        />
+      <View className='px-6 pt-6'>
+        <AppText variant='eyebrow'>{t('account.eyebrow')}</AppText>
       </View>
-
       <View
         className='mx-6 mt-5 flex-row border-b border-[#e8dfd2]'
         accessibilityRole='tablist'
@@ -136,6 +123,7 @@ const Account = () => {
         />
       ) : (
         <AccountActivity
+          key={accountTab}
           accountTab={accountTab}
           balance={balance}
           isBalanceLoading={isBalanceLoading}
@@ -157,8 +145,12 @@ const AccountActivity = ({
   isBalanceLoading: boolean;
   historyView: 'table' | 'chart';
 }) => {
-  const { transactions, isLoading, hasLoaded, error, order, setOrder } =
-    useGetTransactions();
+  const { t } = useTranslation();
+  const {
+    transactions, isLoading, hasLoaded, error, order, setOrder,
+    page, pageSize, pageCount, previousPage, nextPage, retry,
+    totalElements, totalWins, maxWinning, subsequentNetChange,
+  } = useGetTransactions(accountTab === 'balance');
 
   if (accountTab === 'transactions') {
     if (isLoading && !hasLoaded) {
@@ -167,9 +159,12 @@ const AccountActivity = ({
 
     if (error && !hasLoaded) {
       return (
-        <AppText className='mt-8 px-6 text-base text-[#d7263d]'>
-          Failed to load transactions.
-        </AppText>
+        <View className='mt-8 items-center gap-4 px-6'>
+          <AppText className='text-base text-[#d7263d]'>
+            {t('account.transactions.loadError')}
+          </AppText>
+          <AppButton variant='secondary' title={t('account.chartPagination.retry')} onPress={retry} />
+        </View>
       );
     }
 
@@ -182,6 +177,15 @@ const AccountActivity = ({
           historyView={historyView}
           isLoading={isLoading}
           hasError={Boolean(error)}
+          page={page}
+          pageSize={pageSize}
+          pageCount={pageCount}
+          onPreviousPage={previousPage}
+          onNextPage={nextPage}
+          totalElements={totalElements}
+          totalWins={totalWins}
+          maxWinning={maxWinning}
+          onRetry={retry}
         />
       </View>
     );
@@ -216,8 +220,15 @@ const AccountActivity = ({
         transactions={transactions}
         currentBalance={balance}
         isBalanceLoading={isBalanceLoading}
-        isTransactionsLoading={isLoading && !hasLoaded}
-        hasTransactionsError={Boolean(error) && !hasLoaded}
+        isTransactionsLoading={isLoading}
+        hasTransactionsError={Boolean(error)}
+        subsequentNetChange={subsequentNetChange}
+        page={page}
+        pageSize={pageSize}
+        pageCount={pageCount}
+        onPreviousPage={previousPage}
+        onNextPage={nextPage}
+        onRetry={retry}
       />
     </ScrollView>
   );

@@ -2,7 +2,10 @@ import {
   TransactionItem,
   TransactionOrder } from '@/services/get-transactions';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import AppButton from '@/components/atoms/buttons/app-button';
 import AppText from '@/components/atoms/text/app-text';
+import ChartPagination from '@/components/molecules/chart-pagination';
 import { ActivityIndicator,
   ScrollView,
   View
@@ -18,6 +21,15 @@ export default function TransactionHistoryPanel({
   historyView,
   isLoading,
   hasError,
+  page,
+  pageSize,
+  pageCount,
+  onPreviousPage,
+  onNextPage,
+  totalElements,
+  totalWins,
+  maxWinning,
+  onRetry,
 }: {
   transactions: TransactionItem[];
   order: TransactionOrder;
@@ -25,7 +37,17 @@ export default function TransactionHistoryPanel({
   historyView: 'table' | 'chart';
   isLoading: boolean;
   hasError: boolean;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  onPreviousPage: () => void;
+  onNextPage: () => void;
+  totalElements: number;
+  totalWins: number;
+  maxWinning: number;
+  onRetry: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View className='flex-1'>
       <View className='px-6 pt-5'>
@@ -38,10 +60,11 @@ export default function TransactionHistoryPanel({
           <ActivityIndicator size='large' />
         </View>
       ) : hasError ? (
-        <View className='flex-1 items-center justify-center px-6'>
+        <View className='flex-1 items-center justify-center gap-4 px-6'>
           <AppText className='text-base text-[#d7263d]'>
-            Could not refresh transactions.
+            {t('account.transactions.refreshError')}
           </AppText>
+          <AppButton variant='secondary' title={t('account.chartPagination.retry')} onPress={onRetry} />
         </View>
       ) : historyView === 'table' ? (
         <TransactionsTable transactions={transactions} />
@@ -51,8 +74,28 @@ export default function TransactionHistoryPanel({
           contentContainerStyle={{ paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
         >
-          <TransactionsChart transactions={transactions} order={order} />
+          <TransactionsChart
+            transactions={transactions}
+            page={page}
+            pageSize={pageSize}
+            pageCount={pageCount}
+            onPreviousPage={onPreviousPage}
+            onNextPage={onNextPage}
+            totalElements={totalElements}
+            totalWins={totalWins}
+            maxWinning={maxWinning}
+          />
         </ScrollView>
+      )}
+      {!isLoading && !hasError && historyView === 'table' && (
+        <View className='px-6 pb-4'>
+          <ChartPagination
+            page={page}
+            pageCount={pageCount}
+            onPrevious={onPreviousPage}
+            onNext={onNextPage}
+          />
+        </View>
       )}
     </View>
   );

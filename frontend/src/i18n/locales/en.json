@@ -8,6 +8,11 @@
     "account": "My Account",
     "community": "Community"
   },
+  "accountHeader": {
+    "welcome": "Welcome, {{name}}!",
+    "welcomeGuest": "Welcome!",
+    "logout": "Logout"
+  },
   "home": {
     "brand": "Gaming Platform",
     "heroRecommendation": "Highly Recommended",
@@ -112,11 +117,25 @@
       "backToHome": "Back to home"
     }
   },
+  "community": {
+    "eyebrow": "Your community"
+  },
   "account": {
+    "eyebrow": "Your account",
+    "chartPagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{current}} of {{total}}",
+      "retry": "Retry"
+    },
     "tabs": {
       "profile": "Profile",
       "transactions": "Transactions",
       "balance": "Balance"
+    },
+    "transactions": {
+      "loadError": "Failed to load transactions.",
+      "refreshError": "Could not refresh transactions."
     },
     "profile": {
       "emailLabel": "Email address",

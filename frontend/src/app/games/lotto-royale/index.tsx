@@ -1,4 +1,4 @@
-import PrimaryButton from '@/components/atoms/buttons/primary-button';
+import AppButton from '@/components/atoms/buttons/app-button';
 import {
   TIME_LIMIT } from '@/components/constants';
 import {
@@ -143,7 +143,9 @@ const Games = () => {
               ]}
             >
               <View style={styles.ballShadow}>
-                <PrimaryButton
+                <AppButton
+                  variant='game'
+                  accessibilityRole='button'
                   className='h-24 w-24'
                   title={String(number)}
                   onPress={() => handleSelect(index)}

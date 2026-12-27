@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     lineHeight: 80,
   },
-  amountWon: {
+  wonColor: {
     color: '#16a34a',
   },
   amountRow: {

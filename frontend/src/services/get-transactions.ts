@@ -10,21 +10,34 @@ export type TransactionItem = {
 
 export type TransactionOrder = 'asc' | 'desc';
 
+export const TRANSACTION_PAGE_SIZE = 15;
+
 export type GetTransactionsResponse = {
   transaction: TransactionItem[];
-  userId: string;
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  totalWins: number;
+  maxWinning: number;
+  subsequentNetChange: number | null;
 };
 
 const getTransactions = async (
   token?: string,
   order: TransactionOrder = 'desc',
+  page = 0,
+  includeBalanceContext = false,
 ) => {
-  const apiUrl = `${process.env.EXPO_PUBLIC_API_URL}${ENPOINTS.TRANSACTION}/${order}`;
+  const apiUrl = `${process.env.EXPO_PUBLIC_API_URL}${ENPOINTS.TRANSACTION}/page`;
 
   try {
     const response = await axios.get<GetTransactionsResponse>(
       apiUrl,
-      token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+      {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        params: { order, page, size: TRANSACTION_PAGE_SIZE, includeBalanceContext },
+      },
     );
     return response.data;
   } catch (error) {

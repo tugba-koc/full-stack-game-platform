@@ -12,7 +12,7 @@ const GamesTemplate = () => {
   const { t } = useTranslation();
 
   return (
-    <SafeAreaView style={homeStyles.safeArea}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={homeStyles.safeArea}>
       <AnimatedBackground />
       <ScrollView
         contentContainerStyle={homeStyles.scrollContent}

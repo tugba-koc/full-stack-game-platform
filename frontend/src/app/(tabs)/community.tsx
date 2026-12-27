@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import AppText from '@/components/atoms/text/app-text';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
@@ -26,6 +27,7 @@ import getCommunityMembers, {
 import joinCommunity from '@/services/join-community';
 
 export default function CommunityTab() {
+  const { t } = useTranslation();
   const [communityName, setCommunityName] = useState('');
   const [communities, setCommunities] = useState<CommunitySummary[]>([]);
   const [selectedCommunityId, setSelectedCommunityId] = useState<string | null>(
@@ -195,12 +197,13 @@ export default function CommunityTab() {
   };
 
   return (
-    <SafeAreaView className='flex-1 bg-[#f6efe5] px-6 pt-8'>
+    <SafeAreaView edges={['left', 'right', 'bottom']} className='flex-1 bg-[#f6efe5] px-6 pt-8'>
       <ScrollView
         className='flex-1'
         contentContainerStyle={{ paddingBottom: 28 }}
       >
         <View className='gap-2'>
+          <AppText variant='eyebrow'>{t('community.eyebrow')}</AppText>
           <AppText className='text-3xl font-black text-[#1f1b17]'>Community</AppText>
           <AppText className='text-base text-[#6c6259]'>
             {communityTab === 'create'

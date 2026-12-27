@@ -1,18 +1,5 @@
 import { StyleSheet } from 'react-native';
 
-export const createDynamicStyles = (ballColor: string) =>
-  StyleSheet.create({
-    ballButton: {
-      backgroundColor: ballColor,
-    },
-    halo: {
-      borderColor: ballColor,
-    },
-    optionFrame: {
-      borderColor: ballColor,
-    },
-  });
-
 export default StyleSheet.create({
   screen: {
     alignItems: 'center',
@@ -28,6 +15,7 @@ export default StyleSheet.create({
     width: 260,
   },
   halo: {
+    borderColor: '#6d28d9',
     borderRadius: 100,
     borderWidth: 2,
     height: 196,
@@ -37,7 +25,7 @@ export default StyleSheet.create({
   },
   optionFrame: {
     alignItems: 'center',
-    borderColor: '#15803d',
+    borderColor: '#6d28d9',
     borderRadius: 999,
     borderWidth: 2,
     height: 164,
