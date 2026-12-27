@@ -31,7 +31,6 @@ export const getResponsibleGamingNotice = async (transactionId: string, token: s
     null,
     {
       headers: { Authorization: `Bearer ${token}` },
-      timeout: 10000,
     },
   );
   return response.data;

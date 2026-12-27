@@ -2,7 +2,9 @@ import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { clearSession } from '@/helper';
 
-const apiClient = axios.create();
+const REQUEST_TIMEOUT_MS = 10_000;
+
+const apiClient = axios.create({ timeout: REQUEST_TIMEOUT_MS });
 const pendingLogouts = new Map<string, Promise<void>>();
 
 apiClient.interceptors.response.use(undefined, async (error: unknown) => {
