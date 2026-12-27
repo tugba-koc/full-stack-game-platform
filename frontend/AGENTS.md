@@ -6,12 +6,18 @@ is secondary and must not drive component or interaction decisions. Read the
 relevant versioned Expo documentation before changing Expo APIs or
 configuration.
 
+For the app structure and integration map, see
+[frontend knowledge](../docs/knowledge/frontend/README.md). For detailed UI
+rules, follow [frontend UI instructions](../.github/instructions/frontend-ui.instructions.md).
+
 ## UI quality rules
 
 - Never leave raw user-facing strings or numbers in screens and reusable UI.
   Put copy in a typed constants/content module and format values through a
   shared formatter. Dynamic API data is allowed, but it must have an explicit
   loading, empty, and error state.
+- Keep user-facing copy in `src/i18n` using the fixed English locale; do not
+  add device-locale detection or locale switching unless requested.
 - Build and refactor UI using the atomic hierarchy: atoms, molecules,
   organisms, templates, then screens. Reuse an existing component before
   adding a new primitive, and keep route files focused on composition and

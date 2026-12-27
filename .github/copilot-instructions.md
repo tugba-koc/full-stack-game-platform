@@ -1,21 +1,18 @@
 # Full-stack game platform
 
-## Frontend scope
+Keep changes focused and preserve existing behavior and service boundaries.
+Inspect the relevant code and tests before changing a contract or workflow.
+Never commit credentials or put real secrets in documentation.
 
-For files under `frontend/**`, follow the more specific rules in
-`frontend/AGENTS.md` and `.github/instructions/frontend-ui.instructions.md`.
-These rules apply to the Expo React Native mobile app only; do not apply them
-to backend services. Treat Android and iOS native behavior as the primary
-target, not a web application.
+## Context and scoped guidance
 
-When changing frontend code:
-
-- Keep user-facing copy and display formatting out of route components.
-- Keep user-facing copy in the fixed-English i18n resources under
-  `frontend/src/i18n`; do not add device-locale detection unless requested.
-- Prefer existing shared components, tokens, hooks, and formatters over local
-  replacements.
-- Prefer atomic components with typed variants over caller-owned styling.
-- Do not add inline React Native style objects at route/screen call sites or
-  move styles mechanically into external files without improving ownership.
-- Keep the change focused and preserve the existing Expo Router structure.
+- For the system overview and documentation map, read
+  [architecture](../docs/knowledge/architecture.md).
+- For backend work, follow [backend guidance](../backend/AGENTS.md) and consult
+  the [backend knowledge base](../docs/knowledge/backend/README.md).
+- For frontend work, follow [frontend guidance](../frontend/AGENTS.md) and the
+  [frontend UI instructions](instructions/frontend-ui.instructions.md), and
+  consult the [frontend knowledge base](../docs/knowledge/frontend/README.md).
+- Update the relevant knowledge documents when architecture, contracts, or
+  important workflows change. Verify them against the code; they are a map, not
+  a substitute for reading the implementation.
