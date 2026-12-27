@@ -4,12 +4,14 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     padding: 24,
+    paddingTop: 28,
     paddingBottom: 40,
   },
   eyebrow: {
     color: '#57534e',
     fontSize: 12,
     fontWeight: '700',
+    marginBottom: 24,
   },
   result: {
     alignItems: 'center',

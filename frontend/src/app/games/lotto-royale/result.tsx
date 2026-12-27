@@ -19,6 +19,7 @@ import { Alert,
   ScrollView,
   View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import styles from './result.styles';
 
 const CURRENCY_SYMBOL = '$';
@@ -80,7 +81,7 @@ const GameResult = () => {
   };
 
   return (
-    <View className='flex-1'>
+    <SafeAreaView className='flex-1'>
       <Modal
         transparent
         statusBarTranslucent
@@ -103,7 +104,7 @@ const GameResult = () => {
             >
               <AppText style={styles.dismissText}>Dismiss</AppText>
             </Pressable>
-          </View>
+          </SafeAreaView>
         </View>
       </Modal>
       <ScrollView
