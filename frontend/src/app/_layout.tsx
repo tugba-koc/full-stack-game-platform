@@ -52,7 +52,7 @@ export default function RootLayout() {
         />
         <Stack.Screen name='games/lotto-royale/index' />
         <Stack.Screen
-          name='error'
+          name='error/index'
           options={{
             headerShown: false,
           }}
