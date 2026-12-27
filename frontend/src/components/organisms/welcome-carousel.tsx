@@ -99,15 +99,15 @@ type WelcomeCarouselProps = {
 
 const WelcomeCarousel = ({ onComplete }: WelcomeCarouselProps) => {
   const { t } = useTranslation();
-  const { height, width } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<(typeof slides)[number]>>(null);
   const [activeIndex, setActiveIndex] = useState(FIRST_SLIDE);
+  const [slideHeight, setSlideHeight] = useState<number>();
   const isLastSlide = activeIndex === LAST_SLIDE;
   const isDarkSlide =
     Boolean(slides[activeIndex].image) ||
     slides[activeIndex].id === 'rewards';
-  const slideHeight = height;
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -127,7 +127,10 @@ const WelcomeCarousel = ({ onComplete }: WelcomeCarouselProps) => {
   };
 
   return (
-    <View className='flex-1'>
+    <View
+      className='flex-1'
+      onLayout={(event) => setSlideHeight(event.nativeEvent.layout.height)}
+    >
       <FlatList
         ref={listRef}
         data={slides}
