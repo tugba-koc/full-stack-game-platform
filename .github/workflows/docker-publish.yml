@@ -65,6 +65,11 @@ jobs:
                 backend/communityservice/*) add_service communityservice ;;
                 backend/transactionservice/*) add_service transactionservice ;;
                 backend/notificationservice/*) add_service notificationservice ;;
+                backend/platform-common/*)
+                  for service in gateway userservice balanceservice communityservice transactionservice; do
+                    add_service "$service"
+                  done
+                  ;;
                 backend/Dockerfile) changed=("${services[@]}") ;;
               esac
             done < <(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")

@@ -85,7 +85,7 @@ const Account = () => {
         <PrimaryButton
           className='h-[40px] mt-4'
           title='Logout'
-          onPress={clearSession}
+          onPress={() => void clearSession()}
         />
       </View>
 

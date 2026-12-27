@@ -54,7 +54,7 @@ const EntranceDescription = () => {
             <SecondaryButton
               title={t('home.entry.logout')}
               className='px-3 py-2'
-              onPress={clearSession}
+              onPress={() => void clearSession()}
             />
           </View>
         ) : (

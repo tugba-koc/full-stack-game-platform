@@ -57,6 +57,26 @@ to the host.
 When running services outside Docker through VS Code, define `JWT_SECRET` in
 `backend/configserver/.env`; the existing launch configurations load this file.
 
+### Shared backend errors
+
+The HTTP business services and gateway use the `backend/platform-common`
+library. When building a service directly, first install the library with a
+Java 21 Maven installation (or one of the checked-in Maven wrappers):
+
+```powershell
+.\backend\userservice\mvnw.cmd -f backend\platform-common\pom.xml install
+.\backend\userservice\mvnw.cmd -f backend\userservice\pom.xml package
+```
+
+Reinstall the library after changing it. Docker builds install it automatically.
+HTTP errors handled by the shared MVC advice and gateway error handlers use
+`code`, `errorMessage`, and `errorId`. The identifier is a per-error log
+reference, not a distributed trace ID. Existing gateway fallback `error` and
+`message` fields remain available for compatibility. Service-specific handlers
+can add their own mappings; explicitly supplied `ResponseStatusException`
+reasons must be safe to expose to clients. Security and message-listener
+errors have separate handling and are not universally covered by MVC advice.
+
 ## Production deployment (backend only)
 
 The mobile app is published separately via EAS; this section covers the
