@@ -48,9 +48,19 @@ class ResponsibleGamingCopyService {
                         Be neutral and nonjudgmental; respect the user's choices.
                         Do not encourage playing, promise a win, suggest any other action, specify limits
                         or waiting times, or make medical, financial, or legal claims.
-                        The title must be at most 12 words and the body must be 25 to 70 words.
-                        Use plain text without markup or links. Return only JSON with exactly these fields:
+                        The title must be 3 to 15 words and the body must be 30 to 50 words.
+                        Use plain text without markup or links. Do not wrap the JSON in markdown.
+                        Return only JSON with exactly these fields:
                         {"title":"...","body":"...","supportSuggestions":["DISMISS","BACK_TO_HOME"]}
+                        """;
+        private static final String REPAIR_PROMPT = """
+                        Your previous response did not satisfy the required output contract. Return a new response
+                        and nothing else. Do not use markdown, code fences, explanations, or additional fields.
+                        Return exactly one valid JSON object with this exact shape:
+                        {"title":"...","body":"...","supportSuggestions":["DISMISS","BACK_TO_HOME"]}
+                        The title must contain 3 to 12 words. The body must contain 30 to 45 words and must
+                        explicitly include the words "break", "dismiss", and "Back to Home". State that this
+                        warning is being shown after three consecutive losses. Be empathetic and neutral.
                         """;
         private final JsonMapper json = JsonMapper.builder().build();
         private final String githubToken;
@@ -111,22 +121,13 @@ class ResponsibleGamingCopyService {
                                         .setTools(tools).setPermissions(permissions);
                         try (CopilotSession session = client.createSession(options).get(10, TimeUnit.SECONDS)) {
                                 AssistantMessageEvent response = session.sendAndWait(PROMPT).get(20, TimeUnit.SECONDS);
-                                if (response == null || response.getData() == null
-                                                || response.getData().content() == null) {
-                                        throw new IllegalStateException("Copilot returned no text");
+                                RiskPopup popup = parsePopup(response);
+                                if (!validPopup(popup)) {
+                                        log.warn("Copilot returned invalid popup content; requesting a contract-compliant retry");
+                                        response = session.sendAndWait(REPAIR_PROMPT).get(20, TimeUnit.SECONDS);
+                                        popup = parsePopup(response);
                                 }
-                                String content = response.getData().content().trim();
-                                if (content.startsWith("```") && content.endsWith("```")) {
-                                        int firstLineBreak = content.indexOf('\n');
-                                        if (firstLineBreak > 0) {
-                                                content = content.substring(firstLineBreak + 1, content.length() - 3)
-                                                                .trim();
-                                        }
-                                }
-                                RiskPopup popup = json.readValue(content, RiskPopup.class);
-                                if (popup == null || !validText(popup.title(), 1, 12)
-                                                || !validBody(popup.body())
-                                                || !RiskEngine.ALLOWED_ACTIONS.equals(popup.supportSuggestions())) {
+                                if (!validPopup(popup)) {
                                         throw new IllegalStateException("Copilot returned invalid popup content");
                                 }
                                 log.info("Generated responsible-gaming copy with Copilot");
@@ -141,6 +142,26 @@ class ResponsibleGamingCopyService {
                                         exception.getClass().getSimpleName(), exception.getMessage());
                         return localCopy();
                 }
+        }
+
+        private RiskPopup parsePopup(AssistantMessageEvent response) throws JacksonException {
+                if (response == null || response.getData() == null || response.getData().content() == null) {
+                        throw new IllegalStateException("Copilot returned no text");
+                }
+                String content = response.getData().content().trim();
+                if (content.startsWith("```") && content.endsWith("```")) {
+                        int firstLineBreak = content.indexOf('\n');
+                        if (firstLineBreak > 0) {
+                                content = content.substring(firstLineBreak + 1, content.length() - 3).trim();
+                        }
+                }
+                return json.readValue(content, RiskPopup.class);
+        }
+
+        private static boolean validPopup(RiskPopup popup) {
+                return popup != null && validText(popup.title(), 3, 12)
+                                && validBody(popup.body())
+                                && RiskEngine.ALLOWED_ACTIONS.equals(popup.supportSuggestions());
         }
 
         private static boolean validBody(String body) {
