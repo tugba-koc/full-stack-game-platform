@@ -129,8 +129,8 @@ class ResponsibleGamingCopyService {
                         log.error("Copilot responsible-gaming copy interrupted; using approved local copy");
                         return localCopy();
                 } catch (ExecutionException | TimeoutException | JacksonException | IllegalStateException exception) {
-                        log.error("Copilot responsible-gaming copy unavailable ({}); using approved local copy",
-                                        exception.getClass().getSimpleName());
+                        log.error("Copilot responsible-gaming copy unavailable ({}: {}); using approved local copy",
+                                        exception.getClass().getSimpleName(), exception.getMessage());
                         return localCopy();
                 }
         }
