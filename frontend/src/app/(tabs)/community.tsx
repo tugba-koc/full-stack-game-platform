@@ -412,7 +412,7 @@ export default function CommunityTab() {
                           .join(' ');
                         return (
                           <View
-                            key={member.userId}
+                            key={member.email}
                             className='mt-3 gap-1 border-t border-[#e8dfd2] pt-3'
                           >
                             <View className='flex-row items-center justify-between gap-3'>

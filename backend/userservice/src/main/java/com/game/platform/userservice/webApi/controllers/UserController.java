@@ -22,7 +22,7 @@ import com.game.platform.userservice.business.dto.requests.UserForgetPasswordReq
 import com.game.platform.userservice.business.dto.requests.FriendInvitationRequest;
 import com.game.platform.userservice.business.dto.requests.UserLoginRequest;
 import com.game.platform.userservice.business.dto.requests.UserRegisterRequest;
-import com.game.platform.userservice.business.dto.responses.TokenValidationResponse;
+import com.game.platform.userservice.business.dto.responses.TokenValidityResponse;
 import com.game.platform.userservice.business.dto.responses.UserForgetPasswordResponse;
 import com.game.platform.userservice.business.dto.responses.UserLoginResponse;
 import com.game.platform.userservice.business.dto.responses.UserLogoutResponse;
@@ -65,13 +65,13 @@ public class UserController {
     }
 
     @PostMapping("/validate")
-    @Operation(summary = "Validate JWT token", description = "Validate JWT token and return token information", security = @SecurityRequirement(name = "Bearer Authentication"))
+    @Operation(summary = "Validate JWT token", description = "Return whether the JWT token is valid", security = @SecurityRequirement(name = "Bearer Authentication"))
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Token validation result"),
     })
-    public TokenValidationResponse validateToken(@RequestParam String token) {
+    public TokenValidityResponse validateToken(@RequestParam String token) {
         log.info("✅ Validating token");
-        return userService.validateToken(token);
+        return new TokenValidityResponse(userService.validateToken(token).isValid());
     }
 
     @PostMapping("/forgot-password")

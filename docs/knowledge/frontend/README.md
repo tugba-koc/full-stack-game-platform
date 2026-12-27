@@ -31,6 +31,11 @@ clearing the session. Individual services construct requests and return API
 data; hooks and components consume it. Inspect the relevant service and hook
 before changing request or response contracts.
 
+Profile, balance, and community-member responses do not provide `userId`;
+community member rows use the displayed email as their key. The login response
+still provides the first name used during registration. Existing installations
+may retain an older stored user ID until logout clears it.
+
 Do not assume every client endpoint is exposed by the gateway: compare the
 client definitions with the current
 [gateway routes](../../../backend/configserver/src/main/resources/config/api-gateway.yaml).

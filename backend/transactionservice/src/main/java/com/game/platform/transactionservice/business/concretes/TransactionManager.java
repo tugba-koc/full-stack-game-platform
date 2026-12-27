@@ -87,14 +87,14 @@ public class TransactionManager implements TransactionService {
         public TransactionResponse getTransactionAsc(String authorizationHeader) {
                 String userId = requireUserId(authorizationHeader);
                 List<Transaction> transactions = transactionRepository.findByUserIdOrderByDateAsc(userId);
-                return buildTransactionResponse(userId, transactions);
+                return buildTransactionResponse(transactions);
         }
 
         @Override
         public TransactionResponse getTransactionDesc(String authorizationHeader) {
                 String userId = requireUserId(authorizationHeader);
                 List<Transaction> transactions = transactionRepository.findByUserIdOrderByDateDesc(userId);
-                return buildTransactionResponse(userId, transactions);
+                return buildTransactionResponse(transactions);
         }
 
         @Override
@@ -128,14 +128,14 @@ public class TransactionManager implements TransactionService {
                         }
                 }
                 return new TransactionPageResponse(
-                                buildTransactionResponse(userId, items).getTransaction(),
+                                buildTransactionResponse(items).getTransaction(),
                                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages(),
                                 transactionRepository.countByUserIdAndGameWinningGreaterThan(userId, 0.0),
                                 transactionRepository.findMaxWinningByUserId(userId),
                                 subsequentNetChange);
         }
 
-        private TransactionResponse buildTransactionResponse(String userId, List<Transaction> transactions) {
+        private TransactionResponse buildTransactionResponse(List<Transaction> transactions) {
 
                 List<TransactionItemResponse> items = transactions
                                 .stream()
@@ -151,7 +151,6 @@ public class TransactionManager implements TransactionService {
 
                 return TransactionResponse.builder()
                                 .transaction(items)
-                                .userId(userId)
                                 .build();
         }
 

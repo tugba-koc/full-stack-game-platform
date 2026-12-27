@@ -13,6 +13,5 @@ import lombok.NoArgsConstructor;
 @Builder
 public class PostBalanceResponse {
         private String id;
-        private String userId;
         private BigDecimal amount;
 }

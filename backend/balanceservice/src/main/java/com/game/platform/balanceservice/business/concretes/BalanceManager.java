@@ -32,7 +32,6 @@ public class BalanceManager implements BalanceService {
                                 .orElse(new BigDecimal(initialBalanceAmount));
 
                 return GetBalanceResponse.builder()
-                                .userId(userId)
                                 .balance(amount)
                                 .build();
         }
@@ -50,7 +49,6 @@ public class BalanceManager implements BalanceService {
                 Balance savedBalance = balanceRepository.save(balance);
 
                 return PostBalanceResponse.builder()
-                                .userId(savedBalance.getUserId())
                                 .amount(savedBalance.getBalance())
                                 .build();
         }

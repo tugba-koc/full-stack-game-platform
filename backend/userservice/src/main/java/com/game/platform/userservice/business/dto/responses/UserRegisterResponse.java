@@ -1,7 +1,6 @@
 package com.game.platform.userservice.business.dto.responses;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,27 +26,4 @@ public class UserRegisterResponse {
     )
     private String requestId;
     
-    @Schema(
-            description = "User unique identifier",
-            example = "user-123456"
-    )
-    private String userId;
-    
-    @Schema(
-            description = "User email address",
-            example = "user@example.com"
-    )
-    private String email;
-    
-    @Schema(
-            description = "User first name",
-            example = "John"
-    )
-    private String firstName;
-    
-    @Schema(
-            description = "User last name",
-            example = "Doe"
-    )
-    private String lastName;
 }

@@ -56,7 +56,6 @@ public class UserServiceManager implements UserService {
 
                 log.info("User fetched successfully: {}", user.getId());
                 return UserProfileResponse.builder()
-                                .userId(user.getId())
                                 .email(user.getEmail())
                                 .firstName(user.getFirstName())
                                 .lastName(user.getLastName())
@@ -76,7 +75,6 @@ public class UserServiceManager implements UserService {
                 return userRepository.findAllByNormalizedEmails(normalizedEmails)
                                 .stream()
                                 .map(user -> UserProfileResponse.builder()
-                                                .userId(user.getId())
                                                 .email(user.getEmail())
                                                 .firstName(user.getFirstName())
                                                 .lastName(user.getLastName())
@@ -104,10 +102,6 @@ public class UserServiceManager implements UserService {
                 return UserRegisterResponse.builder()
                                 .status("OK")
                                 .requestId(userRegisterRequest.getRequestId())
-                                .email(user.getEmail())
-                                .userId(user.getId())
-                                .firstName(user.getFirstName())
-                                .lastName(user.getLastName())
                                 .build();
         }
 
@@ -132,10 +126,7 @@ public class UserServiceManager implements UserService {
                                                 .status("SUCCESS")
                                                 .requestId(authRequest.getRequestId())
                                                 .token(token)
-                                                .userId(user.getId())
-                                                .email(user.getEmail())
                                                 .firstName(user.getFirstName())
-                                                .lastName(user.getLastName())
                                                 .build();
                         } catch (Exception e) {
                                 log.error("Login failed: {}", e.getMessage());
@@ -203,7 +194,6 @@ public class UserServiceManager implements UserService {
                 userRepository.save(user);
 
                 return UserForgetPasswordResponse.builder()
-                                .email(user.getEmail())
                                 .status("SUCCESS")
                                 .build();
         }

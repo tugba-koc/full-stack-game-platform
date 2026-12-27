@@ -17,6 +17,10 @@ Use this skill for Java and Spring Boot work under `backend/`. Follow
 2. Identify the requested behavior, the owning service, and affected HTTP,
    database, configuration, or message contracts. Preserve compatibility and
    existing service boundaries unless the request requires a change.
+   Minimize user-specific data in responses: include identifiers, contact
+   details, and other personal fields only when the receiving consumer needs
+   them. Trace frontend and service consumers before changing a contract;
+   preserve internal identity and authorization data where required.
 3. Implement the smallest complete change using the target service's patterns.
    Reuse existing shared error handling where applicable; keep user-facing
    errors safe and do not log secrets or sensitive data.

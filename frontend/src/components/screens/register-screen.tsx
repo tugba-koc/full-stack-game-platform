@@ -45,14 +45,11 @@ const RegisterScreen = () => {
       try {
         const response = await login({ email, password });
 
-        const { token, firstName: responseFirstName, userId } = response || {};
+        const { token, firstName: responseFirstName } = response || {};
 
         if (token) {
           await setItemToSecureStore('token', token);
           await setItemToSecureStore('firstName', responseFirstName);
-          if (userId) {
-            await setItemToSecureStore('userId', userId);
-          }
         }
         router.navigate(UI_PAGES.WELCOME as Href);
       } catch (error) {

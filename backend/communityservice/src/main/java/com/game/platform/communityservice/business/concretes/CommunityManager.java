@@ -117,7 +117,6 @@ public class CommunityManager implements CommunityService {
                                                 .map(profile -> new CommunityMemberResponse(
                                                                 community.getId(),
                                                                 community.getCommunityName(),
-                                                                profile.userId(),
                                                                 profile.email(),
                                                                 profile.firstName(),
                                                                 profile.lastName(),

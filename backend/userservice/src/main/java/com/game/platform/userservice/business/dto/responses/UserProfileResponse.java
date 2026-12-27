@@ -14,12 +14,6 @@ import lombok.Builder;
 public class UserProfileResponse {
     
     @Schema(
-            description = "User unique identifier",
-            example = "user-123456"
-    )
-    private String userId;
-    
-    @Schema(
             description = "User email address",
             example = "user@example.com"
     )

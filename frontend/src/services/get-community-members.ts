@@ -5,7 +5,6 @@ import ENPOINTS from './constants';
 export type CommunityMember = {
   communityId: string;
   communityName: string;
-  userId: string;
   email: string;
   firstName: string;
   lastName: string;

@@ -13,9 +13,6 @@ import lombok.AllArgsConstructor;
 @Schema(description = "User forget password response")
 public class UserForgetPasswordResponse {
 
-        @Schema(description = "Email of token owner", example = "user@example.com")
-        private String email;
-
         @Schema(description = "Status", example = "SUCCESS")
         private String status;
 }

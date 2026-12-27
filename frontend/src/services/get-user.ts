@@ -2,7 +2,6 @@ import axios from './api-client';
 import ENPOINTS from './constants';
 
 export type UserProfile = {
-  userId: string;
   email: string;
   firstName: string;
   lastName: string;

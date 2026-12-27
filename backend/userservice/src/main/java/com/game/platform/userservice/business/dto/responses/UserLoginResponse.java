@@ -33,26 +33,9 @@ public class UserLoginResponse {
     private String token;
     
     @Schema(
-            description = "User unique identifier",
-            example = "user-123456"
-    )
-    private String userId;
-    
-    @Schema(
-            description = "User email address",
-            example = "user@example.com"
-    )
-    private String email;
-    
-    @Schema(
             description = "User first name",
             example = "John"
     )
     private String firstName;
     
-    @Schema(
-            description = "User last name",
-            example = "Doe"
-    )
-    private String lastName;
 }

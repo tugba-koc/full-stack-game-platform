@@ -22,6 +22,20 @@ Business service implementations generally separate controllers, business
 logic, repositories, DTOs, and entities. Package layouts vary by module, so
 inspect the target service instead of assuming every layer has the same path.
 
+## User data in responses
+
+The login response includes the token and first name used by the app;
+registration and password-reset responses do not echo user details. Token
+validation exposes only `valid`, although the user service keeps identity
+information internally for account operations. Profile and community-member
+responses include names and email for display, but not `userId`. Balance and
+transaction-history responses do not include `userId` either. JWT claims and
+internal database ownership checks are unchanged.
+
+These are breaking changes for clients that relied on the removed fields.
+Deploy compatible user and community services and mobile clients together;
+the community app uses member email rather than `userId` as its display key.
+
 ## Transaction and win notification flow
 
 Sources: [TransactionController](../../../backend/transactionservice/src/main/java/com/game/platform/transactionservice/webApi/controllers/TransactionController.java),

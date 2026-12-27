@@ -2,7 +2,6 @@ import axios from './api-client';
 import ENPOINTS from './constants';
 
 export type GetBalanceResponse = {
-  userId: string;
   balance: number | string;
   id: string;
 };
