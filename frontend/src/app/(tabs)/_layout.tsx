@@ -3,8 +3,10 @@ import { Tabs, usePathname } from 'expo-router';
 import { BOTTOM_TABS } from '@/constants/bottom-tabs';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function TabsLayout() {
+  const { t } = useTranslation();
   const [hasToken, setHasToken] = useState(false);
   const pathname = usePathname();
 
@@ -44,7 +46,7 @@ export default function TabsLayout() {
           key={tab.name}
           name={tab.name}
           options={{
-            title: tab.title,
+            title: t(tab.titleKey),
             href:
               (tab.name === 'account' || tab.name === 'community') && !hasToken
                 ? null

@@ -11,14 +11,12 @@ import styles, { createDynamicStyles } from './styles/game-selection-loading.sty
 
 type GameSelectionLoadingProps = {
   number: number;
-  isLoading: boolean;
 };
 
 const ballColors = ['#d7263d', '#2563eb', '#00875a', '#7b2cbf', '#e76f00'];
 
 const GameSelectionLoading = ({
   number,
-  isLoading,
 }: GameSelectionLoadingProps) => {
   const { height: screenHeight } = useWindowDimensions();
   const ballColor = ballColors[number % ballColors.length];
@@ -68,7 +66,6 @@ const GameSelectionLoading = ({
       </View>
       <View style={styles.loadingStatus}>
         <ActivityIndicator
-          animating={isLoading}
           accessibilityLabel='Waiting for game result'
           color='#e76f51'
           size='small'

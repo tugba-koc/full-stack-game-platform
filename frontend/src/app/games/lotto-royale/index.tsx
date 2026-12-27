@@ -21,6 +21,7 @@ import { ScrollView,
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const GAME_ID = process.env.EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID || '';
+const MIN_RESULT_DELAY_MS = 2000;
 
 const createGameOptions = () => {
   const options = new Set<number>();
@@ -38,7 +39,17 @@ const Games = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(TIME_LIMIT);
   const deadlineRef = useRef(Date.now() + TIME_LIMIT * 1000);
-  const { isLoading, postGameTransaction } = usePostTransaction();
+  const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
+  const { postGameTransaction } = usePostTransaction();
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (resultTimerRef.current !== null) clearTimeout(resultTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (timeLeft === 0 || selectedIndex !== null) return;
@@ -60,12 +71,21 @@ const Games = () => {
   };
 
   const handleSelect = async (index: number) => {
+    const selectedAt = Date.now();
     setSelectedIndex(index);
 
     try {
       const response = await postGameTransaction(options[index], GAME_ID);
 
-      if (response) {
+      if (response && isMountedRef.current) {
+        const remainingDelay = Math.max(0, MIN_RESULT_DELAY_MS - (Date.now() - selectedAt));
+        if (remainingDelay > 0) {
+          await new Promise<void>((resolve) => {
+            resultTimerRef.current = setTimeout(resolve, remainingDelay);
+          });
+          resultTimerRef.current = null;
+        }
+        if (!isMountedRef.current) return;
         router.replace({
           pathname: '/games/lotto-royale/result',
           params: {
@@ -81,7 +101,7 @@ const Games = () => {
       }
     } catch (error: unknown) {
       console.error('Failed to post transaction:', error);
-      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+      if (isMountedRef.current && (!axios.isAxiosError(error) || error.response?.status !== 401)) {
         router.replace('/error' as unknown as Href);
       }
     }
@@ -99,10 +119,7 @@ const Games = () => {
   if (selectedIndex !== null) {
     return (
       <SafeAreaView className='flex-1'>
-        <GameSelectionLoading
-          number={options[selectedIndex]}
-          isLoading={isLoading}
-        />
+        <GameSelectionLoading number={options[selectedIndex]} />
       </SafeAreaView>
     );
   }

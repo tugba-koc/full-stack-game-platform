@@ -2,11 +2,20 @@ import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
   screen: {
-    alignItems: 'center',
     backgroundColor: '#08090b',
     flex: 1,
-    justifyContent: 'center',
     width: '100%',
+  },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+  },
+  main: {
+    alignItems: 'center',
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingTop: 24,
   },
   eyebrow: {
     color: '#f4a261',
@@ -19,6 +28,7 @@ export default StyleSheet.create({
     color: '#fffaf0',
     fontSize: 34,
     fontWeight: '700',
+    lineHeight: 44,
     textAlign: 'center',
   },
   message: {
@@ -31,11 +41,13 @@ export default StyleSheet.create({
     textAlign: 'center',
   },
   retryButton: {
-    gap: 12,
     maxWidth: 260,
     width: '100%',
   },
-  exitButton: {
-    marginTop: 4,
+  homeAction: {
+    alignSelf: 'center',
+    maxWidth: 260,
+    paddingTop: 24,
+    width: '100%',
   },
 });

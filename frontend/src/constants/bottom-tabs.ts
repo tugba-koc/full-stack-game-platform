@@ -1,22 +1,22 @@
 export const BOTTOM_TABS = [
   {
     name: 'index',
-    title: 'Home',
+    titleKey: 'navigation.home',
     icon: 'home-outline',
   },
   {
     name: 'game',
-    title: 'Game',
+    titleKey: 'navigation.games',
     icon: 'game-controller-outline',
   },
   {
     name: 'account',
-    title: 'My Account',
+    titleKey: 'navigation.account',
     icon: 'person-outline',
   },
   {
     name: 'community',
-    title: 'Community',
+    titleKey: 'navigation.community',
     icon: 'people-outline',
   },
 ] as const;

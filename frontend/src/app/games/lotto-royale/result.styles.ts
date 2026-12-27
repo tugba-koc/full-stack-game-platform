@@ -7,6 +7,10 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 40,
   },
+  homeAction: {
+    marginTop: 'auto',
+    paddingTop: 24,
+  },
   eyebrow: {
     color: '#57534e',
     fontSize: 12,
@@ -91,6 +95,7 @@ const styles = StyleSheet.create({
     color: '#292524',
     fontSize: 22,
     fontWeight: '700',
+    textAlign: 'center',
   },
   noticeBody: {
     color: '#44403c',

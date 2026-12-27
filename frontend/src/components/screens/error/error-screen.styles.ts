@@ -21,6 +21,10 @@ const styles = StyleSheet.create({
 		color: '#182e29',
 		fontSize: 30,
 		fontWeight: '700',
+		lineHeight: 40,
+	},
+	icon: {
+		alignSelf: 'center',
 	},
 	message: {
 		color: '#52635e',

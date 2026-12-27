@@ -28,6 +28,7 @@ type AppButtonProps = Omit<TouchableOpacityProps, 'style'> & {
   title: string;
   variant?: keyof typeof buttonVariants;
   loading?: boolean;
+  loadingAppearance?: 'default' | 'on-color';
   className?: string;
   textClassName?: string;
   style?: StyleProp<ViewStyle>;
@@ -37,6 +38,7 @@ const AppButton = ({
   title,
   variant = 'primary',
   loading = false,
+  loadingAppearance = 'default',
   disabled,
   className,
   textClassName,
@@ -45,15 +47,20 @@ const AppButton = ({
 }: AppButtonProps) => {
   const styles = buttonVariants[variant];
   const isDisabled = disabled || loading;
+  const isColorLoading = loading && loadingAppearance === 'on-color';
 
   return (
     <TouchableOpacity
       {...props}
       style={style}
       disabled={isDisabled}
+      accessibilityLabel={props.accessibilityLabel ?? (isColorLoading ? title : undefined)}
+      accessibilityState={loadingAppearance === 'on-color'
+        ? { ...props.accessibilityState, disabled: isDisabled, busy: loading }
+        : props.accessibilityState}
       className={cn(
         'items-center justify-center rounded-full px-4 py-2',
-        isDisabled
+        isDisabled && !isColorLoading
           ? 'border border-gray-300 bg-gray-100'
           : styles.container,
         className,
@@ -62,7 +69,7 @@ const AppButton = ({
       {loading ? (
         <ActivityIndicator
           size='small'
-          color={variant === 'secondary' ? '#ef4444' : '#9ca3af'}
+          color={isColorLoading ? '#ffffff' : variant === 'secondary' ? '#ef4444' : '#9ca3af'}
         />
       ) : (
         <AppText

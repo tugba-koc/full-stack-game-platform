@@ -13,10 +13,12 @@ import AppText from '@/components/atoms/text/app-text';
 import React, { useMemo,
   useRef,
   useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert,
   Modal,
   Pressable,
   ScrollView,
+  Text,
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,6 +27,7 @@ import styles from './result.styles';
 const CURRENCY_SYMBOL = '$';
 
 const GameResult = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isCheckingBalance, checkGameBalance } = useCheckGameBalance();
   const { transactionId, selectedNumber, gameWinning, responsibleGaming } =
@@ -130,22 +133,29 @@ const GameResult = () => {
           {selectedNumber ? (
             <AppText style={styles.selectedNumber}>
               Your pick:{' '}
-              <AppText style={styles.selectedNumberValue}>{selectedNumber}</AppText>
+              <Text style={styles.selectedNumberValue}>{selectedNumber}</Text>
             </AppText>
           ) : null}
         </View>
         <PrimaryButton
-          title={isPreparingNotice ? 'Preparing notice...' : 'Try Again'}
+          title={isPreparingNotice
+            ? t('games.result.preparingNotice')
+            : isCheckingBalance
+              ? t('games.result.checkingBalance')
+              : t('games.result.tryAgain')}
           className={`w-[50%] m-auto ${hasWon ? 'bg-green-500' : 'bg-red-500'}`}
           onPress={() => void handleTryAgain()}
-          disabled={isCheckingBalance || isPreparingNotice}
+          loading={isCheckingBalance || isPreparingNotice}
+          loadingAppearance='on-color'
         />
-        <SecondaryButton
-          className='w-[50%] m-auto'
-          title='Back to Home'
-          onPress={() => router.replace('/')}
-          disabled={isPreparingNotice}
-        />
+        <View style={styles.homeAction}>
+          <SecondaryButton
+            className='w-[50%] self-center'
+            title='Back to Home'
+            onPress={() => router.replace('/')}
+            disabled={isPreparingNotice}
+          />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

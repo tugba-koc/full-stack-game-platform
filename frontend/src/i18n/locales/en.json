@@ -1,4 +1,13 @@
 {
+  "error": {
+    "backToHome": "Back to Home"
+  },
+  "navigation": {
+    "home": "Home",
+    "games": "Games",
+    "account": "My Account",
+    "community": "Community"
+  },
   "home": {
     "brand": "Gaming Platform",
     "heroRecommendation": "Highly Recommended",
@@ -66,6 +75,35 @@
     }
   },
   "games": {
+    "lobby": {
+      "eyebrow": "Your game lobby",
+      "title": "Games",
+      "description": "Explore the games and get ready for your next round.",
+      "guideEyebrow": "Lotto Royale",
+      "guideTitle": "How to play",
+      "guideDescription": "A quick look at what happens in a round.",
+      "steps": {
+        "pick": {
+          "title": "Choose your number",
+          "description": "Pick one of the numbers shown on screen."
+        },
+        "timer": {
+          "title": "Keep an eye on the timer",
+          "description": "Make your choice within {{seconds}} seconds."
+        },
+        "result": {
+          "title": "See your result",
+          "description": "Your result appears after your selection."
+        }
+      },
+      "reminderTitle": "Play at your own pace",
+      "reminderDescription": "Take a break whenever you need one."
+    },
+    "result": {
+      "tryAgain": "Try Again",
+      "preparingNotice": "Preparing notice...",
+      "checkingBalance": "Checking balance..."
+    },
     "timeout": {
       "eyebrow": "ROUND OVER",
       "title": "Time's up",
@@ -81,16 +119,18 @@
       "balance": "Balance"
     },
     "profile": {
-      "emailLabel": "Registered email",
-      "unsubscribe": "Unsubscribe",
-      "unsubscribing": "Unsubscribing...",
+      "emailLabel": "Email address",
+      "closureTitle": "Account closure",
+      "closureDescription": "Closing your account removes your profile and community memberships. You will be asked to confirm before proceeding.",
+      "unsubscribe": "Close account",
+      "unsubscribing": "Closing account...",
       "loadError": "Could not load your profile.",
-      "confirmTitle": "Unsubscribe?",
-      "confirmMessage": "Are you sure you want to unsubscribe? Your account and community memberships will be removed.",
-      "confirmAction": "Yes, unsubscribe",
+      "confirmTitle": "Close your account?",
+      "confirmMessage": "Are you sure you want to close your account? Your account and community memberships will be removed.",
+      "confirmAction": "Close account",
       "cancelAction": "Cancel",
-      "success": "Your account has been unsubscribed.",
-      "error": "Could not unsubscribe. Please try again."
+      "success": "Your account has been closed.",
+      "error": "Could not close your account. Please try again."
     }
   },
   "welcome": {
