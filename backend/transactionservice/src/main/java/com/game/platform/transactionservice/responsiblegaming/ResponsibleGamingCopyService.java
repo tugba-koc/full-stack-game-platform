@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 @Slf4j
 class ResponsibleGamingCopyService {
-        private static final RiskPopup LOCAL_COPY = new RiskPopup("A warning about your recent play",
+        private static final RiskPopup LOCAL_COPY = new RiskPopup("A warning about your play",
                         "We are showing this warning after consecutive losses. Taking a break may be a helpful option. "
                                         + "You can dismiss this notice and choose Back to Home whenever you feel ready. "
                                         + "The choice is yours.",
