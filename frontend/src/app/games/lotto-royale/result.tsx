@@ -104,7 +104,7 @@ const GameResult = () => {
             >
               <AppText style={styles.dismissText}>Dismiss</AppText>
             </Pressable>
-          </SafeAreaView>
+          </View>
         </View>
       </Modal>
       <ScrollView
@@ -147,7 +147,7 @@ const GameResult = () => {
           disabled={isPreparingNotice}
         />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
