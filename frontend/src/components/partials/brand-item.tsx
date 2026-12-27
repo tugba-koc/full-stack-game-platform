@@ -3,7 +3,7 @@ import AppText from '@/components/atoms/text/app-text';
 import { Href, Link } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Logo from './logo';
+import Logo from './logo-item';
 import styles from './styles/brand.styles';
 
 type BrandProps = {

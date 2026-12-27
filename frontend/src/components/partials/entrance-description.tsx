@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Href, useRouter } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import Logo from './logo';
+import Logo from './logo-item';
 import PrimaryButton from '../atoms/buttons/primary-button';
 import { UI_PAGES } from '../screens/constants';
 import SecondaryButton from '../atoms/buttons/secondary-button';

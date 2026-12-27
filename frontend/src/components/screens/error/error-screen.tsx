@@ -5,7 +5,7 @@ import AppText from '@/components/atoms/text/app-text';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PrimaryButton from '../../atoms/buttons/primary-button';
-import styles from './error.styles';
+import styles from './error-screen.styles';
 import { Brand } from '@/components/partials';
 
 const ErrorScreen = React.memo(function ErrorScreen() {
