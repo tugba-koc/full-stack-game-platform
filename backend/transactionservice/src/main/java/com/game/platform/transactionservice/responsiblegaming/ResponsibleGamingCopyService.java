@@ -115,7 +115,15 @@ class ResponsibleGamingCopyService {
                                                 || response.getData().content() == null) {
                                         throw new IllegalStateException("Copilot returned no text");
                                 }
-                                RiskPopup popup = json.readValue(response.getData().content(), RiskPopup.class);
+                                String content = response.getData().content().trim();
+                                if (content.startsWith("```") && content.endsWith("```")) {
+                                        int firstLineBreak = content.indexOf('\n');
+                                        if (firstLineBreak > 0) {
+                                                content = content.substring(firstLineBreak + 1, content.length() - 3)
+                                                                .trim();
+                                        }
+                                }
+                                RiskPopup popup = json.readValue(content, RiskPopup.class);
                                 if (popup == null || !validText(popup.title(), 1, 12)
                                                 || !validBody(popup.body())
                                                 || !RiskEngine.ALLOWED_ACTIONS.equals(popup.supportSuggestions())) {
