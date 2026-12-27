@@ -3,6 +3,7 @@
 Use this map to find the relevant implementation and tests. The code and
 configuration are the source of truth; check them before changing a contract.
 For backend working rules, see [backend/AGENTS.md](../../../backend/AGENTS.md).
+For verified past mistakes, see [backend experience](experience.md).
 
 ## Services
 

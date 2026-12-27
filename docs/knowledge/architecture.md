@@ -33,6 +33,8 @@ for ordering and failure boundaries.
 
 - [Backend services, integration points, and transaction flow](backend/README.md)
 - [Frontend structure and API integration](frontend/README.md)
+- [Development experience memory](experience.md): shared workflow and
+  cross-cutting experiences, with separate backend and frontend memories.
 - [Root README](../../README.md): setup, shared errors, transaction pagination,
   and deployment details.
 - [Notification service README](../../backend/notificationservice/README.md):

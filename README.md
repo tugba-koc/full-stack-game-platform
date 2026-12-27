@@ -94,32 +94,41 @@ before deployment.
 
 ## Production deployment (backend only)
 
-The mobile app is published separately via EAS; this section covers the
+The Android app is built and distributed separately; this section covers the
 backend services only, intended for a small always-on VM such as an Oracle
 Cloud Always Free instance.
 
 ### 1. Images are built, published, and deployed automatically
 
-`.github/workflows/docker-publish.yml` builds every backend service on each
-push to `main` and publishes it to the GitHub Container Registry as
-`ghcr.io/tugba-koc/full-stack-game-platform-<service>:latest` (and a
-`:<commit-sha>` tag for rollback). After all images are published
-successfully, the workflow uploads `compose.prod.yaml` and
-`docker/init-databases.sql` to the VM, pulls the new images, and recreates the
-stack. No manual `docker compose pull` or `docker compose up` step is required.
-The VM only ever pulls images; it never builds from source.
+`.github/workflows/docker-publish.yml` runs for relevant backend or deployment
+changes pushed to `main`, or when manually dispatched. It detects changed
+services, builds their images, and publishes them to the GitHub Container
+Registry with `1.<workflow-run-number>` and commit SHA tags. A manual run builds
+all backend services. Changes to `platform-common` rebuild its dependent
+services.
 
-The repository is private, so the published GHCR packages are private too.
-Authenticate once on the VM before the first pull:
+After the changed images are published, the deploy job copies deployment
+files to the VM, pulls the changed service images, and recreates those services.
+It resolves unchanged service tags from existing containers or local images;
+the job summary lists the previous and deployed tags. The VM pulls images
+instead of building them. A deployment-only change can run the deploy job
+without building or recreating a service.
+
+The workflow currently copies `docker/init-databases.sql` into the deployment
+directory, not its `docker/` subdirectory. Prepare the required
+`docker/init-databases.sql` on the VM before the first start; later changes to
+that file are not automatically copied to the mounted path. The deploy job
+also does not automatically apply infrastructure-only Compose changes.
+
+If GHCR packages require authentication, log in on the VM before pulling:
 
 ```bash
 echo "$GHCR_PAT" | docker login ghcr.io -u <github-username> --password-stdin
 ```
 
-`GHCR_PAT` is a personal access token (classic or fine-grained) with the
-`read:packages` scope. Store it only in the VM's shell/credential helper, never
-in the repository. The login persists in Docker's credential store, so this
-is a one-time step unless the VM is rebuilt or the token is rotated/expires.
+Use a token authorized to read the packages. Store it only in the VM's
+shell/credential helper, never in the repository. Docker retains its login
+until the credentials expire, are rotated, or are removed.
 
 ### 2. Prepare the VM
 
@@ -135,8 +144,9 @@ Copy three files to the VM, keeping the same relative layout:
 - `.env` (create from `.env.example`; `HOST_IP` is not used in production and
   can be left unset)
 
-The deployment workflow does not upload `.env`; it remains only on the VM.
-This keeps production secrets out of GitHub Actions and the repository.
+The deployment workflow does not upload `.env`; its values remain on the VM
+and out of the repository. The SSH deployment credentials are stored
+separately as GitHub Actions secrets.
 
 Add these repository secrets under **Settings -> Secrets and variables ->
 Actions** so the workflow can connect to the VM:
@@ -148,16 +158,29 @@ Actions** so the workflow can connect to the VM:
   `ssh-keyscan -H <vm-public-ip>`
 
 The matching public key must be present in the VM user's
-`~/.ssh/authorized_keys`. The VM must already be logged in to GHCR with a
-token that has `read:packages`.
+`~/.ssh/authorized_keys`. If the packages are private, the VM must also be
+authenticated to GHCR.
 
 ### 3. Start the stack for the first time
 
+Choose a tag that exists for every service, for example the `1.<run-number>`
+tag from the successful image-build job of a manual workflow run. Set all
+image tag variables in the shell before invoking Compose:
+
 ```bash
+IMAGE_TAG=1.123 # Replace with the tag from your build.
+export CONFIGSERVER_IMAGE_TAG="$IMAGE_TAG" EUREKA_IMAGE_TAG="$IMAGE_TAG"
+export GATEWAY_IMAGE_TAG="$IMAGE_TAG" USERSERVICE_IMAGE_TAG="$IMAGE_TAG"
+export BALANCESERVICE_IMAGE_TAG="$IMAGE_TAG" COMMUNITYSERVICE_IMAGE_TAG="$IMAGE_TAG"
+export TRANSACTIONSERVICE_IMAGE_TAG="$IMAGE_TAG" NOTIFICATIONSERVICE_IMAGE_TAG="$IMAGE_TAG"
 docker compose -f compose.prod.yaml pull
 docker compose -f compose.prod.yaml up -d
 docker compose -f compose.prod.yaml ps
 ```
+
+Compose requires all eight tag variables, including for commands such as
+`ps`. For later manual operations, use the actual deployed tag for each
+service; they may differ.
 
 The gateway listens on port 8080. Point the mobile app's
 `EXPO_PUBLIC_API_URL` build configuration at `http://<vm-public-ip>:8080`
@@ -165,26 +188,29 @@ The gateway listens on port 8080. Point the mobile app's
 
 ### 4. Deploy an update
 
-Push changes to `main`, or select **Actions -> Build and publish backend
-images -> Run workflow** in GitHub. The deployment job runs only after every
-backend image has been built and published successfully.
+Push relevant changes to `main`, or select **Actions -> Build and publish
+backend images -> Run workflow** in GitHub. The deployment job runs after
+the selected images have been published successfully, or when there were no
+service images to build.
 
 Only changed services are recreated; data in the `postgres-data` and
 `rabbitmq-data` volumes is preserved. If the deployment job fails, inspect its
 SSH, image-pull, or Compose output in the GitHub Actions run before retrying.
 
-## Mobile EAS builds
+## Android APK builds
 
-Changes under `frontend/` trigger
-`.github/workflows/expo-build.yml` after they are pushed to `main`. The
-workflow currently runs an EAS `preview` build for Android and creates an APK.
-It does not submit the build to Google Play. iOS internal distribution will be
-configured and enabled separately after Apple credentials and devices are
-registered.
+Changes under `frontend/` or to `.github/workflows/build-android-apk.yml`
+trigger the Android workflow on `main`; it can also be started manually. It
+installs dependencies, generates the native project with Expo prebuild, and
+builds a release APK with Gradle. It uploads the APK and a download QR code as
+an Actions artifact and attaches both to a GitHub Release. Release versions
+use `YY.MM.patch` in UTC, incrementing the patch for the current month.
 
-Create an Expo access token and add it as the repository secret
-`EXPO_TOKEN` under **Settings -> Secrets and variables -> Actions**. The EAS
-project must already be linked with `npx eas init`, and the `preview`
-environment must contain `EXPO_PUBLIC_API_URL`. Android APKs can be installed
-directly. iOS internal builds require an Apple Developer account and registered
-device UDIDs.
+Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_LOTTO_ROYALE_GAME_ID` as repository
+Actions secrets before running the workflow. These `EXPO_PUBLIC_` values are
+embedded in the app and must not contain secrets. APK and QR access depends on
+the repository and release permissions.
+
+This workflow does not use EAS Build, submit to Google Play, or build iOS.
+The separate `frontend/eas.json` contains EAS profiles for builds started
+through EAS; iOS distribution requires the appropriate Apple credentials.

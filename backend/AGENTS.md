@@ -7,6 +7,9 @@ boundaries and important workflows; verify details in the relevant code.
 For Java and Spring work, use the `java-spring-backend` skill when available.
 The `java-spring-backend-engineer` custom agent can be selected for backend
 implementation tasks.
+Before implementation or review, check the
+[backend experience memory](../docs/knowledge/backend/experience.md) and the
+[shared experience workflow](../docs/knowledge/experience.md).
 
 - Keep changes inside the appropriate service and follow its existing layer,
   DTO, security, and error-handling conventions.

@@ -4,6 +4,7 @@ The frontend is an Expo React Native app using Expo Router. Android and iOS
 are the primary targets. For working rules, see
 [frontend/AGENTS.md](../../../frontend/AGENTS.md) and the
 [frontend UI instructions](../../../.github/instructions/frontend-ui.instructions.md).
+For verified past mistakes, see [frontend experience](experience.md).
 
 ## Navigation map
 

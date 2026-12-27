@@ -9,6 +9,9 @@ configuration.
 For the app structure and integration map, see
 [frontend knowledge](../docs/knowledge/frontend/README.md). For detailed UI
 rules, follow [frontend UI instructions](../.github/instructions/frontend-ui.instructions.md).
+Before implementation or review, check the
+[frontend experience memory](../docs/knowledge/frontend/experience.md) and the
+[shared experience workflow](../docs/knowledge/experience.md).
 
 ## UI quality rules
 
