@@ -31,5 +31,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /workspace/app.jar app.jar
-ENV COPILOT_CLI_PATH=/usr/local/bin/copilot
+ENV COPILOT_CLI_PATH=/usr/bin/copilot
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
