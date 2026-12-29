@@ -51,7 +51,7 @@ const RegisterScreen = () => {
           await setItemToSecureStore('token', token);
           await setItemToSecureStore('firstName', responseFirstName);
         }
-        router.navigate(UI_PAGES.WELCOME as Href);
+        router.navigate(UI_PAGES.HOME_TABS as Href);
       } catch (error) {
         console.error('Error logging in user after registration:', error);
         setErrorRegister(
